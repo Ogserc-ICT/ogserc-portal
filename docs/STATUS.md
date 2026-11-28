@@ -91,11 +91,14 @@ Updated 2026-11-28. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 - Step 5 is complete: slice 3 (Consumer Complaint, D-101) PR #78 merged as `19385a3`, deployed and checked live 2026-11-28
   ("being prepared" until OGSERC approves the regulation).
 - Plan approved 2026-11-28 (empty categories say "No documents have been published in this category yet").
-- Slice 1 (the four documents into the CMS, D-102): branch `feat/step-6-documents-cms`. CP/2026/001's dates extended to
-  7 December (comments) and 16 December (hearing) at the owner's word; the PDF still prints the old dates.
+- Slice 1 (the four documents into the CMS, D-102): PR #79 merged as `1d87527`, deployed and checked live 2026-11-28
+  (pages, PDFs, old addresses redirecting, Downloads, sitemap, consultation dates 7 and 16 December). The consultation
+  paper PDF still prints the old dates.
+- Slice 2 (registration forms and the guide into the CMS, D-103): branch `feat/step-6-forms-cms`.
 
 ## Exact next step
-Merge and deploy Step 6 slice 1. Its first start runs two migrations (`20261128_154308_step6_document_pages`, then
-`20261128_154400_documents`, which uploads four PDFs to the bucket). Then check on the live site: the four document
-pages, their PDFs (from `/api/document-files/file/…`), the old `/documents/…pdf` addresses redirecting, Downloads, and
-the consultation dates. Then slice 2 (registration forms into the CMS).
+Merge and deploy Step 6 slice 2. Its first start runs two migrations (`20261128_154350_step6_form_fields`, then
+`20261128_222100_registration_forms`, which uploads eleven Word files to the bucket). Then check on the live site: the
+Forms page (guide, eleven forms, Word downloads from `/api/document-files/file/…`), the old
+`/forms/registration/…docx` addresses redirecting, Downloads and the Forms count. Then slice 3 (every category page,
+and the overview with filters).

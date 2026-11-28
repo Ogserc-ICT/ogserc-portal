@@ -2,9 +2,7 @@ import Link from 'next/link'
 
 import { Icon } from '@/components/ui/Icon'
 import { categoryCounts } from '@/lib/documents/store'
-import { registrationForms } from '@/lib/forms/registration'
 import { hrefFor, instrumentCategories, routes } from '@/lib/navigation'
-
 
 /**
  * The Regulatory Instruments categories beside a document list or page. A row of pills that
@@ -14,8 +12,7 @@ import { hrefFor, instrumentCategories, routes } from '@/lib/navigation'
  */
 export async function InstrumentNav({ currentPath }: { currentPath: string }) {
   const counts = await categoryCounts()
-  // The registration forms are static files until step 6 slice 2 (D-063).
-  const itemCount = (path: string): number => (path === routes.forms.path ? registrationForms.length : (counts.get(path) ?? 0))
+  const itemCount = (path: string): number => counts.get(path) ?? 0
   return (
     <nav aria-labelledby="instrument-types" className="min-w-0">
       <h2

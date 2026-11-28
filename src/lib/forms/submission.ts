@@ -6,6 +6,9 @@
  * portal. Address in the selection guide's own wording; hours reused from the contact page (owner,
  * 2026-10-30). Unknown details stay labelled placeholders.
  */
+/** The Registration Form Selection Guide's title, subtitle and rules: a page in the CMS (D-103). */
+export const REGISTRATION_GUIDE_SLUG = 'registration-form-selection-guide'
+
 /** The registration notice, whose bank accounts the Forms page shows (D-066). */
 export const REGISTRATION_NOTICE_SLUG = 'commencement-of-operations-and-mandatory-registration'
 

@@ -65,6 +65,10 @@ export type RegulatoryDocument = {
   /** Shown on the listing card and under the title. Taken from the document, never written for it. */
   description: string
   status: DocumentStatus
+  /** As the document states it, e.g. "2026.1". */
+  version?: string
+  /** A registration form's row in the selection guide (D-103). */
+  registration?: { scheduleCategory: string; fee: string }
   file: DocumentFile
   text?: DocumentBlock[]
   /** Where questions about the document go, as the document itself says. */

@@ -70,6 +70,10 @@ function toDocument(doc: CmsDocument, withRelated = true): RegulatoryDocument | 
     ...(doc.effectiveDate ? { effectiveDate: isoDay(doc.effectiveDate) } : {}),
     description: doc.description,
     status: doc.documentStatus as DocumentStatus,
+    ...(doc.version ? { version: doc.version } : {}),
+    ...(doc.registration?.scheduleCategory
+      ? { registration: { scheduleCategory: doc.registration.scheduleCategory, fee: doc.registration.fee ?? '' } }
+      : {}),
     file: {
       href,
       kind: FILE_KINDS[file.mimeType ?? ''] ?? 'File',
@@ -135,10 +139,34 @@ export const categoryCounts = cache(async (): Promise<Map<string, number>> => {
 export const consultationDocuments = (doc: RegulatoryDocument): RegulatoryDocument[] =>
   doc.consultation ? [doc, ...doc.related.filter((other) => other.consultation)] : []
 
-export const documentHref = (doc: RegulatoryDocument): string => `${doc.categoryPath}/${doc.slug}`
+export const FORMS_PATH = categoryPathOf('forms')
+
+/**
+ * A document's own page. Forms have none yet: each is an entry on the Forms page, at its anchor
+ * (`#reg-01c`, D-063, D-103) until step 6 slice 3 gives every category document pages.
+ */
+export const documentHref = (doc: RegulatoryDocument): string =>
+  doc.categoryPath === FORMS_PATH ? `${doc.categoryPath}#${doc.slug}` : `${doc.categoryPath}/${doc.slug}`
+
+/** Whether the document has a page of its own (for the sitemap). */
+export const hasOwnPage = (doc: RegulatoryDocument): boolean => !documentHref(doc).includes('#')
+
+/** By reference, so the registration forms run REG-01A to REG-01K. */
+export const byReference = (a: RegulatoryDocument, b: RegulatoryDocument): number =>
+  a.reference.localeCompare(b.reference, 'en', { numeric: true })
 
 const sizeOf = (bytes: number) => (bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`)
 
 /** "PDF, 2.5 MB, 20 pages", or without the pages when they are not given. */
 export const fileSummary = (doc: RegulatoryDocument): string =>
   [doc.file.kind, sizeOf(doc.file.sizeBytes), ...(doc.file.pages ? [`${doc.file.pages} pages`] : [])].join(', ')
+
+/**
+ * A download link's accessible name, unique on a page and starting with its visible text:
+ * "Download REG-01C (Generation of 10 MW or more), Word, 406 KB" for a form (D-067),
+ * "Download OGSERC/ORD/2026/001, PDF, 2.5 MB, 20 pages" for other documents.
+ */
+export const downloadLabel = (doc: RegulatoryDocument): string =>
+  doc.categoryPath === FORMS_PATH
+    ? `Download ${doc.reference} (${doc.title}), ${fileSummary(doc)}`
+    : `Download ${doc.reference}, ${fileSummary(doc)}`

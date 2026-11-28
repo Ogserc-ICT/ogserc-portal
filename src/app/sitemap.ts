@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 
-import { allDocuments, documentHref } from '@/lib/documents/store'
+import { allDocuments, documentHref, hasOwnPage } from '@/lib/documents/store'
 import { privacyPolicy, termsOfService } from '@/lib/legal/legal-pages'
 import { routes } from '@/lib/navigation'
 import { findPage, pagedItems } from '@/lib/cms/content'
@@ -23,7 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Ready in the menu, but only a real page once its CMS text is published (D-101).
   if (!(await findPage(CONSUMER_COMPLAINT_SLUG))) pages.delete(routes.consumerComplaint.path)
 
-  const documents = (await allDocuments()).map((doc) => ({
+  // Forms are entries on the Forms page, which is listed already (D-103).
+  const documents = (await allDocuments()).filter(hasOwnPage).map((doc) => ({
     url: absoluteUrl(documentHref(doc)),
     lastModified: doc.publicationDate,
   }))

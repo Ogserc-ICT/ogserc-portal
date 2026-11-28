@@ -230,6 +230,23 @@ export interface Document {
   publicationDate: string;
   effectiveDate?: string | null;
   /**
+   * Optional: the version the document states, for example "2026.1" on a form.
+   */
+  version?: string | null;
+  /**
+   * For a registration form: its row in the Registration Form Selection Guide (D-103). Leave empty for other forms. The guide lists the forms in reference order, so REG-01A comes first.
+   */
+  registration?: {
+    /**
+     * For example "C".
+     */
+    scheduleCategory?: string | null;
+    /**
+     * As the guide states it, for example "₦500,000".
+     */
+    fee?: string | null;
+  };
+  /**
    * The document that replaces this one, if it is on the site.
    */
   supersededBy?: (number | null) | Document;
@@ -1142,6 +1159,13 @@ export interface DocumentsSelect<T extends boolean = true> {
   documentStatus?: T;
   publicationDate?: T;
   effectiveDate?: T;
+  version?: T;
+  registration?:
+    | T
+    | {
+        scheduleCategory?: T;
+        fee?: T;
+      };
   supersededBy?: T;
   description?: T;
   file?: T;
