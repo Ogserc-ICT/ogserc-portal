@@ -1,7 +1,8 @@
 # Step 6: Regulatory Instruments
 
 Approved by the owner on 2026-11-28, with categories that have no documents yet showing "No documents have been
-published in this category yet". Slice 1: D-102.
+published in this category yet". Slice 1: D-102. Slice 2: D-103 (the guide's table is made from the forms rather than
+kept in the guide page; see D-103).
 
 Requirements: SRS Section 4 (Regulatory Instruments: eleven categories), FR-DOC-01 to FR-DOC-05, FR-DRAFT-01/02,
 FR-CODE-01/02, FR-CMS-01, FR-CMS-03 to FR-CMS-05. Builds on the Documents collection (D-091) and the hand-built pages

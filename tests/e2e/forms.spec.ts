@@ -4,12 +4,14 @@ import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-// D-063: Regulatory Instruments > Forms. The guide as text, forms A to K as Word downloads,
-// then how to submit. The guide on the page must match OGSERC's source text exactly.
+// D-063, D-103: Regulatory Instruments > Forms, from the CMS. The guide as text, forms A to K as
+// Word downloads, then how to submit. The guide on the page must match OGSERC's source text exactly.
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const PAGE = '/regulatory-instruments/forms'
-const FORMS_DIR = path.join(process.cwd(), 'public', 'forms', 'registration')
+/** OGSERC's files, as the migration put them into the CMS (D-103). */
+const FORMS_DIR = path.join(process.cwd(), 'src', 'assets', 'forms', 'registration')
+const FILE_PATH = '/api/document-files/file/'
 const GUIDE_SOURCE = path.join(process.cwd(), 'docs', 'source', 'registration-guide.md')
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const EMAIL = 'registration@ogserc.org.ng'
@@ -94,7 +96,9 @@ test.describe('Forms page', () => {
     page,
   }) => {
     const { rules } = guideSource()
-    const items = page.getByRole('list', { name: 'Rules for choosing' }).getByRole('listitem')
+    const guide = page.getByRole('region', { name: 'REGISTRATION FORM SELECTION GUIDE' })
+    await expect(guide.getByRole('heading', { level: 3, name: 'Rules for choosing' })).toBeVisible()
+    const items = guide.locator('h3:text-is("Rules for choosing") ~ ul').getByRole('listitem')
     await expect(items).toHaveText(rules)
     const late = page.getByText(/^Late registration:/)
     for (const amount of [
@@ -160,16 +164,17 @@ test.describe('Forms page', () => {
       await expect(links).toHaveAccessibleName(
         new RegExp(`^Download ${row.code} \\(.+\\), Word, ${kb} KB$`),
       )
-      await expect(links).toHaveAttribute('href', `/forms/registration/${fileName}`)
+      // With S3 the address also carries the bucket folder (?prefix=...).
+      await expect(links).toHaveAttribute('href', new RegExp(`^${escape(FILE_PATH + fileName)}(\\?|$)`))
       await expect(links).toHaveAttribute('download', fileName!)
     }
   })
 
-  test('the page offers exactly the files in public/forms/registration', async ({ page }) => {
+  test('the page offers exactly OGSERC’s form files', async ({ page }) => {
     const hrefs = await page
       .locator('main a[download]')
       .evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))
-    expect(hrefs.map((href) => decodeURIComponent(path.basename(href))).sort()).toEqual(formFiles())
+    expect(hrefs.map((href) => decodeURIComponent(path.basename(href.split('?')[0]))).sort()).toEqual(formFiles())
   })
 
   test('every download returns the Word file', async ({ page, request }) => {
@@ -183,9 +188,23 @@ test.describe('Forms page', () => {
       expect(response.headers()['content-type'], href).toContain(DOCX)
       const body = await response.body()
       expect(body.length, href).toBe(
-        statSync(path.join(FORMS_DIR, decodeURIComponent(path.basename(href)))).size,
+        statSync(path.join(FORMS_DIR, decodeURIComponent(path.basename(href.split('?')[0])))).size,
       )
     }
+  })
+
+  test('the old download addresses redirect to the files, and an unknown one is not found', async ({
+    request,
+  }) => {
+    for (const fileName of formFiles()) {
+      const response = await request.get(`/forms/registration/${fileName}`, { maxRedirects: 0 })
+      expect(response.status(), fileName).toBe(308)
+      expect(response.headers()['location'], fileName).toMatch(
+        new RegExp(`^${escape(FILE_PATH + fileName)}(\\?|$)`),
+      )
+    }
+    const unknown = await request.get('/forms/registration/OGSERC_Form_REG-01Z.docx', { maxRedirects: 0 })
+    expect(unknown.status()).toBe(404)
   })
 
   test('how to submit gives the Registry and the email address, and nothing else', async ({

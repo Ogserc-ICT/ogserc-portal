@@ -1,30 +1,30 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { RichText } from '@/components/content/RichText'
 import { InstrumentNav } from '@/components/documents/InstrumentNav'
 import { PageBand } from '@/components/layout/PageBand'
 import { BankAccounts } from '@/components/notices/BankAccounts'
 import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { buttonClasses } from '@/components/ui/Button'
-import { documentHref, findDocument } from '@/lib/documents/store'
+import { contactDetails, findNotice, findPage, noticeHref } from '@/lib/cms/content'
+import { FORMS_PATH, byReference, documentHref, documentsInCategory, downloadLabel, findDocument } from '@/lib/documents/store'
+import type { RegulatoryDocument } from '@/lib/documents/types'
 import { formatDate } from '@/lib/format-date'
-import {
-  FORM_VERSION,
-  type RegistrationForm,
-  downloadLabel,
-  formAnchor,
-  formHref,
-  registrationForms,
-  registrationGuide,
-} from '@/lib/forms/registration'
+import { REGISTRATION_GUIDE_SLUG, REGISTRATION_NOTICE_SLUG, formsSubmission } from '@/lib/forms/submission'
 import { hrefFor, routes } from '@/lib/navigation'
-import { contactDetails, findNotice, noticeHref } from '@/lib/cms/content'
-import { REGISTRATION_NOTICE_SLUG, formsSubmission } from '@/lib/forms/submission'
 
 const category = routes.forms
 const ORDER_PATH = routes.ordersAndDirectives.path
 const ORDER_SLUG = 'ogserc-ord-2026-001'
+
+/** The Commission's name above the guide's title, as on Form REG-GUIDE. */
+const GUIDE_ORGANISATION = 'OGUN STATE ELECTRICITY REGULATORY COMMISSION'
+/** The guide's column headings, as on Form REG-GUIDE. */
+const COLUMNS = { category: 'Cat.', whoRegisters: 'Who registers', form: 'Form', fee: 'Fee' }
+
+type Guide = NonNullable<Awaited<ReturnType<typeof findPage>>>
 
 export const metadata: Metadata = {
   title: category.label,
@@ -33,12 +33,21 @@ export const metadata: Metadata = {
 }
 
 /**
- * Regulatory Instruments > Forms (D-063): the selection guide as text, then forms A to K with one
- * Word download each, then how to submit. Static files until build step 4 (FR-DOC-01).
+ * Regulatory Instruments > Forms (D-063, D-103): the selection guide, then the forms with one
+ * download each, then how to submit. Everything comes from the CMS: the forms are documents in the
+ * Forms category (a registration form also holds its guide row: Schedule 3 category and fee), and
+ * the guide's title, subtitle and rules are a page. Each part is left out while it is unpublished.
  */
 export default async function FormsPage() {
-  // The Order, linked if it is published (D-102).
-  const order = await findDocument(ORDER_PATH, ORDER_SLUG)
+  const [order, guide, documents] = await Promise.all([
+    // The Order, linked if it is published (D-102).
+    findDocument(ORDER_PATH, ORDER_SLUG),
+    findPage(REGISTRATION_GUIDE_SLUG),
+    documentsInCategory(FORMS_PATH),
+  ])
+  const forms = [...documents].sort(byReference)
+  const registration = forms.filter((form) => form.registration)
+  const others = forms.filter((form) => !form.registration)
 
   return (
     <>
@@ -71,8 +80,12 @@ export default async function FormsPage() {
         <Container className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <InstrumentNav currentPath={category.path} />
           <div className="min-w-0 space-y-10">
-            <SelectionGuide />
-            <FormList />
+            {guide && registration.length > 0 ? <SelectionGuide guide={guide} forms={registration} /> : null}
+            <FormList id="forms-title" title="Registration forms" forms={registration} />
+            <FormList id="other-forms-title" title="Other forms" forms={others} />
+            {forms.length === 0 ? (
+              <p className="rounded-lg border border-line bg-white p-5">No forms have been published yet.</p>
+            ) : null}
             <HowToSubmit effectiveDate={order?.effectiveDate} />
           </div>
         </Container>
@@ -81,19 +94,20 @@ export default async function FormsPage() {
   )
 }
 
-/** The guide, exactly as docs/source/registration-guide.md. On phones each row is a card. */
-function SelectionGuide() {
-  const { columns } = registrationGuide
+/**
+ * The guide, exactly as docs/source/registration-guide.md. Its table is made from the registration
+ * forms' own rows, in reference order, so a fee changed on a form changes here too. On phones each
+ * row is a card.
+ */
+function SelectionGuide({ guide, forms }: { guide: Guide; forms: RegulatoryDocument[] }) {
   return (
     <section
       aria-labelledby="guide-title"
       className="rounded-lg border border-line bg-white p-5 sm:p-8"
     >
-      <p className="text-sm font-semibold tracking-wide text-ink-muted">
-        {registrationGuide.organisation}
-      </p>
+      <p className="text-sm font-semibold tracking-wide text-ink-muted">{GUIDE_ORGANISATION}</p>
       <h2 id="guide-title" className="mt-2 text-2xl font-bold text-green-900">
-        {registrationGuide.title}
+        {guide.title}
       </h2>
 
       {/*
@@ -101,31 +115,33 @@ function SelectionGuide() {
         (some browsers drop them otherwise). The header row stays for screen readers only there.
       */}
       <table role="table" className="mt-4 block w-full text-left sm:table">
-        <caption className="block text-left text-ink-muted italic sm:table-caption">
-          {registrationGuide.subtitle}
-        </caption>
+        {guide.summary ? (
+          <caption className="block text-left text-ink-muted italic sm:table-caption">
+            {guide.summary}
+          </caption>
+        ) : null}
         <thead role="rowgroup" className="sr-only sm:not-sr-only sm:table-header-group">
           <tr role="row" className="border-b-2 border-green-700">
             <th role="columnheader" scope="col" className="py-3 pr-4 font-semibold">
               <abbr title="Category" className="no-underline">
-                {columns.category}
+                {COLUMNS.category}
               </abbr>
             </th>
             <th role="columnheader" scope="col" className="py-3 pr-4 font-semibold">
-              {columns.whoRegisters}
+              {COLUMNS.whoRegisters}
             </th>
             <th role="columnheader" scope="col" className="py-3 pr-4 font-semibold">
-              {columns.form}
+              {COLUMNS.form}
             </th>
             <th role="columnheader" scope="col" className="py-3 font-semibold whitespace-nowrap">
-              {columns.fee}
+              {COLUMNS.fee}
             </th>
           </tr>
         </thead>
         <tbody role="rowgroup" className="mt-4 block space-y-3 sm:table-row-group sm:space-y-0">
-          {registrationForms.map((form) => (
+          {forms.map((form) => (
             <tr
-              key={form.code}
+              key={form.slug}
               role="row"
               className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-line p-4 sm:table-row sm:rounded-none sm:border-0 sm:border-b sm:p-0"
             >
@@ -134,24 +150,24 @@ function SelectionGuide() {
                 scope="row"
                 className="row-span-3 text-2xl font-bold text-green-900 sm:py-3 sm:pr-4 sm:align-top sm:text-base"
               >
-                {form.category}
+                {form.registration?.scheduleCategory}
               </th>
               <td role="cell" className="sm:py-3 sm:pr-4 sm:align-top">
-                <CellLabel>{columns.whoRegisters}</CellLabel>
-                {form.whoRegisters}
+                <CellLabel>{COLUMNS.whoRegisters}</CellLabel>
+                {form.description}
               </td>
               <td role="cell" className="sm:py-3 sm:pr-4 sm:align-top sm:whitespace-nowrap">
-                <CellLabel>{columns.form}</CellLabel>
+                <CellLabel>{COLUMNS.form}</CellLabel>
                 <a
-                  href={`#${formAnchor(form)}`}
+                  href={`#${form.slug}`}
                   className="font-semibold text-green-700 underline underline-offset-4"
                 >
-                  {form.code}
+                  {form.reference}
                 </a>
               </td>
               <td role="cell" className="font-semibold sm:py-3 sm:align-top sm:whitespace-nowrap">
-                <CellLabel>{columns.fee}</CellLabel>
-                {form.fee}
+                <CellLabel>{COLUMNS.fee}</CellLabel>
+                {form.registration?.fee}
               </td>
             </tr>
           ))}
@@ -160,14 +176,8 @@ function SelectionGuide() {
 
       <PaymentDetails />
 
-      <h3 id="rules-title" className="mt-8 text-lg font-bold text-green-900">
-        {registrationGuide.rulesTitle}
-      </h3>
-      <ul aria-labelledby="rules-title" className="mt-3 list-disc space-y-2 pl-5">
-        {registrationGuide.rules.map((rule) => (
-          <li key={rule}>{rule}</li>
-        ))}
-      </ul>
+      {/* The rules for choosing, under their own heading, as staff keep them in the page. */}
+      <RichText data={guide.body} className="mt-8 space-y-3" />
     </section>
   )
 }
@@ -215,15 +225,16 @@ function CellLabel({ children }: { children: string }) {
   )
 }
 
-function FormList() {
+function FormList({ id, title, forms }: { id: string; title: string; forms: RegulatoryDocument[] }) {
+  if (forms.length === 0) return null
   return (
-    <section aria-labelledby="forms-title">
-      <h2 id="forms-title" className="text-2xl font-bold text-green-900">
-        Registration forms
+    <section aria-labelledby={id}>
+      <h2 id={id} className="text-2xl font-bold text-green-900">
+        {title}
       </h2>
       <ol className="mt-4 space-y-4">
-        {registrationForms.map((form) => (
-          <li key={form.code}>
+        {forms.map((form) => (
+          <li key={form.slug}>
             <FormEntry form={form} />
           </li>
         ))}
@@ -232,28 +243,41 @@ function FormList() {
   )
 }
 
-function FormEntry({ form }: { form: RegistrationForm }) {
+/** One form, at its anchor (`#reg-01c`), with its one download. */
+function FormEntry({ form }: { form: RegulatoryDocument }) {
   return (
     <article
-      id={formAnchor(form)}
-      aria-labelledby={`${formAnchor(form)}-title`}
+      id={form.slug}
+      aria-labelledby={`${form.slug}-title`}
       className="scroll-mt-6 rounded-lg border border-line bg-white p-5 sm:p-6"
     >
-      <p className="text-sm font-semibold text-ink-muted">Category {form.category}</p>
-      <h3 id={`${formAnchor(form)}-title`} className="mt-1 text-lg font-bold text-green-900">
-        {form.code}: {form.title}
+      {form.registration ? (
+        <p className="text-sm font-semibold text-ink-muted">
+          Category {form.registration.scheduleCategory}
+        </p>
+      ) : null}
+      <h3 id={`${form.slug}-title`} className="mt-1 text-lg font-bold text-green-900">
+        {form.reference ? `${form.reference}: ${form.title}` : form.title}
       </h3>
       <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[8rem_1fr]">
         <dt className="text-ink-muted">Who it is for</dt>
-        <dd>{form.whoRegisters}</dd>
-        <dt className="text-ink-muted">Fee</dt>
-        <dd className="font-semibold">{form.fee}</dd>
-        <dt className="text-ink-muted">Version</dt>
-        <dd>{FORM_VERSION}</dd>
+        <dd>{form.description}</dd>
+        {form.registration?.fee ? (
+          <>
+            <dt className="text-ink-muted">Fee</dt>
+            <dd className="font-semibold">{form.registration.fee}</dd>
+          </>
+        ) : null}
+        {form.version ? (
+          <>
+            <dt className="text-ink-muted">Version</dt>
+            <dd>{form.version}</dd>
+          </>
+        ) : null}
       </dl>
       <a
-        href={formHref(form)}
-        download={form.fileName}
+        href={form.file.href}
+        download={form.file.downloadName}
         className={buttonClasses('secondary', 'mt-5 text-left')}
       >
         <Icon name="download" className="size-4 shrink-0" />

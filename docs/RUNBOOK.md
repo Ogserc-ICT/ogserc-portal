@@ -717,7 +717,7 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 - [ ] The inline splash script is hashed in, or moved out of, the Content-Security-Policy (step 12, D-038).
 - [x] Contact section map added, loading from Google only on request (D-058). The strict CSP must allow `frame-src https://www.google.com` (step 12).
 - [x] `src/lib/documents/catalogue.ts` deleted: the four documents are in the Documents collection, their PDFs in object storage, and `public/documents/` gone; the old addresses redirect (step 6 slice 1, D-102).
-- [ ] `src/lib/forms/registration.ts` deleted: the registration forms in the Documents collection and `public/forms/` gone (step 6 slice 2).
+- [x] `src/lib/forms/registration.ts` deleted: the registration forms in the Documents collection, the guide in Pages, and `public/forms/` gone; the old addresses redirect (step 6 slice 2, D-103).
 - [ ] The contact form sends email, with rate limiting, a configurable inbox and SPF/DKIM/DMARC; until then it offers a `mailto:` link (D-059).
 - [ ] `src/app/(frontend)/design-system/` (the review page) deleted (D-031).
 - [ ] No menu entry in `src/lib/navigation.ts` still has `ready: false`, and `/being-prepared` is removed or unused (D-027).

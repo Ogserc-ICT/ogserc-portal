@@ -19,7 +19,9 @@ import * as migration_20261126_182624_step5_pages_last_updated from './20261126_
 import * as migration_20261126_182700_legal_pages from './20261126_182700_legal_pages';
 import * as migration_20261127_120000_consumer_complaint from './20261127_120000_consumer_complaint';
 import * as migration_20261128_154308_step6_document_pages from './20261128_154308_step6_document_pages';
+import * as migration_20261128_154350_step6_form_fields from './20261128_154350_step6_form_fields';
 import * as migration_20261128_154400_documents from './20261128_154400_documents';
+import * as migration_20261128_222100_registration_forms from './20261128_222100_registration_forms';
 
 export const migrations = [
   {
@@ -128,8 +130,18 @@ export const migrations = [
     name: '20261128_154308_step6_document_pages',
   },
   {
+    up: migration_20261128_154350_step6_form_fields.up,
+    down: migration_20261128_154350_step6_form_fields.down,
+    name: '20261128_154350_step6_form_fields',
+  },
+  {
     up: migration_20261128_154400_documents.up,
     down: migration_20261128_154400_documents.down,
     name: '20261128_154400_documents',
+  },
+  {
+    up: migration_20261128_222100_registration_forms.up,
+    down: migration_20261128_222100_registration_forms.down,
+    name: '20261128_222100_registration_forms',
   },
 ];

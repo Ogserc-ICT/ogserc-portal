@@ -9,7 +9,7 @@ import { contentCollection } from './content/content-collection'
 
 // Regulatory documents (SRS FR-DOC-01/02/05, FR-DRAFT-01, FR-CODE-01/02, D-091). One collection for
 // every Regulatory Instruments category; the category decides which listing page shows a document.
-// The first four documents moved in from code in build step 6 (D-102).
+// The first four documents moved in from code in build step 6 (D-102), the registration forms after them (D-103).
 
 /** The Regulatory Instruments categories (FR-DOC-01), in menu order. Values are the page addresses. */
 export const DOCUMENT_CATEGORIES = [
@@ -100,6 +100,31 @@ export const Documents: CollectionConfig = contentCollection({
       fields: [
         { name: 'publicationDate', type: 'date', required: true, index: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
         { name: 'effectiveDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
+      ],
+    },
+    {
+      name: 'version',
+      type: 'text',
+      maxLength: 40,
+      admin: { description: 'Optional: the version the document states, for example "2026.1" on a form.' },
+    },
+    {
+      name: 'registration',
+      label: 'Registration form',
+      type: 'group',
+      admin: {
+        condition: inCategory('forms'),
+        description:
+          'For a registration form: its row in the Registration Form Selection Guide (D-103). Leave empty for other forms. The guide lists the forms in reference order, so REG-01A comes first.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'scheduleCategory', label: 'Schedule 3 category', type: 'text', maxLength: 4, admin: { description: 'For example "C".' } },
+            { name: 'fee', label: 'Registration fee', type: 'text', maxLength: 40, admin: { description: 'As the guide states it, for example "₦500,000".' } },
+          ],
+        },
       ],
     },
     {

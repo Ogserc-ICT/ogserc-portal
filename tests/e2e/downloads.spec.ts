@@ -8,9 +8,9 @@ import { expect, test } from '@playwright/test'
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const PAGE = '/resources/downloads'
-const PUBLIC = path.join(process.cwd(), 'public')
+const FORMS_DIR = path.join(process.cwd(), 'src', 'assets', 'forms', 'registration')
 
-/** The documents' files in the CMS (D-102), and the forms under public/, as site addresses. */
+/** The documents' files in the CMS (D-102) and the forms' (D-103), as site addresses. */
 const DOCUMENT_FILES = [
   '/api/document-files/file/OGSERC-CP-2026-001.pdf',
   '/api/document-files/file/OGSERC-Draft-Order-State-Grid-and-OGEM.pdf',
@@ -19,9 +19,9 @@ const DOCUMENT_FILES = [
 ]
 
 function publishedFiles(): string[] {
-  const forms = readdirSync(path.join(PUBLIC, 'forms', 'registration'))
-    .filter((file) => /\.(pdf|docx?|xlsx?)$/i.test(file))
-    .map((file) => `/forms/registration/${file}`)
+  const forms = readdirSync(FORMS_DIR)
+    .filter((file) => file.endsWith('.docx'))
+    .map((file) => `/api/document-files/file/${file}`)
   return [...DOCUMENT_FILES, ...forms].sort()
 }
 
@@ -49,7 +49,7 @@ test.describe('Downloads page', () => {
   test('offers every document and form file on the site, once each', async ({ page }) => {
     const hrefs = await page
       .locator('main a[download]')
-      .evaluateAll((links) => links.map((a) => decodeURI(a.getAttribute('href') ?? '')))
+      .evaluateAll((links) => links.map((a) => decodeURI((a.getAttribute('href') ?? '').split('?')[0])))
     expect([...hrefs].sort()).toEqual(publishedFiles())
   })
 
