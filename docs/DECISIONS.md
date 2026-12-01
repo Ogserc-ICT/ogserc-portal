@@ -114,6 +114,10 @@ Update 2026-10-29, two advisories published overnight, both ignored because noth
 - **GHSA-c8p4-j97h-3vg8** (`happy-dom` server-side request forgery: `<iframe>` and `<link rel="stylesheet">` in parsed HTML are fetched by default). The fix is in happy-dom 21, which `@lexical/headless` does not accept. happy-dom is only loaded by `@lexical/headless/dom`, which neither Payload's Lexical package (no import of it in `@payloadcms/richtext-lexical/dist`) nor our code uses; the admin editor runs in the browser's own DOM. **Remove the ignore** with the one above. If we ever convert HTML to Lexical on the server, turn off `disableIframePageLoading` and `disableCSSFileLoading` or upgrade first.
 - **GHSA-x8rm-f576-gq67** (`graphql-scalars` regular-expression denial of service in the `PhoneNumber` scalar), through `@payloadcms/graphql`, which pins 1.22.2; the fix is 2.0.1, a major version. GraphQL is turned off in our Payload config (`graphQL.disable`), and the VPS proxy closes `/api` too (D-054). **Remove the ignore** when Payload ships graphql-scalars 2.0.1 or later.
 
+Update 2026-12-01, an advisory published overnight:
+
+- **GHSA-ghv9-86vm-4v8m** (critical, `cross-spawn` command injection on Windows when spawning batch files), through ESLint, which accepts `^7.0.6`. It only affects development tools, not the site, but it fails the audit, so `cross-spawn` is forced to 7.1.2, a minor release in the same range. **Remove the override** when ESLint's lockfile resolution reaches 7.1.0 or later on its own.
+
 ## D-013 File storage adapter added in build step 4 (2026-10-08)
 
 **Decision:** The S3-compatible storage adapter is wired up with the Media collection in step 4. Step 1 only adds its variables to `.env.example`.
