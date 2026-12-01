@@ -8,20 +8,21 @@ import { expect, test } from '@playwright/test'
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const PAGE = '/resources/downloads'
-const PUBLIC = path.join(process.cwd(), 'public')
+const FORMS_DIR = path.join(process.cwd(), 'src', 'assets', 'forms', 'registration')
 
-/** Every document and form file under public/, as site addresses. */
+/** The documents' files in the CMS (D-102) and the forms' (D-103), as site addresses. */
+const DOCUMENT_FILES = [
+  '/api/document-files/file/OGSERC-CP-2026-001.pdf',
+  '/api/document-files/file/OGSERC-Draft-Order-State-Grid-and-OGEM.pdf',
+  '/api/document-files/file/OGSERC-ORD-2026-001.pdf',
+  '/api/document-files/file/OGSERC-ORD-2026-002.pdf',
+]
+
 function publishedFiles(): string[] {
-  const walk = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const full = path.join(dir, entry.name)
-      return entry.isDirectory() ? walk(full) : [full]
-    })
-  return ['documents', 'forms']
-    .flatMap((dir) => walk(path.join(PUBLIC, dir)))
-    .filter((file) => /\.(pdf|docx?|xlsx?)$/i.test(file))
-    .map((file) => '/' + path.relative(PUBLIC, file).split(path.sep).join('/'))
-    .sort()
+  const forms = readdirSync(FORMS_DIR)
+    .filter((file) => file.endsWith('.docx'))
+    .map((file) => `/api/document-files/file/${file}`)
+  return [...DOCUMENT_FILES, ...forms].sort()
 }
 
 test.describe('Downloads page', () => {
@@ -48,18 +49,20 @@ test.describe('Downloads page', () => {
   test('offers every document and form file on the site, once each', async ({ page }) => {
     const hrefs = await page
       .locator('main a[download]')
-      .evaluateAll((links) => links.map((a) => decodeURI(a.getAttribute('href') ?? '')))
+      .evaluateAll((links) => links.map((a) => decodeURI((a.getAttribute('href') ?? '').split('?')[0])))
     expect([...hrefs].sort()).toEqual(publishedFiles())
   })
 
   test('every download returns its file', async ({ page, request }) => {
-    // Fifteen files through the dev server; HEAD checks each one without downloading it.
+    // Fifteen files through the dev server, fetched as a browser downloads them (GET). A HEAD request
+    // to the CMS's file route (D-102) answered 404 for one file in CI while GET served it; not
+    // investigated further, as browsers do not use HEAD to download.
     test.setTimeout(120_000)
     const hrefs = await page
       .locator('main a[download]')
       .evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))
     for (const href of hrefs) {
-      const response = await request.head(href)
+      const response = await request.get(href)
       expect(response.status(), href).toBe(200)
     }
   })

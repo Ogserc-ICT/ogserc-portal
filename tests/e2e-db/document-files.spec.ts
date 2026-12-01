@@ -19,7 +19,7 @@ const HTML = Buffer.from('<!doctype html><html><body><script>alert(document.cook
 
 /** One of OGSERC's real registration forms: a genuine Word file. */
 const realForm = () => {
-  const folder = path.join('public', 'forms', 'registration')
+  const folder = path.join('src', 'assets', 'forms', 'registration')
   return readFileSync(path.join(folder, readdirSync(folder).find((name) => name.endsWith('.docx'))!))
 }
 

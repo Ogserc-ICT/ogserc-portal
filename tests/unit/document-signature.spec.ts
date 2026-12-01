@@ -28,7 +28,7 @@ test.describe('detectDocumentType', () => {
   })
 
   test("recognises OGSERC's real registration forms as Word files", () => {
-    const folder = path.join('public', 'forms', 'registration')
+    const folder = path.join('src', 'assets', 'forms', 'registration')
     const forms = readdirSync(folder).filter((name) => name.endsWith('.docx'))
     expect(forms.length).toBeGreaterThan(0)
     for (const name of forms) expect(detectDocumentType(readFileSync(path.join(folder, name))), name).toEqual({ type: DOCX })

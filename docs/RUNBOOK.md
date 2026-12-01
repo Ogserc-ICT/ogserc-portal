@@ -711,6 +711,7 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 - [x] `src/lib/placeholder-content.ts` deleted; all homepage content comes from the CMS (done in step 4 slice 5b, D-096).
 - [x] `src/lib/about/content.ts` deleted: the About OGSERC pages' text (About Us, History, Mission, Structure) is in the CMS, so staff can change it (step 5 slice 1, D-098).
 - [ ] No text containing "OGSERC to supply" on any page (search the site and the database).
+- [ ] The Consumer Complaint page (Pages entry `consumer-complaint`) checked against the approved Customer Service Standards and Protection Regulations and published, with its safety advice supplied (D-101). Until then `/consumer-complaint` says "This section is being prepared".
 - [x] The `ink` colour set to `#483A16`, sampled from OGSERC's full logo lockup (D-033). Re-run the checks if OGSERC supplies an exact brand value.
 - [x] Crest placeholder replaced with the Ogun State crest image (step 2b).
 - [x] Hero photographs supplied (step 2b, D-037).
@@ -718,7 +719,8 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 - [x] Hero slide headlines and action wording: slide 1 is OGSERC's tagline; the slide 2 and 3 headlines were drafted for the owner (D-057). OGSERC to confirm them before launch.
 - [ ] The inline splash script is hashed in, or moved out of, the Content-Security-Policy (step 12, D-038).
 - [x] Contact section map added, loading from Google only on request (D-058). The strict CSP must allow `frame-src https://www.google.com` (step 12).
-- [ ] `src/lib/documents/catalogue.ts` emptied: every document moved into the Documents collection, its PDF into object storage, and `public/documents/` deleted (step 6, D-060).
+- [x] `src/lib/documents/catalogue.ts` deleted: the four documents are in the Documents collection, their PDFs in object storage, and `public/documents/` gone; the old addresses redirect (step 6 slice 1, D-102).
+- [x] `src/lib/forms/registration.ts` deleted: the registration forms in the Documents collection, the guide in Pages, and `public/forms/` gone; the old addresses redirect (step 6 slice 2, D-103).
 - [ ] The contact form sends email, with rate limiting, a configurable inbox and SPF/DKIM/DMARC; until then it offers a `mailto:` link (D-059).
 - [ ] `src/app/(frontend)/design-system/` (the review page) deleted (D-031).
 - [ ] No menu entry in `src/lib/navigation.ts` still has `ready: false`, and `/being-prepared` is removed or unused (D-027).
