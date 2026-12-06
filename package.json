@@ -55,7 +55,7 @@
     }
   },
   "dependencies": {
-    "@img/sharp-wasm32": "0.35.5",
+    "@img/sharp-wasm32": "0.35.6",
     "@payloadcms/db-postgres": "3.90.2",
     "@payloadcms/next": "3.90.2",
     "@payloadcms/richtext-lexical": "3.90.2",
@@ -63,25 +63,25 @@
     "@payloadcms/ui": "3.90.2",
     "cross-env": "10.1.0",
     "graphql": "16.14.2",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "payload": "3.90.2",
     "payload-totp": "3.0.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "0.35.5"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "dotenv": "18.0.10",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.4.6",
+    "eslint-config-next": "16.5.0",
     "postcss": "8.5.34",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   }
