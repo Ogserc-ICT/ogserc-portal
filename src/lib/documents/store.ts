@@ -71,6 +71,7 @@ function toDocument(doc: CmsDocument, withRelated = true): RegulatoryDocument | 
     description: doc.description,
     status: doc.documentStatus as DocumentStatus,
     ...(doc.version ? { version: doc.version } : {}),
+    ...(doc.codeFamily?.trim() ? { codeFamily: doc.codeFamily.trim() } : {}),
     ...(doc.registration?.scheduleCategory
       ? { registration: { scheduleCategory: doc.registration.scheduleCategory, fee: doc.registration.fee ?? '' } }
       : {}),
@@ -142,8 +143,8 @@ export const consultationDocuments = (doc: RegulatoryDocument): RegulatoryDocume
 export const FORMS_PATH = categoryPathOf('forms')
 
 /**
- * A document's own page. Forms have none yet: each is an entry on the Forms page, at its anchor
- * (`#reg-01c`, D-063, D-103) until step 6 slice 3 gives every category document pages.
+ * A document's own page. Forms have none: each is an entry on the Forms page, at its anchor
+ * (`#reg-01c`, D-063, D-103), where the selection guide and how to submit sit beside it (D-104).
  */
 export const documentHref = (doc: RegulatoryDocument): string =>
   doc.categoryPath === FORMS_PATH ? `${doc.categoryPath}#${doc.slug}` : `${doc.categoryPath}/${doc.slug}`

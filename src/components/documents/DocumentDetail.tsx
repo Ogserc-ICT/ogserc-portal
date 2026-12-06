@@ -31,8 +31,8 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 function Details({ doc }: { doc: RegulatoryDocument }) {
   return (
     <dl className="space-y-3 text-sm">
-      <DetailRow label="Reference">{doc.reference}</DetailRow>
-      <DetailRow label="Type">{doc.typeLabel}</DetailRow>
+      {doc.reference ? <DetailRow label="Reference">{doc.reference}</DetailRow> : null}
+      {doc.typeLabel ? <DetailRow label="Type">{doc.typeLabel}</DetailRow> : null}
       {/* An Order is "made"; a consultation document is published for comment. */}
       <DetailRow label={doc.consultation ? 'Published' : 'Made'}>
         <time dateTime={doc.publicationDate}>{formatDate(doc.publicationDate)}</time>
@@ -119,7 +119,8 @@ function SingleFile({ doc }: { doc: RegulatoryDocument }) {
           </>
         }
       />
-      <PdfPreview href={doc.file.href} title={doc.title} />
+      {/* Browsers can only show PDFs; Word and Excel files are downloaded. */}
+      {doc.file.kind === 'PDF' ? <PdfPreview href={doc.file.href} title={doc.title} /> : null}
     </section>
   )
 }
@@ -198,7 +199,7 @@ export function DocumentDetail({ doc, category }: { doc: RegulatoryDocument; cat
             href: hrefFor(routes.regulatoryInstruments),
           },
           { label: category.label, href: category.path },
-          { label: doc.reference },
+          { label: doc.reference || doc.title },
         ]}
         eyebrow={doc.consultation ? `${category.label} · ${doc.typeLabel}` : category.label}
         titleId="document-title"
@@ -207,9 +208,11 @@ export function DocumentDetail({ doc, category }: { doc: RegulatoryDocument; cat
       >
         <p className="mt-4 max-w-3xl text-green-50">{doc.description}</p>
         <p className="mt-6 flex flex-wrap items-center gap-3 text-sm">
-          <span className="rounded-full border border-white px-3 py-1 font-semibold">
-            {doc.reference}
-          </span>
+          {doc.reference ? (
+            <span className="rounded-full border border-white px-3 py-1 font-semibold">
+              {doc.reference}
+            </span>
+          ) : null}
           {doc.effectiveDate ? (
             <span className="inline-flex items-center gap-1.5 text-green-50">
               <Icon name="calendar" className="size-4" />
@@ -241,8 +244,8 @@ export function DocumentDetail({ doc, category }: { doc: RegulatoryDocument; cat
                   Full text
                 </h2>
                 <p className="mt-2 mb-6 text-sm text-ink-muted">
-                  The text of the {doc.typeLabel.toLowerCase()}, for reading and searching. The
-                  signed PDF above is the official copy.
+                  The text of the {doc.typeLabel ? doc.typeLabel.toLowerCase() : 'document'}, for
+                  reading and searching. The file above is the official copy.
                 </p>
                 <DocumentText blocks={doc.text} />
               </section>

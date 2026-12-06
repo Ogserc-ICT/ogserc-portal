@@ -6,6 +6,7 @@
  * creates a page, set `ready: true` on its entry (docs/DECISIONS.md D-027).
  */
 
+import { DOCUMENT_CATEGORIES } from '@/lib/documents/categories'
 import { privacyPolicy, termsOfService } from '@/lib/legal/legal-pages'
 
 export const PENDING_PATH = '/being-prepared'
@@ -36,8 +37,10 @@ export const routes = {
   search: pending('Search', '/search'),
   // The page itself shows "This section is being prepared" until its CMS text is published (D-101).
   consumerComplaint: { label: 'Consumer Complaint', path: '/consumer-complaint', ready: true },
-  regulatoryInstruments: pending('Regulatory Instruments', '/regulatory-instruments'),
-  energyCaps: pending('Energy Caps', '/regulatory-instruments/energy-caps'),
+  // The overview with filters, and every category page (step 6 slice 3, D-104).
+  regulatoryInstruments: { label: 'Regulatory Instruments', path: '/regulatory-instruments', ready: true },
+  // A document list until step 7 adds the tariff lookup.
+  energyCaps: { label: 'Energy Caps', path: '/regulatory-instruments/energy-caps', ready: true },
   forms: { label: 'Forms', path: '/regulatory-instruments/forms', ready: true },
   consultation: {
     label: 'Consultation',
@@ -73,19 +76,11 @@ const menuGroups: { id: string; label: string; links: SiteLink[] }[] = [
   {
     id: 'regulatory-instruments',
     label: 'Regulatory Instruments',
-    links: [
-      pending('Rules & Regulations', '/regulatory-instruments/rules-and-regulations'),
-      routes.energyCaps,
-      pending('Guidelines', '/regulatory-instruments/guidelines'),
-      routes.forms,
-      routes.consultation,
-      pending('Licences', '/regulatory-instruments/licences'),
-      routes.ordersAndDirectives,
-      pending('Codes', '/regulatory-instruments/codes'),
-      pending('Manuals', '/regulatory-instruments/manuals'),
-      pending('Market Documents', '/regulatory-instruments/market-documents'),
-      pending('Standards', '/regulatory-instruments/standards'),
-    ],
+    links: DOCUMENT_CATEGORIES.map(({ value, label }) => ({
+      label,
+      path: `${routes.regulatoryInstruments.path}/${value}`,
+      ready: true,
+    })),
   },
   {
     id: 'mandate',
@@ -169,7 +164,7 @@ export const utilityLinks: ResolvedLink[] = [
 
 export const footerQuickLinks: ResolvedLink[] = [
   routes.about,
-  pending('Regulatory Framework', '/regulatory-instruments'),
+  { ...routes.regulatoryInstruments, label: 'Regulatory Framework' },
   routes.energyCaps,
   pending('Licences & Permits', '/licences'),
   { ...routes.consumerComplaint, label: 'Consumer Complaints' },

@@ -67,6 +67,8 @@ export type RegulatoryDocument = {
   status: DocumentStatus
   /** As the document states it, e.g. "2026.1". */
   version?: string
+  /** For a code (FR-CODE-01): the code it belongs to, for example "Distribution Code". */
+  codeFamily?: string
   /** A registration form's row in the selection guide (D-103). */
   registration?: { scheduleCategory: string; fee: string }
   file: DocumentFile

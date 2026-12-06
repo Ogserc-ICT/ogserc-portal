@@ -55,6 +55,7 @@ export async function InstrumentNav({ currentPath }: { currentPath: string }) {
       </ul>
       <Link
         href={hrefFor(routes.regulatoryInstruments)}
+        aria-current={currentPath === routes.regulatoryInstruments.path ? 'page' : undefined}
         className="mt-2 flex min-h-11 items-center gap-2 px-4 text-sm text-green-700 underline-offset-4 hover:underline lg:mt-4 lg:border-t lg:border-line lg:pt-4"
       >
         <Icon name="arrowRight" className="size-4 rotate-180" />

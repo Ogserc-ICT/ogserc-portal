@@ -231,7 +231,8 @@ test.describe('Forms page', () => {
       .evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))
     expect(hrefs.filter((href) => /\.pdf(\?|#|$)/i.test(href))).toEqual([])
     // Nothing on the page links to the guide as a file: it is text only (D-063).
-    expect(hrefs.filter((href) => /guide|docs\/source/i.test(href))).toEqual([])
+    // (A file, not a page such as Regulatory Instruments > Guidelines.)
+    expect(hrefs.filter((href) => /guide[^/]*\.[a-z0-9]+([?#]|$)|docs\/source/i.test(href))).toEqual([])
     const external = hrefs.filter((href) => /^(https?:)?\/\//.test(href))
     expect(external).toEqual([])
     const mailto = hrefs.filter((href) => href.startsWith('mailto:'))

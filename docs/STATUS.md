@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-11-28. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-06. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Steps 1, 2 and 2b** are merged. The live preview at `https://ogserc.org.ng` runs on OGSERC's VPS (D-054), with
@@ -32,12 +32,17 @@ Updated 2026-11-28. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 ## Waiting on the owner
 - How the admin panel shows the last-administrator 409 (for example demoting the last administrator from the edit screen): not
   yet seen.
-- Dependabot PRs #17 (Payload group) and #38 (minor-and-patch): re-check the D-051 boot instance, the D-052 and D-053 "Watch"
-  lists before merging #17. Payload 3.92.1 ships undici 7.30.1, so the undici override can go then (D-012).
+- Dependabot PR #63 (Payload group): needs its own session; re-check the D-051 boot instance and the D-052 and D-053 "Watch"
+  lists before merging. Payload 3.92.1 ships undici 7.30.1, so the undici override can go then (D-012).
+- PR #76 (docs: repository moved and public, D-099): green, ready to merge.
 - The image "option A" decision (pre-optimise images while the VPS lacks SSE4.2; revisit hosting before launch) is still to be
   recorded as D-082.
 - `docs/source/OGSERC_Customer_Service_Standards_and_Protection_Regulation_2026.docx` stays untracked (a draft regulation; D-101).
 - PR #73 (Step 4 STATUS) is out of date, branched before Step 5; this file replaces it, so it can be closed.
+- The development database (Neon dev branch) is four Step 6 migrations behind (`20261128_154308` to `20261128_222100`), so
+  local document pages fail with "column documents.version does not exist". Run `pnpm migrate` locally after checking the
+  local `.env` storage settings point at the development bucket (the migrations upload files).
+- The consultation paper PDF still prints the old dates (comments 7 December, hearing 16 December are correct).
 - How the contact form sends email: OGSERC's Microsoft 365 (SMTP AUTH on one mailbox) or a sending service (D-059).
 - OGSERC to confirm: the slide 2 and 3 headlines, the contact page introduction and department descriptions, the weekend
   closure, and the sitemap wording change (D-061) at sign-off.
@@ -94,11 +99,17 @@ Updated 2026-11-28. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 - Slice 1 (the four documents into the CMS, D-102): PR #79 merged as `1d87527`, deployed and checked live 2026-11-28
   (pages, PDFs, old addresses redirecting, Downloads, sitemap, consultation dates 7 and 16 December). The consultation
   paper PDF still prints the old dates.
-- Slice 2 (registration forms and the guide into the CMS, D-103): branch `feat/step-6-forms-cms`.
+- Slice 2 (registration forms and the guide into the CMS, D-103): PR #81 merged as `ef51093`, deployed and checked live
+  2026-12-01 (eleven forms, Word downloads, old `.docx` addresses 308, guide, Downloads).
+- CI fix: a critical advisory for cross-spawn (via eslint) failed every audit; PR #83 forces 7.1.2 (D-012), merged as `11e31ae`.
+  Dependabot PR #82 (minor-and-patch) merged as `05f8e0d`.
+- Slice 3 (every category page and the overview with filters, D-104): branch `feat/step-6-category-pages`. Typecheck, lint
+  and unit tests pass locally; the end-to-end tests could not run locally (development database behind, above), so CI is
+  the check.
 
 ## Exact next step
-Merge and deploy Step 6 slice 2. Its first start runs two migrations (`20261128_154350_step6_form_fields`, then
-`20261128_222100_registration_forms`, which uploads eleven Word files to the bucket). Then check on the live site: the
-Forms page (guide, eleven forms, Word downloads from `/api/document-files/file/…`), the old
-`/forms/registration/…docx` addresses redirecting, Downloads and the Forms count. Then slice 3 (every category page,
-and the overview with filters).
+Get slice 3's PR green and merged, then deploy (no migrations in this slice) and check on the live site:
+`/regulatory-instruments` with each filter, an empty category (for example `/regulatory-instruments/manuals`), Codes,
+Orders & Directives and Consultation (lists and document pages unchanged), every Regulatory Instruments menu entry, and the
+sitemap. Then slice 4: status banners and links between documents (FR-DOC-05, FR-DRAFT-01), documents in the sitemap from
+the CMS.
