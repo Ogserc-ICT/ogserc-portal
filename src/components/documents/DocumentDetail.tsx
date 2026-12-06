@@ -1,19 +1,20 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { ConsultationBadge } from '@/components/documents/ConsultationBadge'
 import { ConsultationPanel } from '@/components/documents/ConsultationPanel'
 import { DocumentText } from '@/components/documents/DocumentText'
 import { InstrumentNav } from '@/components/documents/InstrumentNav'
 import { PdfPreview } from '@/components/documents/PdfPreview'
 import { StatusBadge } from '@/components/documents/StatusBadge'
+import { StatusNotice } from '@/components/documents/StatusNotice'
 import { PageBand } from '@/components/layout/PageBand'
-import { Badge } from '@/components/ui/Badge'
 import { buttonClasses } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
 import { consultationDocuments, documentHref, fileSummary } from '@/lib/documents/store'
-import type { RegulatoryDocument } from '@/lib/documents/types'
+import type { DocumentLink, RegulatoryDocument } from '@/lib/documents/types'
 import { formatDate } from '@/lib/format-date'
 import { hrefFor, routes } from '@/lib/navigation'
 
@@ -45,8 +46,27 @@ function Details({ doc }: { doc: RegulatoryDocument }) {
       <DetailRow label="Status">
         <StatusBadge status={doc.status} />
       </DetailRow>
+      {doc.supersededBy ? (
+        <DetailRow label="Replaced by">
+          <DocLink link={doc.supersededBy} />
+        </DetailRow>
+      ) : null}
+      {doc.replaces.map((link) => (
+        <DetailRow key={link.href} label="Replaces">
+          <DocLink link={link} />
+        </DetailRow>
+      ))}
       <DetailRow label="File">{fileSummary(doc)}</DetailRow>
     </dl>
+  )
+}
+
+/** A short link to another document: its reference, or its title when it has none. */
+function DocLink({ link }: { link: DocumentLink }) {
+  return (
+    <Link href={link.href} className="text-green-700 underline underline-offset-4">
+      {link.reference || link.title}
+    </Link>
   )
 }
 
@@ -58,8 +78,9 @@ function Related({ doc }: { doc: RegulatoryDocument }) {
       <ul className="space-y-4 text-sm">
         {related.map((other) => (
           <li key={other.slug}>
-            <p className="text-ink-muted">
-              {other.typeLabel} · {other.reference}
+            <p className="flex flex-wrap items-center gap-2 text-ink-muted">
+              {[other.typeLabel, other.reference].filter(Boolean).join(' · ')}
+              {other.status === 'published' ? null : <StatusBadge status={other.status} />}
             </p>
             <Link
               href={documentHref(other)}
@@ -145,7 +166,8 @@ function ConsultationFiles({
         Documents in this consultation
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
-        This consultation has {docs.length} documents. Read them together before you comment.
+        This consultation has {docs.length} documents.
+        {current.consultation?.open ? ' Read them together before you comment.' : ''}
       </p>
       <ul className="mt-4 space-y-4">
         {docs.map((doc) => (
@@ -220,15 +242,14 @@ export function DocumentDetail({ doc, category }: { doc: RegulatoryDocument; cat
             </span>
           ) : null}
           <StatusBadge status={doc.status} />
-          {doc.consultation ? (
-            <Badge tone="gold">Comments by {formatDate(doc.consultation.closingDate)}</Badge>
-          ) : null}
+          {doc.consultation ? <ConsultationBadge consultation={doc.consultation} /> : null}
         </p>
       </PageBand>
 
       <div className="bg-green-50 py-10 sm:py-14">
         <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0 space-y-8">
+            <StatusNotice doc={doc} />
             {doc.consultation ? (
               <ConsultationFiles docs={consultationDocuments(doc)} current={doc} />
             ) : (

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
+import { ConsultationBadge } from '@/components/documents/ConsultationBadge'
 import { StatusBadge } from '@/components/documents/StatusBadge'
-import { Badge } from '@/components/ui/Badge'
 import { Icon } from '@/components/ui/Icon'
 import { documentHref, fileSummary } from '@/lib/documents/store'
 import type { RegulatoryDocument } from '@/lib/documents/types'
@@ -40,9 +40,7 @@ export function DocumentCard({
             {formatDate(doc.publicationDate)}
           </time>
           <StatusBadge status={doc.status} />
-          {doc.consultation ? (
-            <Badge tone="gold">Comments by {formatDate(doc.consultation.closingDate)}</Badge>
-          ) : null}
+          {doc.consultation ? <ConsultationBadge consultation={doc.consultation} /> : null}
         </p>
         {categoryLabel || doc.consultation ? (
           <p className="mt-2 text-sm font-semibold text-ink-muted">

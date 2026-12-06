@@ -4,8 +4,9 @@ import { cms } from '@/lib/cms/content'
 import { documentFilePath } from '@/lib/media-path'
 import type { Document as CmsDocument, DocumentFile as CmsFile } from '@/payload-types'
 
+import { isOpenForComments } from './consultation'
 import { documentBlocks } from './rich-text'
-import type { Consultation, DocumentStatus, RegulatoryDocument } from './types'
+import type { Consultation, DocumentLink, DocumentStatus, RegulatoryDocument } from './types'
 
 // Regulatory documents from the Documents collection (D-091, D-102), as the pages show them. Every
 // query runs as a visitor (`overrideAccess: false`, no user), so only published documents come
@@ -34,11 +35,31 @@ const asFile = (value: unknown): CmsFile | undefined =>
 const asDocument = (value: unknown): CmsDocument | undefined =>
   value && typeof value === 'object' && 'slug' in value ? (value as CmsDocument) : undefined
 
+/**
+ * A linked document the visitor may see, or undefined. A link to a document that is not published
+ * comes back from Payload as a bare id (D-049), so it is left out.
+ */
+function linkOf(value: unknown): DocumentLink | undefined {
+  const other = asDocument(value)
+  if (!other?.slug) return undefined
+  return {
+    title: other.title,
+    reference: other.reference ?? '',
+    href: documentHref({ categoryPath: categoryPathOf(other.category), slug: other.slug }),
+  }
+}
+
+const idOf = (value: unknown) => (value && typeof value === 'object' && 'id' in value ? (value as { id: unknown }).id : value)
+
 function consultationOf(doc: CmsDocument): Consultation | undefined {
   const c = doc.consultation
   if (doc.category !== 'consultation' || !c?.closingDate) return undefined
+  const closingDate = isoDay(c.closingDate)
+  const finalDocument = linkOf(c.finalDocument)
   return {
-    closingDate: isoDay(c.closingDate),
+    closingDate,
+    open: isOpenForComments(closingDate),
+    ...(finalDocument ? { finalDocument } : {}),
     ...(c.hearingDate ? { hearing: { date: isoDay(c.hearingDate), place: c.hearingPlace ?? '' } } : {}),
     email: c.commentEmail ?? '',
     address: c.commentAddress ?? '',
@@ -60,6 +81,8 @@ function toDocument(doc: CmsDocument, withRelated = true): RegulatoryDocument | 
       })
     : []
   const text = documentBlocks(doc.body)
+  // Kept after the status changes back, so only a superseded document shows it.
+  const supersededBy = doc.documentStatus === 'superseded' ? linkOf(doc.supersededBy) : undefined
   return {
     slug: doc.slug ?? '',
     title: doc.title,
@@ -86,6 +109,8 @@ function toDocument(doc: CmsDocument, withRelated = true): RegulatoryDocument | 
     ...(text ? { text } : {}),
     ...(doc.enquiries?.email ? { enquiries: { email: doc.enquiries.email, note: doc.enquiries.note ?? '' } } : {}),
     ...(consultation ? { consultation } : {}),
+    ...(supersededBy ? { supersededBy } : {}),
+    replaces: [],
     related,
     tags: doc.tags ?? [],
   }
@@ -121,8 +146,43 @@ export const findDocument = cache(async (categoryPath: string, slug: string): Pr
     limit: 1,
     depth: DEPTH,
   })
-  return docs[0] ? toDocument(docs[0]) : undefined
+  const found = docs[0] ? toDocument(docs[0]) : undefined
+  return found && docs[0] ? { ...found, ...(await linksTo(docs[0].id, found)) } : undefined
 })
+
+const keyOf = (doc: { categoryPath: string; slug: string }) => `${doc.categoryPath}/${doc.slug}`
+
+/**
+ * The links that other published documents make to this one, so they show on both (step 6 plan,
+ * slice 4): those naming it as related join its related documents, and those naming it as their
+ * replacement are the documents it replaces.
+ */
+async function linksTo(id: number, doc: RegulatoryDocument): Promise<Pick<RegulatoryDocument, 'related' | 'replaces'>> {
+  const { docs } = await (await cms()).find({
+    collection: 'documents',
+    ...PUBLIC,
+    where: {
+      and: [{ id: { not_equals: id } }, { or: [{ related: { in: [id] } }, { supersededBy: { equals: id } }] }],
+    },
+    sort: ['-publicationDate', '-createdAt'],
+    limit: LIMIT,
+    depth: 1,
+  })
+  const related = [...doc.related]
+  const seen = new Set(related.map(keyOf))
+  const replaces: DocumentLink[] = []
+  for (const other of docs) {
+    const names = (other.related ?? []).some((value) => idOf(value) === id)
+    const mapped = names ? toDocument(other, false) : undefined
+    if (mapped && !seen.has(keyOf(mapped))) {
+      seen.add(keyOf(mapped))
+      related.push(mapped)
+    }
+    const link = other.documentStatus === 'superseded' && idOf(other.supersededBy) === id ? linkOf(other) : undefined
+    if (link) replaces.push(link)
+  }
+  return { related, replaces }
+}
 
 /** How many published documents each category has, by its page address. */
 export const categoryCounts = cache(async (): Promise<Map<string, number>> => {
@@ -146,7 +206,7 @@ export const FORMS_PATH = categoryPathOf('forms')
  * A document's own page. Forms have none: each is an entry on the Forms page, at its anchor
  * (`#reg-01c`, D-063, D-103), where the selection guide and how to submit sit beside it (D-104).
  */
-export const documentHref = (doc: RegulatoryDocument): string =>
+export const documentHref = (doc: Pick<RegulatoryDocument, 'categoryPath' | 'slug'>): string =>
   doc.categoryPath === FORMS_PATH ? `${doc.categoryPath}#${doc.slug}` : `${doc.categoryPath}/${doc.slug}`
 
 /** Whether the document has a page of its own (for the sitemap). */
