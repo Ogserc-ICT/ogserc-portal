@@ -40,7 +40,8 @@
     "overrides": {
       "cross-spawn": "7.1.2",
       "undici": "7.30.1",
-      "dompurify": "3.4.17",
+      "dompurify": "3.5.1",
+      "ws": "8.23.1",
       "zod": "4.6.6"
     },
     "auditConfig": {
