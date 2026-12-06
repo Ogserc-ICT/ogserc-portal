@@ -103,13 +103,13 @@ Updated 2026-12-06. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
   2026-12-01 (eleven forms, Word downloads, old `.docx` addresses 308, guide, Downloads).
 - CI fix: a critical advisory for cross-spawn (via eslint) failed every audit; PR #83 forces 7.1.2 (D-012), merged as `11e31ae`.
   Dependabot PR #82 (minor-and-patch) merged as `05f8e0d`.
-- Slice 3 (every category page and the overview with filters, D-104): branch `feat/step-6-category-pages`. Typecheck, lint
-  and unit tests pass locally; the end-to-end tests could not run locally (development database behind, above), so CI is
-  the check.
+- Slice 3 (every category page and the overview with filters, D-104): PR #85 merged as `0348913` (after the audit fix,
+  PR #86: ws and dompurify overrides, D-012), deployed and checked live 2026-12-06 (overview, filters, ignored values, 404s,
+  all eleven menu entries, sitemap).
+- Slice 4 (status notices, links both ways, consultation open/closed, D-105): branch `feat/step-6-status-links`. No migration.
+  CP/2026/001 shows "Closed for comments" from 8 December 2026.
 
 ## Exact next step
-Get slice 3's PR green and merged, then deploy (no migrations in this slice) and check on the live site:
-`/regulatory-instruments` with each filter, an empty category (for example `/regulatory-instruments/manuals`), Codes,
-Orders & Directives and Consultation (lists and document pages unchanged), every Regulatory Instruments menu entry, and the
-sitemap. Then slice 4: status banners and links between documents (FR-DOC-05, FR-DRAFT-01), documents in the sitemap from
-the CMS.
+Get slice 4's PR green and merged, then deploy (no migrations) and check on the live site: the consultation paper and the
+draft Order (open until 7 December, closed from 8 December), Orders & Directives pages unchanged. Step 6 is then complete:
+read SRS for Step 7 (Tariffs / Energy Caps lookup), write `docs/step-7-plan.md` and get approval.

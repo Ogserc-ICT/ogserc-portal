@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { isOpenForComments } from '../../src/lib/documents/consultation'
+
 // SRS 6.3 (FR-DRAFT-01, FR-DRAFT-02) / D-071: Consultation listing, the paper and the draft Order.
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
@@ -14,6 +16,10 @@ const PAPER_TITLE =
 const DRAFT_TITLE =
   'Order on the Establishment of the Ogun State Grid and the Ogun Electricity Market, Gas Supply for Embedded Generation Connected to the State Grid, and the Regularisation of Unlicensed Distribution and Third-Party Investment in Industrial Distribution Zones in Ogun State'
 const SUBJECT = 'Response to CP/2026/001: Regularization of Distribution in the Areas'
+// Comments close at the end of 7 December 2026, Lagos time; the pages change then (D-105).
+const OPEN = isOpenForComments('2026-12-07')
+const PANEL = OPEN ? 'Have your say' : 'Consultation closed'
+const STATE = OPEN ? 'Open for comments until 7 December 2026' : 'Closed for comments'
 
 test.describe('Consultation listing', () => {
   test.beforeEach(async ({ page }) => {
@@ -27,7 +33,7 @@ test.describe('Consultation listing', () => {
     const paper = cards.filter({ hasText: 'OGSERC/CP/2026/001' })
     await expect(paper.getByRole('link', { name: PAPER_TITLE })).toHaveAttribute('href', PAPER)
     await expect(paper.getByText('16 November 2026')).toBeVisible()
-    await expect(paper.getByText('Comments by 7 December 2026')).toBeVisible()
+    await expect(paper.getByText(STATE)).toBeVisible()
     await expect(paper.getByText('PDF, 1.0 MB, 24 pages')).toBeVisible()
     const draft = cards.filter({ hasText: 'Draft Order' })
     await expect(draft.getByRole('link', { name: DRAFT_TITLE })).toHaveAttribute('href', DRAFT)
@@ -57,14 +63,21 @@ test.describe('Consultation documents', () => {
   test('the paper shows how to comment, and links to the draft Order', async ({ page }) => {
     await page.goto(PAPER)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(PAPER_TITLE)
-    const say = page.getByRole('region', { name: 'Have your say' })
+    await expect(page.getByRole('main').getByText(STATE).first()).toBeVisible()
+    const say = page.getByRole('region', { name: PANEL })
     await expect(say.getByText('7 December 2026')).toBeVisible()
     await expect(say.getByText('16 December 2026, Abeokuta')).toBeVisible()
-    await expect(say.getByText(SUBJECT)).toBeVisible()
-    await expect(say.getByRole('link', { name: 'info@ogserc.org.ng' })).toHaveAttribute(
-      'href',
-      `mailto:info@ogserc.org.ng?subject=${encodeURIComponent(SUBJECT)}`,
-    )
+    if (OPEN) {
+      await expect(say.getByText(SUBJECT)).toBeVisible()
+      await expect(say.getByRole('link', { name: 'info@ogserc.org.ng' })).toHaveAttribute(
+        'href',
+        `mailto:info@ogserc.org.ng?subject=${encodeURIComponent(SUBJECT)}`,
+      )
+    } else {
+      // Once closed, the page no longer asks for comments.
+      await expect(say.getByRole('link', { name: 'info@ogserc.org.ng' })).toHaveCount(0)
+      await expect(say.getByText(SUBJECT)).toHaveCount(0)
+    }
     const details = page.getByRole('region', { name: 'Document details' })
     await expect(details.getByText('Consultation paper', { exact: true })).toBeVisible()
     await expect(details.getByText('16 November 2026')).toBeVisible()
@@ -82,7 +95,7 @@ test.describe('Consultation documents', () => {
     const details = page.getByRole('region', { name: 'Document details' })
     await expect(details.getByText('Draft Order', { exact: true })).toBeVisible()
     await expect(details.getByText('OGSERC/ORD/2026/[●] (draft)')).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Have your say' })).toContainText(
+    await expect(page.getByRole('region', { name: PANEL })).toContainText(
       '7 December 2026',
     )
     await expect(

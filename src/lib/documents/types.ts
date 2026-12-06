@@ -40,9 +40,16 @@ export type DocumentFile = {
   description: string
 }
 
+/** Another public document, as a link (FR-DOC-05, FR-DRAFT-01). */
+export type DocumentLink = { title: string; reference: string; href: string }
+
 export type Consultation = {
   /** ISO date: the last day for written comments. */
   closingDate: string
+  /** Still taking comments: today, in Lagos, is on or before the closing date. */
+  open: boolean
+  /** The document adopted after the consultation, once it is published. */
+  finalDocument?: DocumentLink
   hearing?: { date: string; place: string }
   email: string
   /** Where comments may be delivered by hand. */
@@ -77,7 +84,11 @@ export type RegulatoryDocument = {
   enquiries?: { email: string; note: string }
   /** A document published for comment (FR-DRAFT-01, FR-DRAFT-02), as the consultation paper sets out. */
   consultation?: Consultation
-  /** Related documents the public may see. */
+  /** The document that replaces a superseded one, if it is published (FR-DOC-05). */
+  supersededBy?: DocumentLink
+  /** Published documents this one replaces (they name it as their replacement). Document pages only. */
+  replaces: DocumentLink[]
+  /** Related documents the public may see, both those this one names and those naming it. */
   related: RegulatoryDocument[]
   tags: string[]
 }
