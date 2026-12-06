@@ -4,6 +4,7 @@ import type { CollectionConfig, Condition } from 'payload'
 import { DocumentTableBlock } from '../blocks/DocumentTable'
 import { SignatoriesBlock } from '../blocks/Signatories'
 
+import { DOCUMENT_CATEGORIES, PUBLIC_STATUSES } from '../lib/documents/categories'
 import { slugField } from '../fields/slug'
 import { contentCollection } from './content/content-collection'
 
@@ -11,30 +12,13 @@ import { contentCollection } from './content/content-collection'
 // every Regulatory Instruments category; the category decides which listing page shows a document.
 // The first four documents moved in from code in build step 6 (D-102), the registration forms after them (D-103).
 
-/** The Regulatory Instruments categories (FR-DOC-01), in menu order. Values are the page addresses. */
-export const DOCUMENT_CATEGORIES = [
-  { value: 'rules-and-regulations', label: 'Rules & Regulations' },
-  { value: 'energy-caps', label: 'Energy Caps' },
-  { value: 'guidelines', label: 'Guidelines' },
-  { value: 'forms', label: 'Forms' },
-  { value: 'consultation', label: 'Consultation' },
-  { value: 'licences', label: 'Licences' },
-  { value: 'orders-and-directives', label: 'Orders & Directives' },
-  { value: 'codes', label: 'Codes' },
-  { value: 'manuals', label: 'Manuals' },
-  { value: 'market-documents', label: 'Market Documents' },
-  { value: 'standards', label: 'Standards' },
-] as const
+export { DOCUMENT_CATEGORIES }
 
 /**
  * A document's legal standing (FR-DOC-02). Separate from the CMS's draft/published state: a draft
  * is never public, while a superseded or revoked document stays public, clearly labelled (FR-DOC-05).
  */
-export const DOCUMENT_STATUSES = [
-  { value: 'published', label: 'Published (in force)' },
-  { value: 'superseded', label: 'Superseded' },
-  { value: 'revoked', label: 'Revoked' },
-] as const
+const DOCUMENT_STATUSES = PUBLIC_STATUSES
 
 const inCategory =
   (category: string): Condition =>

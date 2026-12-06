@@ -90,8 +90,17 @@ test('the migration put in the four documents, published, each with its file', a
   expect(order.body).toContain('id="schedule-3"')
 })
 
-test('a draft document is in no list, Downloads or the sitemap, and its address is a 404', async () => {
-  for (const path of [LIST, '/resources/downloads', '/sitemap.xml', '/regulatory-instruments/consultation']) {
+test('a draft document is in no list, filter result, Downloads or the sitemap, and its address is a 404', async () => {
+  const lists = [
+    LIST,
+    '/resources/downloads',
+    '/sitemap.xml',
+    '/regulatory-instruments/consultation',
+    // The overview and its filters (D-104), including a filter the draft would match.
+    '/regulatory-instruments',
+    '/regulatory-instruments?category=orders-and-directives&year=2099&status=published',
+  ]
+  for (const path of lists) {
     const { status, body } = await html(path)
     expect(status, path).toBe(200)
     expect(body, path).not.toContain(DRAFT_TITLE)
@@ -102,6 +111,7 @@ test('a draft document is in no list, Downloads or the sitemap, and its address 
 
 test('a published document shows, without its unpublished related document', async () => {
   expect((await html(LIST)).body).toContain(PUBLISHED_TITLE)
+  expect((await html('/regulatory-instruments?year=2099')).body).toContain(PUBLISHED_TITLE)
   expect((await html('/sitemap.xml')).body).toContain(`${LIST}/${published.slug}`)
   const page = await html(`${LIST}/${published.slug}`)
   expect(page.status).toBe(200)

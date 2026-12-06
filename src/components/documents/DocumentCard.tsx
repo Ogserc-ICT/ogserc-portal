@@ -7,9 +7,21 @@ import { documentHref, fileSummary } from '@/lib/documents/store'
 import type { RegulatoryDocument } from '@/lib/documents/types'
 import { formatDate } from '@/lib/format-date'
 
-/** One document in a category list (FR-DOC-03): reference, date, status, title, summary, file. */
-export function DocumentCard({ doc }: { doc: RegulatoryDocument }) {
+/**
+ * One document in a list (FR-DOC-03): reference, date, status, title, summary, file. Its title is
+ * an h2, or an h3 under a group's heading (the Codes page); the overview names its category.
+ */
+export function DocumentCard({
+  doc,
+  headingLevel = 2,
+  categoryLabel,
+}: {
+  doc: RegulatoryDocument
+  headingLevel?: 2 | 3
+  categoryLabel?: string
+}) {
   const href = documentHref(doc)
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (
     <article className="flex gap-4 rounded-lg border border-line bg-white p-5 sm:p-6">
       <span className="hidden size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-green-50 text-green-700 sm:flex">
@@ -32,14 +44,16 @@ export function DocumentCard({ doc }: { doc: RegulatoryDocument }) {
             <Badge tone="gold">Comments by {formatDate(doc.consultation.closingDate)}</Badge>
           ) : null}
         </p>
-        {doc.consultation ? (
-          <p className="mt-2 text-sm font-semibold text-ink-muted">{doc.typeLabel}</p>
+        {categoryLabel || doc.consultation ? (
+          <p className="mt-2 text-sm font-semibold text-ink-muted">
+            {[categoryLabel, doc.consultation ? doc.typeLabel : ''].filter(Boolean).join(' · ')}
+          </p>
         ) : null}
-        <h2 className="mt-2 text-lg leading-snug font-bold text-green-900">
+        <Heading className="mt-2 text-lg leading-snug font-bold text-green-900">
           <Link href={href} className="underline-offset-4 hover:underline">
             {doc.title}
           </Link>
-        </h2>
+        </Heading>
         <p className="mt-2 text-ink-muted">{doc.description}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Link
