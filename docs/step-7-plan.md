@@ -3,7 +3,7 @@
 Approved by the owner on 2026-12-07 with the recommendations on all three questions: the Licencees collection is
 created now with the basics (D-106); each rate has an optional monthly energy cap for unmetered customers; schedules
 record their **basis** (transitional tariff under Order OGSERC/ORD/2026/002, or an OGSERC tariff order), and the live page
-says "No tariffs have been published yet" until OGSERC supplies signed-off figures. Slice 1: D-106.
+says "No tariffs have been published yet" until OGSERC supplies signed-off figures. Slice 1: D-106. Slice 2: D-107.
 
 Requirements: SRS 6.6 FR-TAR-01 to FR-TAR-03, Section 4.1 (tariffs live under Regulatory Instruments > Energy Caps), Section
 11 (Tariff with provider, customer category, effective date), Section 14 item 4 (the lookup works on real OGSERC data),

@@ -14,6 +14,8 @@ export const Pages: CollectionConfig = contentCollection({
   admin: {
     defaultColumns: ['title', 'slug', 'updatedAt', '_status'],
     listSearchableFields: ['title', 'summary'],
+    description:
+      'Text for pages of the site, found by web address: privacy-policy, terms-of-service, consumer-complaint, registration-form-selection-guide, and energy-caps (the Energy Caps page: its summary is the introduction, its text the tariff methodology and review process).',
   },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 200 },
