@@ -33,7 +33,7 @@ test('the register lists VERGE, and search finds it by name or by number in any 
   await page.getByLabel('Name or number').fill('ogserc/reg/2026/f-dis/0001')
   await page.getByRole('button', { name: 'Search' }).click()
   await expect(page).toHaveURL(/q=ogserc/)
-  await expect(page.getByRole('heading', { name: /match your search/ })).toHaveText('1 entry matches your search')
+  await expect(page.getByRole('heading', { name: /match(es)? your search/ })).toHaveText('1 entry matches your search')
 
   await page.goto('/licences?q=no-such-company')
   await expect(page.getByText('No entries match.')).toBeVisible()
