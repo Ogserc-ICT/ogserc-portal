@@ -32,7 +32,9 @@ export const routes = {
   visionMissionValues: { label: 'Vision, Mission & Values', path: '/about/mission', ready: true },
   structure: { label: "OGSERC's Structure", path: '/about/structure', ready: true },
   contact: { label: 'Contact Us', path: '/contact', ready: true },
-  licences: pending('Licences', '/licences'),
+  // The licencee register, profiles and verification (step 8 slice 2, D-109).
+  licences: { label: 'Licences', path: '/licences', ready: true },
+  licenceVerification: { label: 'Verify a Licence', path: '/licences/verify', ready: true },
   faqs: pending('FAQs', '/faqs'),
   search: pending('Search', '/search'),
   // The page itself shows "This section is being prepared" until its CMS text is published (D-101).
@@ -166,7 +168,7 @@ export const footerQuickLinks: ResolvedLink[] = [
   routes.about,
   { ...routes.regulatoryInstruments, label: 'Regulatory Framework' },
   routes.energyCaps,
-  pending('Licences & Permits', '/licences'),
+  { ...routes.licences, label: 'Licences & Permits' },
   { ...routes.consumerComplaint, label: 'Consumer Complaints' },
   pending('News & Updates', '/media-center/news'),
 ].map(resolve)

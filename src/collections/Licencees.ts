@@ -2,6 +2,7 @@ import type { CollectionConfig, Validate } from 'payload'
 
 import { validateHttpsUrl } from '../fields/common'
 import { slugField } from '../fields/slug'
+import { AUTHORISATION_KINDS, AUTHORISATION_STATUSES, ISSUERS } from '../lib/licences/kinds'
 import { numberKey, numberKeys, repeatedNumber, validateExpiry } from '../lib/licences/numbers'
 import { contentCollection } from './content/content-collection'
 
@@ -9,25 +10,6 @@ import { contentCollection } from './content/content-collection'
 // transfer (SRS FR-LIC-01 to FR-LIC-04, Order OGSERC/ORD/2026/001, D-106, D-108). One record per
 // company, holding each of its authorisations, so the register, verification, Registered Operators
 // and the tariff lookup all read the same list. Everything comes from OGSERC, exactly as supplied.
-
-export const AUTHORISATION_KINDS = [
-  { value: 'licence', label: 'Licence' },
-  { value: 'permit', label: 'Permit' },
-  { value: 'registration', label: 'Registration' },
-] as const
-
-export const ISSUERS = [
-  { value: 'ogserc', label: 'OGSERC' },
-  // Licences, permits and registrations NERC issued before the transfer stay valid (Order 001).
-  { value: 'nerc', label: 'NERC' },
-] as const
-
-export const AUTHORISATION_STATUSES = [
-  { value: 'current', label: 'Current' },
-  { value: 'suspended', label: 'Suspended' },
-  { value: 'expired', label: 'Expired' },
-  { value: 'revoked', label: 'Revoked' },
-] as const
 
 /**
  * A number belongs to one authorisation only, so verification gives one answer: never twice on a

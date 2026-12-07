@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 
 import { PageBand } from '@/components/layout/PageBand'
 import { Container } from '@/components/ui/Container'
-import { routes } from '@/lib/navigation'
+import { hrefFor, routes } from '@/lib/navigation'
 import { registeredOperators } from '@/lib/licences/store'
 
 const page = routes.registeredOperators
@@ -66,6 +67,17 @@ export default async function RegisteredOperatorsPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-6">
+            {/* Registrations are part of the licence register (D-109). */}
+            <Link href={hrefFor(routes.licenceVerification)} className="font-semibold text-green-700 underline underline-offset-4 hover:text-green-900">
+              Verify a registration number
+            </Link>
+            {' or '}
+            <Link href={hrefFor(routes.licences)} className="font-semibold text-green-700 underline underline-offset-4 hover:text-green-900">
+              see the full licence register
+            </Link>
+            .
+          </p>
         </Container>
       </div>
     </>
