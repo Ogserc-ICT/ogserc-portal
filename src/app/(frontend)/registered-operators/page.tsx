@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { PageBand } from '@/components/layout/PageBand'
 import { Container } from '@/components/ui/Container'
 import { routes } from '@/lib/navigation'
-import { registeredOperators } from '@/lib/operators/registered-operators'
+import { registeredOperators } from '@/lib/licences/store'
 
 const page = routes.registeredOperators
 
@@ -13,8 +13,9 @@ export const metadata: Metadata = {
     'Electricity operators registered with the Ogun State Electricity Regulatory Commission.',
 }
 
-/** Registered operators, numbered in registration order (D-088). */
-export default function RegisteredOperatorsPage() {
+/** Registered operators, numbered in registration order (D-088), from the CMS (D-108). */
+export default async function RegisteredOperatorsPage() {
+  const operators = await registeredOperators()
   return (
     <>
       <PageBand
@@ -33,9 +34,9 @@ export default function RegisteredOperatorsPage() {
           <div className="rounded-lg border border-line bg-white p-5 sm:p-8">
             <table className="w-full text-left">
               <caption className="pb-4 text-left text-ink-muted">
-                {registeredOperators.length === 1
+                {operators.length === 1
                   ? '1 registered operator'
-                  : `${registeredOperators.length} registered operators`}
+                  : `${operators.length} registered operators`}
               </caption>
               <thead>
                 <tr className="border-b-2 border-green-700">
@@ -51,7 +52,7 @@ export default function RegisteredOperatorsPage() {
                 </tr>
               </thead>
               <tbody>
-                {registeredOperators.map((operator, index) => (
+                {operators.map((operator, index) => (
                   <tr key={operator.registrationNumber} className="border-b border-line align-top">
                     <td className="py-3 pr-4 font-semibold text-green-900">{index + 1}</td>
                     <th scope="row" className="py-3 pr-4 font-semibold text-green-900">

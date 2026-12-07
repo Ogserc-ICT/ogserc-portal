@@ -115,9 +115,17 @@ Updated 2026-12-07. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 - Slice 1 (tariff data in the CMS, D-106): PR #88 merged, deployed 2026-12-07: the migration ran at startup, the startup
   check passed, the three collections answer with no items. The older data migrations now run with document locking off, so
   a fresh database builds again. PR #89 (Next.js 16.5's block in `AGENTS.md`) green.
-- Slice 2 (the Energy Caps page, D-107): branch `feat/step-7-energy-caps-page`. No migration.
+- Slice 2 (the Energy Caps page, D-107): PR #91 merged, deployed and checked live 2026-12-07 ("No tariffs have been
+  published yet", documents list, bad lookup values ignored). Step 7's code is complete; real tariffs wait on OGSERC.
+  PR #89 (`AGENTS.md`) merged.
+
+## Step 8 notes
+- Plan approved 2026-12-07 (`docs/step-8-plan.md`): one register for licences, permits and registrations; Registration
+  first on the Licensing & Registration page; licence categories start with "Registration" only.
+- Slice 1 (licencee records, D-108): branch `feat/step-8-licencee-records`. **Three migrations** (two schema, one data:
+  VERGE POWER LIMITED's registration). `/registered-operators` reads the CMS.
 
 ## Exact next step
-Get Step 7 slice 2's PR green and merged, then deploy (no migration) and check `/regulatory-instruments/energy-caps` on the
-live site ("No tariffs have been published yet", documents list). Step 7 is then complete as far as code goes; real tariffs
-wait on OGSERC (SRS Section 15 item 5). Then Step 8: read the SRS licensing sections, write `docs/step-8-plan.md`, get approval.
+Get Step 8 slice 1's PR green and merged, then deploy: back up first (it has migrations), check the startup log for the three
+step 8 migrations and `/registered-operators` (VERGE POWER LIMITED, OGSERC/REG/2026/F-DIS/0001). Then slice 2: the register
+at `/licences`, profiles and verification.

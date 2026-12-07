@@ -76,6 +76,7 @@ export interface Config {
     reports: Report;
     galleries: Gallery;
     faqs: Faq;
+    'licence-categories': LicenceCategory;
     licencees: Licencee;
     'customer-categories': CustomerCategory;
     'tariff-schedules': TariffSchedule;
@@ -102,6 +103,7 @@ export interface Config {
     reports: ReportsSelect<false> | ReportsSelect<true>;
     galleries: GalleriesSelect<false> | GalleriesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
+    'licence-categories': LicenceCategoriesSelect<false> | LicenceCategoriesSelect<true>;
     licencees: LicenceesSelect<false> | LicenceesSelect<true>;
     'customer-categories': CustomerCategoriesSelect<false> | CustomerCategoriesSelect<true>;
     'tariff-schedules': TariffSchedulesSelect<false> | TariffSchedulesSelect<true>;
@@ -761,7 +763,31 @@ export interface Faq {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Companies OGSERC has licensed or registered. Enter them exactly as OGSERC records them.
+ * The categories of licence, permit and registration OGSERC issues, as OGSERC confirms them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "licence-categories".
+ */
+export interface LicenceCategory {
+  id: number;
+  /**
+   * For example "Registration" or "Distribution".
+   */
+  title: string;
+  /**
+   * Smaller numbers come first.
+   */
+  order?: number | null;
+  /**
+   * The end of the page address. Left empty, it is made from the title. Changing it breaks old links.
+   */
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Companies OGSERC has licensed, permitted or registered, and those licensed by NERC before the transfer. Enter them exactly as OGSERC records them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "licencees".
@@ -769,19 +795,62 @@ export interface Faq {
 export interface Licencee {
   id: number;
   /**
-   * The company’s full name, for example "… Electricity Distribution Plc".
+   * The company’s full name, as on its licence or registration.
    */
   title: string;
+  /**
+   * Optional, for example the initials it is known by.
+   */
+  shortName?: string | null;
   /**
    * The end of the page address. Left empty, it is made from the title. Changing it breaks old links.
    */
   slug: string;
   /**
-   * Optional, for example the initials it is known by.
+   * Each licence, permit or registration the company holds, with its number exactly as issued.
    */
-  shortName?: string | null;
-  licenceCategory?: ('generation' | 'transmission' | 'distribution' | 'trading' | 'supply') | null;
-  licenceStatus: 'current' | 'suspended' | 'expired' | 'revoked';
+  authorisations?:
+    | {
+        kind: 'licence' | 'permit' | 'registration';
+        /**
+         * For example OGSERC/REG/2026/F-DIS/0001.
+         */
+        number: string;
+        category?: (number | null) | LicenceCategory;
+        issuedBy: 'ogserc' | 'nerc';
+        issueDate?: string | null;
+        /**
+         * Optional.
+         */
+        expiryDate?: string | null;
+        status: 'current' | 'suspended' | 'expired' | 'revoked';
+        numberKey?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, shown on its profile page.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Shown in the register, for example the town or local government area.
+   */
+  location?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  /**
+   * Optional, starting with https://.
+   */
+  website?: string | null;
+  address?: string | null;
+  /**
+   * Where it operates, as its licence or registration states.
+   */
+  serviceArea?: string | null;
+  /**
+   * Published documents about this licencee, for example orders that concern it.
+   */
+  documents?: (number | Document)[] | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -968,6 +1037,7 @@ export interface AuditLog {
         | 'tenders'
         | 'reports'
         | 'faqs'
+        | 'licence-categories'
         | 'licencees'
         | 'customer-categories'
         | 'tariff-schedules'
@@ -1176,6 +1246,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'faqs';
         value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'licence-categories';
+        value: number | LicenceCategory;
       } | null)
     | ({
         relationTo: 'licencees';
@@ -1515,14 +1589,45 @@ export interface FaqsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "licence-categories_select".
+ */
+export interface LicenceCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  order?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "licencees_select".
  */
 export interface LicenceesSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
   shortName?: T;
-  licenceCategory?: T;
-  licenceStatus?: T;
+  slug?: T;
+  authorisations?:
+    | T
+    | {
+        kind?: T;
+        number?: T;
+        category?: T;
+        issuedBy?: T;
+        issueDate?: T;
+        expiryDate?: T;
+        status?: T;
+        numberKey?: T;
+        id?: T;
+      };
+  logo?: T;
+  location?: T;
+  phone?: T;
+  email?: T;
+  website?: T;
+  address?: T;
+  serviceArea?: T;
+  documents?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2145,6 +2250,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'faqs';
           value: number | Faq;
+        } | null)
+      | ({
+          relationTo: 'licence-categories';
+          value: number | LicenceCategory;
         } | null)
       | ({
           relationTo: 'licencees';

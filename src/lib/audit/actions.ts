@@ -51,6 +51,7 @@ export const AUDIT_TARGET_TYPES = [
   { value: 'tenders', label: 'Tender' },
   { value: 'reports', label: 'Report or publication' },
   { value: 'faqs', label: 'FAQ' },
+  { value: 'licence-categories', label: 'Licence category' },
   { value: 'licencees', label: 'Licencee' },
   { value: 'customer-categories', label: 'Customer category' },
   { value: 'tariff-schedules', label: 'Tariff schedule' },

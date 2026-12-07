@@ -209,11 +209,21 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
       order: n * 10,
       _status: status(n),
     })),
+    'licence-categories': three((n) => ({
+      title: sample(`licence category ${n}${note(n)}`),
+      order: n * 10,
+      _status: status(n),
+    })),
     licencees: three((n) => ({
       title: sample(`licencee ${n}${note(n)}`),
       shortName: `SAMPLE-${n}`,
-      licenceCategory: 'distribution',
-      licenceStatus: 'current',
+      // Made-up numbers in a form no real authorisation has.
+      authorisations: [
+        { kind: n === 2 ? 'registration' : 'licence', number: `SAMPLE/${n}/0001`, issuedBy: 'ogserc', status: n === 1 ? 'current' : 'suspended' },
+      ],
+      location: sample('town or local government area'),
+      address: sample('address'),
+      serviceArea: sample('service area'),
       _status: status(n),
     })),
     'customer-categories': three((n) => ({
@@ -252,6 +262,7 @@ export const SEEDED_COLLECTIONS = [
   'reports',
   'galleries',
   'faqs',
+  'licence-categories',
   'licencees',
   'customer-categories',
   'pages',
