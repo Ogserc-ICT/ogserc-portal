@@ -230,6 +230,7 @@ test.describe('two-factor sign-in', () => {
       'events.read',
       'faqs.read',
       'galleries.read',
+      'licence-categories.read',
       'licencees.read',
       'media.read',
       'news.read',

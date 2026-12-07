@@ -56,8 +56,8 @@ test.beforeAll(async ({ baseURL }) => {
   publisher = await signIn(baseURL!, await createStaff(admin, 'energy-caps-publisher', ['publisher']))
   visitor = await request.newContext({ baseURL, extraHTTPHeaders: visitorAddress() })
 
-  provider = (await create('licencees', { title: name('Provider'), licenceStatus: 'current' })) as typeof provider
-  const hidden = await create('licencees', { title: name('Draft provider'), licenceStatus: 'current' }, 'draft')
+  provider = (await create('licencees', { title: name('Provider') })) as typeof provider
+  const hidden = await create('licencees', { title: name('Draft provider') }, 'draft')
   residential = (await create('customer-categories', { title: name('Residential'), order: 1 })).id
   commercial = (await create('customer-categories', { title: name('Commercial'), order: 2 })).id
   draftCategoryId = (await create('customer-categories', { title: name('Draft category') }, 'draft')).id
@@ -70,6 +70,8 @@ test.beforeAll(async ({ baseURL }) => {
 })
 
 test.afterAll(async () => {
+  // Deleting what the tests made is slow on a hosted database.
+  test.setTimeout(120_000)
   for (const { collection, id } of [...made].reverse()) await admin.delete(`/api/${collection}/${id}`)
   await Promise.all([admin, publisher, visitor].map((context) => context?.dispose()))
 })

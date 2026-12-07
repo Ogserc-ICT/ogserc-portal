@@ -59,7 +59,8 @@ const COLLECTIONS: Record<string, (title: string) => Record<string, unknown>> = 
   faqs: (title) => ({ title, answer: text('[Test] answer'), topic: '[Test] topic' }),
   pages: (title) => ({ title, body: text('[Test] page text') }),
   // Step 7 (D-106).
-  licencees: (title) => ({ title, licenceStatus: 'current' }),
+  licencees: (title) => ({ title }),
+  'licence-categories': (title) => ({ title }),
   'customer-categories': (title) => ({ title }),
   galleries: (title) => ({
     title,
@@ -196,7 +197,7 @@ test.describe('tariff schedules (D-106)', () => {
 
   test.beforeAll(async () => {
     test.setTimeout(120_000)
-    ids.provider = await create('licencees', { title: `[Test] provider ${unique()}`, licenceStatus: 'current' })
+    ids.provider = await create('licencees', { title: `[Test] provider ${unique()}` })
     ids.category = await create('customer-categories', { title: `[Test] category ${unique()}` })
     ids.draftCategory = await create('customer-categories', { title: `[Test] draft category ${unique()}` }, 'draft')
   })
@@ -239,5 +240,49 @@ test.describe('tariff schedules (D-106)', () => {
       },
     })
     expect(backwards.status()).toBe(400)
+  })
+})
+
+test.describe('licencees and their authorisations (D-108)', () => {
+  const number = () => `[TEST]/REG/${unique()}`
+
+  test('a number belongs to one authorisation, whatever its spaces and letter case', async () => {
+    const taken = number()
+    const first = await publisher.post('/api/licencees?depth=0', {
+      data: { title: `[Test] holder ${unique()}`, authorisations: [{ kind: 'registration', number: taken, status: 'current' }], _status: 'published' },
+    })
+    expect(first.status(), await first.text()).toBe(201)
+    const again = await publisher.post('/api/licencees?depth=0', {
+      data: {
+        title: `[Test] second holder ${unique()}`,
+        authorisations: [{ kind: 'licence', number: ` ${taken.toLowerCase()} `, status: 'current' }],
+        _status: 'published',
+      },
+    })
+    expect(again.status()).toBe(400)
+    expect(await again.text()).toContain('already given to')
+  })
+
+  test('Registered Operators lists published current registrations from the CMS, never a draft', async () => {
+    const published = { title: `[Test] registered ${unique()}`, number: number() }
+    const draft = { title: `[Test] draft registered ${unique()}`, number: number() }
+    const suspended = { title: `[Test] suspended ${unique()}`, number: number() }
+    for (const [item, status, state] of [
+      [published, 'current', 'published'],
+      [draft, 'current', 'draft'],
+      [suspended, 'suspended', 'published'],
+    ] as const) {
+      const response = await publisher.post(`/api/licencees?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: { title: item.title, authorisations: [{ kind: 'registration', number: item.number, status }], _status: state },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+    }
+    const page = await (await visitor.get('/registered-operators')).text()
+    // The migration's record (D-088), then ours.
+    expect(page).toContain('VERGE POWER LIMITED')
+    expect(page).toContain('OGSERC/REG/2026/F-DIS/0001')
+    expect(page).toContain(published.title)
+    expect(page).toContain(published.number)
+    for (const hidden of [draft.title, draft.number, suspended.title]) expect(page, hidden).not.toContain(hidden)
   })
 })
