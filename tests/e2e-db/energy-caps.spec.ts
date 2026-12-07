@@ -105,7 +105,7 @@ test('the lookup gives the rate in force on the day asked, or says there is none
 test('with tariffs and an answer: no WCAG 2.1 AA violations and no sideways scrolling at 360px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto(`${PATH}?provider=${provider.slug}&category=${residential}&date=2026-12-07`)
-  await expect(page.getByRole('heading', { name: 'Your tariff' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your tariff', exact: true })).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBe(0)
   const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
