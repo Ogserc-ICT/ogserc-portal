@@ -58,6 +58,9 @@ const COLLECTIONS: Record<string, (title: string) => Record<string, unknown>> = 
   }),
   faqs: (title) => ({ title, answer: text('[Test] answer'), topic: '[Test] topic' }),
   pages: (title) => ({ title, body: text('[Test] page text') }),
+  // Step 7 (D-106).
+  licencees: (title) => ({ title, licenceStatus: 'current' }),
+  'customer-categories': (title) => ({ title }),
   galleries: (title) => ({
     title,
     date: '2026-11-23T00:00:00.000Z',
@@ -66,10 +69,12 @@ const COLLECTIONS: Record<string, (title: string) => Record<string, unknown>> = 
   }),
 }
 
-/** FAQs have no web address of their own; every other collection makes one from the title. */
-const HAS_SLUG = (slug: string) => slug !== 'faqs'
+/** FAQs and customer categories have no web address of their own; the others make one from the title. */
+const HAS_SLUG = (slug: string) => slug !== 'faqs' && slug !== 'customer-categories'
 
 test.beforeAll(async ({ baseURL }) => {
+  // Three sign-ins and an upload: slow against a hosted test database.
+  test.setTimeout(120_000)
   admin = await signIn(baseURL!, await loadAdminAccount())
   editor = await signIn(baseURL!, await createStaff(admin, 'news-editor', ['editor']))
   publisher = await signIn(baseURL!, await createStaff(admin, 'news-publisher', ['publisher']))
@@ -171,5 +176,68 @@ test.describe('site settings (D-093)', () => {
       })
       expect(response.status(), actionLink).toBe(400)
     }
+  })
+})
+
+test.describe('tariff schedules (D-106)', () => {
+  const ids: Record<string, number | string> = {}
+  const create = async (collection: string, data: Record<string, unknown>, status: 'draft' | 'published' = 'published') => {
+    const response = await publisher.post(`/api/${collection}?depth=0${status === 'draft' ? '&draft=true' : ''}`, { data: { ...data, _status: status } })
+    expect(response.status(), await response.text()).toBe(201)
+    return ((await response.json()) as { doc: { id: number | string } }).doc.id
+  }
+  const schedule = (title: string, rates: Record<string, unknown>[]) => ({
+    title,
+    provider: ids.provider,
+    basis: 'transitional',
+    effectiveFrom: '2026-01-01T00:00:00.000Z',
+    rates,
+  })
+
+  test.beforeAll(async () => {
+    test.setTimeout(120_000)
+    ids.provider = await create('licencees', { title: `[Test] provider ${unique()}`, licenceStatus: 'current' })
+    ids.category = await create('customer-categories', { title: `[Test] category ${unique()}` })
+    ids.draftCategory = await create('customer-categories', { title: `[Test] draft category ${unique()}` }, 'draft')
+  })
+
+  test('visitors see a published schedule and its rates, but never a draft category or a draft schedule', async () => {
+    const rates = [
+      { customerCategory: ids.category, band: '[Test] band', energyCharge: 12.34, fixedCharge: 0, energyCapKwh: 100 },
+      { customerCategory: ids.draftCategory, energyCharge: 56.78 },
+    ]
+    const live = await create('tariff-schedules', schedule(`[Test] schedule ${unique()}`, rates))
+    const draft = await create('tariff-schedules', schedule(`[Test] draft schedule ${unique()}`, rates), 'draft')
+
+    const response = await visitor.get(`/api/tariff-schedules?depth=1&where[id][in]=${live},${draft}`)
+    expect(response.status()).toBe(200)
+    const { docs } = (await response.json()) as { docs: { id: unknown; rates: { customerCategory: unknown; energyCharge: number; energyCapKwh?: number }[] }[] }
+    expect(docs.map((doc) => doc.id)).toEqual([live])
+    const [own, other] = docs[0]!.rates
+    // Exact decimals, and the published category populated; the draft one only as a bare id.
+    expect(own).toMatchObject({ energyCharge: 12.34, energyCapKwh: 100 })
+    expect(own!.customerCategory).toMatchObject({ id: ids.category })
+    expect(other!.customerCategory).toBe(ids.draftCategory)
+  })
+
+  test('a schedule gives each customer category and band one rate, and never ends before it starts', async () => {
+    const twice = await publisher.post('/api/tariff-schedules?depth=0', {
+      data: {
+        ...schedule(`[Test] repeated ${unique()}`, [
+          { customerCategory: ids.category, band: 'Band A', energyCharge: 1 },
+          { customerCategory: ids.category, band: 'band a', energyCharge: 2 },
+        ]),
+        _status: 'published',
+      },
+    })
+    expect(twice.status()).toBe(400)
+    const backwards = await publisher.post('/api/tariff-schedules?depth=0', {
+      data: {
+        ...schedule(`[Test] backwards ${unique()}`, [{ customerCategory: ids.category, energyCharge: 1 }]),
+        effectiveTo: '2025-12-31T00:00:00.000Z',
+        _status: 'published',
+      },
+    })
+    expect(backwards.status()).toBe(400)
   })
 })

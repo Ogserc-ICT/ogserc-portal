@@ -1,6 +1,7 @@
 import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
 
 import { type Block, blocks, complaintsEmail, type Inline, slug, summary, title } from './data/consumer-complaint-2026-11'
+import { withoutDocumentLocks } from './data/without-document-locks'
 
 // Puts the Consumer Complaint page's first text (FR-CON-01/02) into the Pages collection as a
 // draft (D-101): it summarises a draft regulation, so it stays unpublished until OGSERC confirms
@@ -51,7 +52,7 @@ function blockNode(block: Block, email: string): unknown {
 
 type Settings = { departments?: { name?: string | null; email?: string | null }[] | null }
 
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
+async function apply({ payload, req }: MigrateUpArgs): Promise<void> {
   const { totalDocs } = await payload.count({ collection: 'pages', where: { slug: { equals: slug } }, req })
   if (totalDocs > 0) return
   const settings = (await payload.findGlobal({ slug: 'site-settings', depth: 0, req })) as Settings
@@ -70,6 +71,12 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
   })
 }
 
-export async function down({ payload, req }: MigrateDownArgs): Promise<void> {
+async function revert({ payload, req }: MigrateDownArgs): Promise<void> {
   await payload.delete({ collection: 'pages', where: { slug: { equals: slug } }, req })
 }
+
+// Locking off while it runs, so it also runs on a fresh database (D-106).
+export const up = (args: MigrateUpArgs): Promise<void> => withoutDocumentLocks(args.payload, () => apply(args))
+
+// Locking off while it runs, so it also runs on a fresh database (D-106).
+export const down = (args: MigrateDownArgs): Promise<void> => withoutDocumentLocks(args.payload, () => revert(args))

@@ -1,6 +1,7 @@
 import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
 
 import { contactEmail, privacyPolicy, termsOfService } from './data/legal-2026-11'
+import { withoutDocumentLocks } from './data/without-document-locks'
 
 // Puts the Privacy Policy and Terms of Service, which sat in src/lib/legal/legal-pages.ts, into the
 // Pages collection, published (D-100), word for word: each numbered section becomes a heading, its
@@ -40,7 +41,7 @@ function sectionNodes(section: Section, email: string): unknown[] {
   return nodes
 }
 
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
+async function apply({ payload, req }: MigrateUpArgs): Promise<void> {
   const settings = (await payload.findGlobal({ slug: 'site-settings', depth: 0, req })) as { contact?: { email?: string | null } }
   const email = settings.contact?.email || contactEmail
   for (const page of [privacyPolicy, termsOfService]) {
@@ -61,6 +62,12 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
   }
 }
 
-export async function down({ payload, req }: MigrateDownArgs): Promise<void> {
+async function revert({ payload, req }: MigrateDownArgs): Promise<void> {
   await payload.delete({ collection: 'pages', where: { slug: { in: [privacyPolicy.slug, termsOfService.slug] } }, req })
 }
+
+// Locking off while it runs, so it also runs on a fresh database (D-106).
+export const up = (args: MigrateUpArgs): Promise<void> => withoutDocumentLocks(args.payload, () => apply(args))
+
+// Locking off while it runs, so it also runs on a fresh database (D-106).
+export const down = (args: MigrateDownArgs): Promise<void> => withoutDocumentLocks(args.payload, () => revert(args))

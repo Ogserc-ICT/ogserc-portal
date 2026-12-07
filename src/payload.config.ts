@@ -11,13 +11,16 @@ import { DocumentFiles } from './collections/DocumentFiles'
 import { Announcements } from './collections/Announcements'
 import { Documents } from './collections/Documents'
 import { Events } from './collections/Events'
+import { CustomerCategories } from './collections/CustomerCategories'
 import { Faqs } from './collections/Faqs'
 import { Galleries } from './collections/Galleries'
+import { Licencees } from './collections/Licencees'
 import { Media } from './collections/Media'
 import { News } from './collections/News'
 import { Pages } from './collections/Pages'
 import { RateLimits } from './collections/RateLimits'
 import { Reports } from './collections/Reports'
+import { TariffSchedules } from './collections/TariffSchedules'
 import { Tenders } from './collections/Tenders'
 import { TEST_COLLECTIONS, testCollectionsEnabled } from './collections/test'
 import { Users } from './collections/Users'
@@ -79,7 +82,7 @@ export const portalConfig = async ({
         baseDir: path.resolve(dirname),
       },
     },
-    collections: [Users, Documents, News, Announcements, Events, Tenders, Reports, Galleries, Faqs, Pages, Media, DocumentFiles, AuditLog, RateLimits, ...(withTestCollections ? TEST_COLLECTIONS : [])],
+    collections: [Users, Documents, News, Announcements, Events, Tenders, Reports, Galleries, Faqs, Licencees, CustomerCategories, TariffSchedules, Pages, Media, DocumentFiles, AuditLog, RateLimits, ...(withTestCollections ? TEST_COLLECTIONS : [])],
     globals: [SiteSettings, AboutOgserc],
     editor: lexicalEditor(),
     // Scheduled publishing (FR-CMS-04, D-090): the admin panel queues a job; the server's cron job

@@ -5,6 +5,7 @@ import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
 import type { PayloadRequest } from 'payload'
 
 import { FORM_VERSION, FORMS_PUBLISHED, type FrozenForm, forms, guide } from './data/forms-2026-11'
+import { withoutDocumentLocks } from './data/without-document-locks'
 
 // Moves the registration forms and the Registration Form Selection Guide from code
 // (src/lib/forms/registration.ts, D-063) into the CMS (D-103): each Word file into the document
@@ -92,7 +93,7 @@ const formFields = (form: FrozenForm, file: Id) => ({
   _status: 'published' as const,
 })
 
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
+async function apply({ payload, req }: MigrateUpArgs): Promise<void> {
   // One at a time: uploads inside the migration's transaction must not overlap.
   for (const form of forms) {
     const slug = form.code.toLowerCase()
@@ -110,8 +111,14 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
   })
 }
 
-export async function down({ payload, req }: MigrateDownArgs): Promise<void> {
+async function revert({ payload, req }: MigrateDownArgs): Promise<void> {
   await payload.delete({ collection: 'pages', where: { slug: { equals: guide.slug } }, req })
   await payload.delete({ collection: 'documents', where: { slug: { in: forms.map((form) => form.code.toLowerCase()) } }, req })
   await payload.delete({ collection: 'document-files', where: { title: { in: forms.map(fileTitle) } }, req })
 }
+
+// Locking off while it runs, so it also runs on a fresh database (D-106).
+export const up = (args: MigrateUpArgs): Promise<void> => withoutDocumentLocks(args.payload, () => apply(args))
+
+// Locking off while it runs, so it also runs on a fresh database (D-106).
+export const down = (args: MigrateDownArgs): Promise<void> => withoutDocumentLocks(args.payload, () => revert(args))

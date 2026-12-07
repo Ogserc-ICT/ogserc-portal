@@ -6,6 +6,7 @@ import type { PayloadRequest } from 'payload'
 
 import { documents, type FrozenDocument } from './data/documents-2026-11'
 import type { DocumentBlock } from './data/documents-2026-11/types'
+import { withoutDocumentLocks } from './data/without-document-locks'
 
 // Moves the four documents published from code (src/lib/documents/catalogue.ts, D-060, D-070,
 // D-071) into the Documents collection, published (D-102): each PDF into the document files (object
@@ -138,7 +139,7 @@ function fields(doc: FrozenDocument, file: Id) {
   }
 }
 
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
+async function apply({ payload, req }: MigrateUpArgs): Promise<void> {
   const added = new Map<string, Id>()
   for (const doc of documents) {
     const { totalDocs } = await payload.count({ collection: 'documents', where: { slug: { equals: doc.slug } }, req })
@@ -156,8 +157,14 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
   }
 }
 
-export async function down({ payload, req }: MigrateDownArgs): Promise<void> {
+async function revert({ payload, req }: MigrateDownArgs): Promise<void> {
   const slugs = documents.map((doc) => doc.slug)
   await payload.delete({ collection: 'documents', where: { slug: { in: slugs } }, req })
   await payload.delete({ collection: 'document-files', where: { title: { in: documents.map((doc) => doc.reference) } }, req })
 }
+
+// Locking off while it runs, so it also runs on a fresh database (D-106).
+export const up = (args: MigrateUpArgs): Promise<void> => withoutDocumentLocks(args.payload, () => apply(args))
+
+// Locking off while it runs, so it also runs on a fresh database (D-106).
+export const down = (args: MigrateDownArgs): Promise<void> => withoutDocumentLocks(args.payload, () => revert(args))

@@ -76,6 +76,9 @@ export interface Config {
     reports: Report;
     galleries: Gallery;
     faqs: Faq;
+    licencees: Licencee;
+    'customer-categories': CustomerCategory;
+    'tariff-schedules': TariffSchedule;
     pages: Page;
     media: Media;
     'document-files': DocumentFile;
@@ -99,6 +102,9 @@ export interface Config {
     reports: ReportsSelect<false> | ReportsSelect<true>;
     galleries: GalleriesSelect<false> | GalleriesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
+    licencees: LicenceesSelect<false> | LicenceesSelect<true>;
+    'customer-categories': CustomerCategoriesSelect<false> | CustomerCategoriesSelect<true>;
+    'tariff-schedules': TariffSchedulesSelect<false> | TariffSchedulesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'document-files': DocumentFilesSelect<false> | DocumentFilesSelect<true>;
@@ -755,6 +761,115 @@ export interface Faq {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Companies OGSERC has licensed or registered. Enter them exactly as OGSERC records them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "licencees".
+ */
+export interface Licencee {
+  id: number;
+  /**
+   * The company’s full name, for example "… Electricity Distribution Plc".
+   */
+  title: string;
+  /**
+   * The end of the page address. Left empty, it is made from the title. Changing it breaks old links.
+   */
+  slug: string;
+  /**
+   * Optional, for example the initials it is known by.
+   */
+  shortName?: string | null;
+  licenceCategory?: ('generation' | 'transmission' | 'distribution' | 'trading' | 'supply') | null;
+  licenceStatus: 'current' | 'suspended' | 'expired' | 'revoked';
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The customer categories tariffs are set for, as OGSERC defines them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customer-categories".
+ */
+export interface CustomerCategory {
+  id: number;
+  /**
+   * For example "Residential".
+   */
+  title: string;
+  /**
+   * Optional, as tariff orders write it, for example "R2".
+   */
+  code?: string | null;
+  /**
+   * Smaller numbers come first in lists.
+   */
+  order?: number | null;
+  /**
+   * Who belongs in this category, as OGSERC defines it.
+   */
+  description?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * One provider’s approved rates from a date. Enter only figures OGSERC has signed off, exactly as approved.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tariff-schedules".
+ */
+export interface TariffSchedule {
+  id: number;
+  /**
+   * For example "[Provider] tariffs from 1 January 2027".
+   */
+  title: string;
+  provider: number | Licencee;
+  /**
+   * Transitional: a licensee’s existing tariff, kept by Order OGSERC/ORD/2026/002.
+   */
+  basis: 'transitional' | 'tariff-order';
+  /**
+   * The order or document that approves these rates, from Energy Caps or Orders & Directives.
+   */
+  tariffOrder?: (number | null) | Document;
+  effectiveFrom: string;
+  /**
+   * Optional. Left empty, the schedule applies until the provider’s next one.
+   */
+  effectiveTo?: string | null;
+  /**
+   * One row per customer category, and per band where the order sets rates by band.
+   */
+  rates: {
+    customerCategory: number | CustomerCategory;
+    /**
+     * Optional, for example "Band A".
+     */
+    band?: string | null;
+    energyCharge: number;
+    /**
+     * Optional.
+     */
+    fixedCharge?: number | null;
+    /**
+     * Optional: the most an unmetered customer may be billed for in a month.
+     */
+    energyCapKwh?: number | null;
+    notes?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Optional, shown with the schedule: conditions the order sets out.
+   */
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
@@ -851,6 +966,9 @@ export interface AuditLog {
         | 'tenders'
         | 'reports'
         | 'faqs'
+        | 'licencees'
+        | 'customer-categories'
+        | 'tariff-schedules'
         | 'pages'
         | 'galleries'
         | 'site-settings'
@@ -1056,6 +1174,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'faqs';
         value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'licencees';
+        value: number | Licencee;
+      } | null)
+    | ({
+        relationTo: 'customer-categories';
+        value: number | CustomerCategory;
+      } | null)
+    | ({
+        relationTo: 'tariff-schedules';
+        value: number | TariffSchedule;
       } | null)
     | ({
         relationTo: 'pages';
@@ -1377,6 +1507,60 @@ export interface FaqsSelect<T extends boolean = true> {
   answer?: T;
   topic?: T;
   order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "licencees_select".
+ */
+export interface LicenceesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  shortName?: T;
+  licenceCategory?: T;
+  licenceStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customer-categories_select".
+ */
+export interface CustomerCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  code?: T;
+  order?: T;
+  description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tariff-schedules_select".
+ */
+export interface TariffSchedulesSelect<T extends boolean = true> {
+  title?: T;
+  provider?: T;
+  basis?: T;
+  tariffOrder?: T;
+  effectiveFrom?: T;
+  effectiveTo?: T;
+  rates?:
+    | T
+    | {
+        customerCategory?: T;
+        band?: T;
+        energyCharge?: T;
+        fixedCharge?: T;
+        energyCapKwh?: T;
+        notes?: T;
+        id?: T;
+      };
+  notes?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1959,6 +2143,18 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'faqs';
           value: number | Faq;
+        } | null)
+      | ({
+          relationTo: 'licencees';
+          value: number | Licencee;
+        } | null)
+      | ({
+          relationTo: 'customer-categories';
+          value: number | CustomerCategory;
+        } | null)
+      | ({
+          relationTo: 'tariff-schedules';
+          value: number | TariffSchedule;
         } | null)
       | ({
           relationTo: 'pages';

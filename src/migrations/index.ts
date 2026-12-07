@@ -22,6 +22,7 @@ import * as migration_20261128_154308_step6_document_pages from './20261128_1543
 import * as migration_20261128_154350_step6_form_fields from './20261128_154350_step6_form_fields';
 import * as migration_20261128_154400_documents from './20261128_154400_documents';
 import * as migration_20261128_222100_registration_forms from './20261128_222100_registration_forms';
+import * as migration_20261207_085114_step7_tariffs from './20261207_085114_step7_tariffs';
 
 export const migrations = [
   {
@@ -143,5 +144,10 @@ export const migrations = [
     up: migration_20261128_222100_registration_forms.up,
     down: migration_20261128_222100_registration_forms.down,
     name: '20261128_222100_registration_forms',
+  },
+  {
+    up: migration_20261207_085114_step7_tariffs.up,
+    down: migration_20261207_085114_step7_tariffs.down,
+    name: '20261207_085114_step7_tariffs'
   },
 ];

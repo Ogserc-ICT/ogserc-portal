@@ -4,6 +4,7 @@ import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
 import type { PayloadRequest } from 'payload'
 
 import { SNAPSHOT } from './data/content-2026-11'
+import { withoutDocumentLocks } from './data/without-document-locks'
 
 // Repairs the photographs that 20261124_103400_real_content uploaded (D-097). With S3 storage, the
 // storage plugin kept the first file of the migration's request and stored it again for every later
@@ -31,7 +32,7 @@ function forgetPreviousUpload(req: PayloadRequest) {
   req.payloadUploadSizes = undefined
 }
 
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
+async function apply({ payload, req }: MigrateUpArgs): Promise<void> {
   for (const photo of PHOTOS) {
     const { docs } = await payload.find({
       collection: 'media',
@@ -58,3 +59,6 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
 export async function down(_args: MigrateDownArgs): Promise<void> {
   // Nothing to undo: the files are the originals.
 }
+
+// Locking off while it runs, so it also runs on a fresh database (D-106).
+export const up = (args: MigrateUpArgs): Promise<void> => withoutDocumentLocks(args.payload, () => apply(args))

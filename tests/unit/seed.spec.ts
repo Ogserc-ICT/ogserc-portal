@@ -11,6 +11,7 @@ import {
   samplePdf,
   samplePng,
   sampleItems,
+  sampleTariffSchedules,
   SEEDED_COLLECTIONS,
   seedRefusal,
 } from '../../src/lib/seed/sample-content'
@@ -82,4 +83,21 @@ test('the sample file and images pass the same checks as staff uploads', () => {
   expect(end).toContain('%%EOF')
   expect(end).toContain('xref')
   expect(detectImageType(samplePng([0x1d, 0x9d, 0x62]))).toBe('image/png')
+})
+
+test('sample tariff schedules are marked, made up, and include history, a draft and a draft category', () => {
+  const schedules = sampleTariffSchedules({ licencees: [10, 11, 12], categories: [20, 21, 22] })
+  for (const schedule of schedules) {
+    expect(schedule.title.startsWith(SAMPLE_MARK), schedule.title).toBe(true)
+    expect(schedule.title).toContain('OGSERC to supply]')
+  }
+  const published = schedules.filter((s) => s._status === 'published')
+  expect(published.filter((s) => s.provider === 10)).toHaveLength(2)
+  const drafts = schedules.filter((s) => s._status === 'draft')
+  expect(drafts).toHaveLength(1)
+  expect(drafts[0]!.title).toContain('must never show on the site')
+  // Made-up figures with repeating digits (11.11, 22.22, …), so nobody mistakes one for a real rate.
+  const charges = schedules.flatMap((s) => (s.rates as { energyCharge: number }[]).map((r) => r.energyCharge))
+  for (const charge of charges) expect(new Set(charge.toFixed(2).replace('.', '')).size, String(charge)).toBe(1)
+  expect(published.every((s) => (s.rates as { customerCategory: number }[]).some((r) => r.customerCategory === 22))).toBe(true)
 })

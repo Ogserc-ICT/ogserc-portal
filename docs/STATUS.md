@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-06. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-07. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Steps 1, 2 and 2b** are merged. The live preview at `https://ogserc.org.ng` runs on OGSERC's VPS (D-054), with
@@ -34,11 +34,9 @@ Updated 2026-12-06. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
   yet seen.
 - Dependabot PR #63 (Payload group): needs its own session; re-check the D-051 boot instance and the D-052 and D-053 "Watch"
   lists before merging. Payload 3.92.1 ships undici 7.30.1, so the undici override can go then (D-012).
-- PR #76 (docs: repository moved and public, D-099): green, ready to merge.
 - The image "option A" decision (pre-optimise images while the VPS lacks SSE4.2; revisit hosting before launch) is still to be
   recorded as D-082.
 - `docs/source/OGSERC_Customer_Service_Standards_and_Protection_Regulation_2026.docx` stays untracked (a draft regulation; D-101).
-- PR #73 (Step 4 STATUS) is out of date, branched before Step 5; this file replaces it, so it can be closed.
 - The development database (Neon dev branch) is four Step 6 migrations behind (`20261128_154308` to `20261128_222100`), so
   local document pages fail with "column documents.version does not exist". Run `pnpm migrate` locally after checking the
   local `.env` storage settings point at the development bucket (the migrations upload files).
@@ -106,10 +104,18 @@ Updated 2026-12-06. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 - Slice 3 (every category page and the overview with filters, D-104): PR #85 merged as `0348913` (after the audit fix,
   PR #86: ws and dompurify overrides, D-012), deployed and checked live 2026-12-06 (overview, filters, ignored values, 404s,
   all eleven menu entries, sitemap).
-- Slice 4 (status notices, links both ways, consultation open/closed, D-105): branch `feat/step-6-status-links`. No migration.
-  CP/2026/001 shows "Closed for comments" from 8 December 2026.
+- Slice 4 (status notices, links both ways, consultation open/closed, D-105): PR #87 merged, deployed and checked live
+  2026-12-06. Step 6 is complete. CP/2026/001 shows "Closed for comments" from 8 December 2026.
+- Dependabot: #84 (Next.js 16.5.0, minor and patch) merged and deployed 2026-12-07; #76 (docs) merged; #73 closed.
+
+## Step 7 notes
+- Plan approved 2026-12-07 (`docs/step-7-plan.md`): Licencees collection now with the basics; an optional monthly energy
+  cap per rate; schedules record their basis (transitional under Order 002, or an OGSERC tariff order). No real figures:
+  the live page says "No tariffs have been published yet" until OGSERC supplies signed-off rates (SRS Section 15 item 5).
+- Slice 1 (tariff data in the CMS, D-106): branch `feat/step-7-tariff-data`. One migration (`20261207_085114_step7_tariffs`).
+  The older data migrations now run with document locking off, so a fresh database builds again (D-106).
 
 ## Exact next step
-Get slice 4's PR green and merged, then deploy (no migrations) and check on the live site: the consultation paper and the
-draft Order (open until 7 December, closed from 8 December), Orders & Directives pages unchanged. Step 6 is then complete:
-read SRS for Step 7 (Tariffs / Energy Caps lookup), write `docs/step-7-plan.md` and get approval.
+Get Step 7 slice 1's PR green and merged, then deploy: this slice has a **migration**, which runs when the server starts
+(D-008); check the startup log and `pnpm db:verify`. Nothing public changes. Then slice 2: the Energy Caps page with the
+tariff lookup (`docs/step-7-plan.md`).
