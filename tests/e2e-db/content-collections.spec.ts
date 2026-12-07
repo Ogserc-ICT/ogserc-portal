@@ -341,4 +341,41 @@ test.describe('licencees and their authorisations (D-108)', () => {
     expect(sitemap).toContain(`/licences/${shown.slug}<`)
     expect(sitemap).not.toContain(`/licences/${hidden.slug}<`)
   })
+
+  test('Licensing & Registration shows published categories, details and page text only (D-049, D-110)', async () => {
+    test.setTimeout(180_000)
+    const PAGE = '/mandate/licensing-and-registration'
+    const post = async (path: string, data: Record<string, unknown>, draft: boolean) => {
+      const response = await publisher.post(`${path}?depth=0${draft ? '&draft=true' : ''}`, { data: { ...data, _status: draft ? 'draft' : 'published' } })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; slug: string }
+    }
+    const shownTitle = `[Test] category ${unique()}`
+    const publishedWords = `[Test] published requirement ${unique()}`
+    const shown = await post('/api/licence-categories', { title: shownTitle, requirements: [{ item: publishedWords }] }, false)
+    const hidden = await post('/api/licence-categories', { title: `[Test] draft category ${unique()}` }, true)
+    // A newer draft of the published category: its words stay private until published.
+    const secret = `[Test] unpublished requirement ${unique()}`
+    const edit = await publisher.patch(`/api/licence-categories/${shown.id}?depth=0&draft=true`, {
+      data: { requirements: [{ item: secret }], description: text(secret), _status: 'draft' },
+    })
+    expect(edit.status(), await edit.text()).toBe(200)
+    // Staff's page text, saved as a draft only.
+    const pageSecret = `[Test] draft page text ${unique()}`
+    await post('/api/pages', { title: '[Test] Licensing page', slug: 'licensing-and-registration', summary: pageSecret, body: text(pageSecret) }, true)
+
+    const shownPage = await visitor.get(`${PAGE}/${shown.slug}`)
+    expect(shownPage.status()).toBe(200)
+    const html = await shownPage.text()
+    expect(html).toContain(shownTitle)
+    expect(html).toContain(publishedWords)
+    for (const words of [secret, pageSecret, hidden.slug]) expect(html, words).not.toContain(words)
+    expect((await visitor.get(`${PAGE}/${hidden.slug}`)).status()).toBe(404)
+    const main = await (await visitor.get(PAGE)).text()
+    for (const words of [secret, pageSecret, hidden.slug]) expect(main, words).not.toContain(words)
+
+    const sitemap = await (await visitor.get('/sitemap.xml')).text()
+    expect(sitemap).toContain(`${PAGE}/${shown.slug}<`)
+    expect(sitemap).not.toContain(`${PAGE}/${hidden.slug}<`)
+  })
 })

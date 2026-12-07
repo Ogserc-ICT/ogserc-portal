@@ -26,6 +26,8 @@ import * as migration_20261207_085114_step7_tariffs from './20261207_085114_step
 import * as migration_20261207_112431_step8_licencee_fields_out from './20261207_112431_step8_licencee_fields_out';
 import * as migration_20261207_112512_step8_licencee_records from './20261207_112512_step8_licencee_records';
 import * as migration_20261207_112600_registered_operators from './20261207_112600_registered_operators';
+import * as migration_20261207_112550_step8_licence_category_details from './20261207_112550_step8_licence_category_details';
+import * as migration_20261207_205800_registration_category_details from './20261207_205800_registration_category_details';
 
 export const migrations = [
   {
@@ -161,11 +163,21 @@ export const migrations = [
   {
     up: migration_20261207_112512_step8_licencee_records.up,
     down: migration_20261207_112512_step8_licencee_records.down,
-    name: '20261207_112512_step8_licencee_records'
+    name: '20261207_112512_step8_licencee_records',
+  },
+  {
+    up: migration_20261207_112550_step8_licence_category_details.up,
+    down: migration_20261207_112550_step8_licence_category_details.down,
+    name: '20261207_112550_step8_licence_category_details',
   },
   {
     up: migration_20261207_112600_registered_operators.up,
     down: migration_20261207_112600_registered_operators.down,
     name: '20261207_112600_registered_operators',
+  },
+  {
+    up: migration_20261207_205800_registration_category_details.up,
+    down: migration_20261207_205800_registration_category_details.down,
+    name: '20261207_205800_registration_category_details',
   },
 ];

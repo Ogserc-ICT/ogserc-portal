@@ -10,6 +10,11 @@ export const LICENCES_PATH = '/licences'
 /** A licencee's profile page (FR-LIC-02). */
 export const licenceeHref = (slug: string) => `${LICENCES_PATH}/${slug}`
 
+/** A licence category on the Licensing & Registration page (FR-LICP-01, D-110). */
+export const licensingHref = (slug: string) => `/mandate/licensing-and-registration/${slug}`
+/** The Pages entry holding staff's introduction and text for that page. */
+export const LICENSING_PAGE_SLUG = 'licensing-and-registration'
+
 /** One published licence, permit or registration, with its holder. */
 export type RegisterEntry = {
   holder: { name: string; slug: string; shortName?: string; location?: string }

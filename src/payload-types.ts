@@ -782,6 +782,73 @@ export interface LicenceCategory {
    * The end of the page address. Left empty, it is made from the title. Changing it breaks old links.
    */
   slug: string;
+  /**
+   * What this licence, permit or registration is and who needs it, as OGSERC words it.
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * What an applicant must provide, one item each (for example the application form, supporting documents, the fee).
+   */
+  requirements?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Shows a "View Application Form" button.
+   */
+  applicationForm?: {
+    /**
+     * A page of this site (for example /regulatory-instruments/forms) or an https:// address. Empty: no button.
+     */
+    link?: string | null;
+    /**
+     * Empty: "View Application Form".
+     */
+    label?: string | null;
+  };
+  /**
+   * Optional. Shows a "View Guidelines" button.
+   */
+  guidelines?: {
+    /**
+     * A page of this site (for example /regulatory-instruments/guidelines) or an https:// address. Empty: no button.
+     */
+    link?: string | null;
+    /**
+     * Empty: "View Guidelines".
+     */
+    label?: string | null;
+  };
+  /**
+   * Optional. The fees, as text, a link to where they are set out, or both.
+   */
+  fees?: {
+    text?: string | null;
+    /**
+     * A page of this site or an https:// address.
+     */
+    link?: string | null;
+    /**
+     * Empty: "View fees".
+     */
+    label?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -939,7 +1006,7 @@ export interface TariffSchedule {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Text for pages of the site, found by web address: privacy-policy, terms-of-service, consumer-complaint, registration-form-selection-guide, and energy-caps (the Energy Caps page: its summary is the introduction, its text the tariff methodology and review process).
+ * Text for pages of the site, found by web address: privacy-policy, terms-of-service, consumer-complaint, registration-form-selection-guide, energy-caps (the Energy Caps page: its summary is the introduction, its text the tariff methodology and review process), and licensing-and-registration (optional: its summary replaces the Licensing & Registration page’s introduction, and its text shows above the licence categories).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -1595,6 +1662,32 @@ export interface LicenceCategoriesSelect<T extends boolean = true> {
   title?: T;
   order?: T;
   slug?: T;
+  description?: T;
+  requirements?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  applicationForm?:
+    | T
+    | {
+        link?: T;
+        label?: T;
+      };
+  guidelines?:
+    | T
+    | {
+        link?: T;
+        label?: T;
+      };
+  fees?:
+    | T
+    | {
+        text?: T;
+        link?: T;
+        label?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

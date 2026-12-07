@@ -3,6 +3,8 @@ import { cache } from 'react'
 import { type ImageSource, altOf, cms, imageOf } from '@/lib/cms/content'
 import { categoryPathOf, documentHref } from '@/lib/documents/store'
 import { DOCUMENT_STATUS_LABEL, type DocumentStatus } from '@/lib/documents/types'
+import { hasRichText } from '@/fields/common'
+import { safeHref } from '@/lib/safe-href'
 import type { Document as CmsDocument, LicenceCategory, Licencee } from '@/payload-types'
 
 import { numberKey } from './numbers'
@@ -160,4 +162,48 @@ export const findLicencee = cache(async (slug: string): Promise<LicenceeProfile 
 export const licenceeProfiles = cache(async (): Promise<{ path: string; updatedAt: string }[]> => {
   const { docs } = await (await cms()).find({ collection: 'licencees', ...PUBLIC, limit: LIMIT, depth: 0, select: { slug: true, updatedAt: true } })
   return docs.flatMap((doc) => (doc.slug ? [{ path: licenceeHref(doc.slug), updatedAt: doc.updatedAt }] : []))
+})
+
+export type LinkButton = { href: string; label: string }
+
+/** A licence category with its details for the Licensing & Registration page (FR-LICP-02, D-110). */
+export type LicensingCategory = {
+  title: string
+  slug: string
+  description?: unknown
+  requirements: string[]
+  applicationForm?: LinkButton
+  guidelines?: LinkButton
+  fees?: { text?: string; link?: LinkButton }
+}
+
+type LinkGroup = { link?: string | null; label?: string | null } | null | undefined
+
+/** A button from staff's link and words, or undefined if there is no safe link (D-096). */
+function linkButton(group: LinkGroup, usual: string): LinkButton | undefined {
+  const href = safeHref(group?.link)
+  return href ? { href, label: group?.label?.trim() || usual } : undefined
+}
+
+function licensingCategory(doc: LicenceCategory): LicensingCategory | undefined {
+  if (!doc.slug) return undefined
+  const applicationForm = linkButton(doc.applicationForm, 'View Application Form')
+  const guidelines = linkButton(doc.guidelines, 'View Guidelines')
+  const feesText = doc.fees?.text?.trim()
+  const feesLink = linkButton(doc.fees, 'View fees')
+  return {
+    title: doc.title,
+    slug: doc.slug,
+    ...(hasRichText(doc.description) ? { description: doc.description } : {}),
+    requirements: (doc.requirements ?? []).map((row) => row.item.trim()).filter(Boolean),
+    ...(applicationForm ? { applicationForm } : {}),
+    ...(guidelines ? { guidelines } : {}),
+    ...(feesText || feesLink ? { fees: { ...(feesText ? { text: feesText } : {}), ...(feesLink ? { link: feesLink } : {}) } } : {}),
+  }
+}
+
+/** The published licence categories with their details, in staff's order (FR-LICP-01). */
+export const licensingCategories = cache(async (): Promise<LicensingCategory[]> => {
+  const { docs } = await (await cms()).find({ collection: 'licence-categories', ...PUBLIC, sort: ['order', 'title'], limit: LIMIT, depth: 0 })
+  return docs.flatMap((doc) => licensingCategory(doc) ?? [])
 })
