@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { TARIFF_BASES } from '../lib/tariffs/types'
 import { validateEffectiveTo, validateRates } from '../lib/tariffs/validate'
 import { contentCollection } from './content/content-collection'
 
@@ -7,12 +8,6 @@ import { contentCollection } from './content/content-collection'
 // from a date, as structured records so the lookup works, not only as a PDF. A schedule is replaced
 // by the provider's next one, so earlier schedules are the tariff history. Every figure comes from
 // OGSERC, signed off; nothing is entered from anywhere else.
-
-export const TARIFF_BASES = [
-  // Order OGSERC/ORD/2026/002 keeps each licensee's existing tariffs until OGSERC's own tariff order.
-  { value: 'transitional', label: 'Transitional tariff' },
-  { value: 'tariff-order', label: 'OGSERC tariff order' },
-] as const
 
 export const TariffSchedules: CollectionConfig = contentCollection({
   slug: 'tariff-schedules',

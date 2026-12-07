@@ -870,6 +870,8 @@ export interface TariffSchedule {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Text for pages of the site, found by web address: privacy-policy, terms-of-service, consumer-complaint, registration-form-selection-guide, and energy-caps (the Energy Caps page: its summary is the introduction, its text the tariff methodology and review process).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */

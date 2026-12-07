@@ -223,12 +223,22 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
       description: sample('who belongs in this category'),
       _status: status(n),
     })),
-    pages: three((n) => ({
-      title: sample(`information page ${n}${note(n)}`),
-      summary: sample('one-line summary of the page'),
-      body: richText(sample('first paragraph'), sample('second paragraph')),
-      _status: status(n),
-    })),
+    pages: [
+      ...three((n) => ({
+        title: sample(`information page ${n}${note(n)}`),
+        summary: sample('one-line summary of the page'),
+        body: richText(sample('first paragraph'), sample('second paragraph')),
+        _status: status(n),
+      })),
+      // The Energy Caps page's text (D-107), found by its web address.
+      {
+        title: sample('about tariffs'),
+        slug: 'energy-caps',
+        summary: sample('introduction to tariffs in Ogun State'),
+        body: richText(sample('the tariff methodology'), sample('how tariffs are reviewed')),
+        _status: 'published' as const,
+      },
+    ],
   }
 }
 

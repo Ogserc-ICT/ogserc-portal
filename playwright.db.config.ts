@@ -64,6 +64,7 @@ export default defineConfig({
     { name: 'consumer-complaint', testMatch: 'consumer-complaint.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'document-pages', testMatch: 'document-pages.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'document-links', testMatch: 'document-links.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
+    { name: 'energy-caps', testMatch: 'energy-caps.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'forms-cms', testMatch: 'forms-cms.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'content-collections', testMatch: 'content-collections.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     {

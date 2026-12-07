@@ -112,10 +112,12 @@ Updated 2026-12-07. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 - Plan approved 2026-12-07 (`docs/step-7-plan.md`): Licencees collection now with the basics; an optional monthly energy
   cap per rate; schedules record their basis (transitional under Order 002, or an OGSERC tariff order). No real figures:
   the live page says "No tariffs have been published yet" until OGSERC supplies signed-off rates (SRS Section 15 item 5).
-- Slice 1 (tariff data in the CMS, D-106): branch `feat/step-7-tariff-data`. One migration (`20261207_085114_step7_tariffs`).
-  The older data migrations now run with document locking off, so a fresh database builds again (D-106).
+- Slice 1 (tariff data in the CMS, D-106): PR #88 merged, deployed 2026-12-07: the migration ran at startup, the startup
+  check passed, the three collections answer with no items. The older data migrations now run with document locking off, so
+  a fresh database builds again. PR #89 (Next.js 16.5's block in `AGENTS.md`) green.
+- Slice 2 (the Energy Caps page, D-107): branch `feat/step-7-energy-caps-page`. No migration.
 
 ## Exact next step
-Get Step 7 slice 1's PR green and merged, then deploy: this slice has a **migration**, which runs when the server starts
-(D-008); check the startup log and `pnpm db:verify`. Nothing public changes. Then slice 2: the Energy Caps page with the
-tariff lookup (`docs/step-7-plan.md`).
+Get Step 7 slice 2's PR green and merged, then deploy (no migration) and check `/regulatory-instruments/energy-caps` on the
+live site ("No tariffs have been published yet", documents list). Step 7 is then complete as far as code goes; real tariffs
+wait on OGSERC (SRS Section 15 item 5). Then Step 8: read the SRS licensing sections, write `docs/step-8-plan.md`, get approval.
