@@ -35,6 +35,8 @@ export const routes = {
   // The licencee register, profiles and verification (step 8 slice 2, D-109).
   licences: { label: 'Licences', path: '/licences', ready: true },
   licenceVerification: { label: 'Verify a Licence', path: '/licences/verify', ready: true },
+  // Licence categories, what each needs and how to apply (step 8 slice 3, D-110).
+  licensing: { label: 'Licensing & Registration', path: '/mandate/licensing-and-registration', ready: true },
   faqs: pending('FAQs', '/faqs'),
   search: pending('Search', '/search'),
   // The page itself shows "This section is being prepared" until its CMS text is published (D-101).
@@ -88,7 +90,7 @@ const menuGroups: { id: string; label: string; links: SiteLink[] }[] = [
     id: 'mandate',
     label: 'Mandate',
     links: [
-      pending('Licensing & Registration', '/mandate/licensing-and-registration'),
+      routes.licensing,
       pending('Whistleblowing', '/mandate/whistleblowing'),
       pending('Petitions', '/mandate/petitions'),
       pending('Hearings & Dispute Resolution', '/mandate/hearings-and-dispute-resolution'),

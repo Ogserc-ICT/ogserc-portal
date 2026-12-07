@@ -212,6 +212,11 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
     'licence-categories': three((n) => ({
       title: sample(`licence category ${n}${note(n)}`),
       order: n * 10,
+      description: richText(sample('description of the licence category')),
+      requirements: [{ item: sample('first requirement') }, { item: sample('second requirement') }],
+      applicationForm: { link: '/regulatory-instruments/forms' },
+      guidelines: { link: '/regulatory-instruments/guidelines' },
+      fees: { text: sample('fees') },
       _status: status(n),
     })),
     licencees: three((n) => ({

@@ -3,7 +3,8 @@
 Approved by the owner on 2026-12-07 with the recommendations on all three questions: one register for licences, permits
 and registrations, with `/registered-operators` as its registrations view; the Licensing & Registration page shows
 Registration first, from what is already published; licence categories start with "Registration" only, and staff add
-OGSERC's confirmed categories. Slice 1: D-108. Slice 2: D-109.
+OGSERC's confirmed categories. Slice 1: D-108. Slice 2: D-109. Slice 3: D-110 (owner, 2026-12-07: Registration's text is the
+selection guide's own words only; the page's buttons are links).
 
 Requirements: SRS 6.5 FR-LIC-01 to FR-LIC-04, 6.13 FR-LICP-01 to FR-LICP-05, Section 4 (utility bar "Licences", Mandate >
 Licensing & Registration, footer "Licences & Permits"), Section 14 item 4 (the register works on real OGSERC data), Section 15
