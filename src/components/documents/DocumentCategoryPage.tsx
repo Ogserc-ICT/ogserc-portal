@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { DocumentCard } from '@/components/documents/DocumentCard'
 import { InstrumentNav } from '@/components/documents/InstrumentNav'
 import { PageBand } from '@/components/layout/PageBand'
@@ -45,6 +47,7 @@ export async function DocumentCategoryPage({ category }: { category: DocumentCat
           <InstrumentNav currentPath={path} />
           <div className="min-w-0 space-y-6">
             {category.value === 'consultation' ? <HowToComment /> : null}
+            {category.value === 'licences' ? <RegisterLinks /> : null}
             {documents.length === 0 ? (
               <p className="rounded-lg border border-line bg-white p-6">
                 No documents have been published in this category yet.
@@ -92,6 +95,24 @@ function HowToComment() {
     <p className="rounded-lg border border-line bg-white p-5 text-sm sm:p-6">
       Each document&rsquo;s page gives the closing date for comments and where to send them. Comments
       are made in writing, by email or by hand; they cannot yet be submitted on this website.
+    </p>
+  )
+}
+
+/** The Licences documents page points to the register and verification (D-109). */
+function RegisterLinks() {
+  const link = 'font-semibold text-green-700 underline underline-offset-4 hover:text-green-900'
+  return (
+    <p className="rounded-lg border border-line bg-white p-5 sm:p-6">
+      Looking for a licensed company or checking a number? See the{' '}
+      <Link href={hrefFor(routes.licences)} className={link}>
+        licence register
+      </Link>{' '}
+      or{' '}
+      <Link href={hrefFor(routes.licenceVerification)} className={link}>
+        verify a licence
+      </Link>
+      .
     </p>
   )
 }

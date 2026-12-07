@@ -285,4 +285,60 @@ test.describe('licencees and their authorisations (D-108)', () => {
     expect(page).toContain(published.number)
     for (const hidden of [draft.title, draft.number, suspended.title]) expect(page, hidden).not.toContain(hidden)
   })
+
+  test('the register, profiles, verification and sitemap show published records only (D-049, D-109)', async () => {
+    test.setTimeout(180_000)
+    const category = await publisher.post('/api/licence-categories?depth=0&draft=true', {
+      data: { title: `[Test] draft category ${unique()}`, _status: 'draft' },
+    })
+    expect(category.status(), await category.text()).toBe(201)
+    const draftCategory = (await category.json()).doc
+    const create = async (title: string, number: string, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/licencees?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: { title, authorisations: [{ kind: 'licence', number, category: draftCategory.id, status: 'current' }], _status: state },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; slug: string }
+    }
+    const published = { title: `[Test] licensed ${unique()}`, number: number() }
+    const draft = { title: `[Test] draft licensed ${unique()}`, number: number() }
+    const shown = await create(published.title, published.number, 'published')
+    const hidden = await create(draft.title, draft.number, 'draft')
+    // A newer draft of a published record: its added number stays private until published.
+    const unpublishedNumber = number()
+    const edit = await publisher.patch(`/api/licencees/${shown.id}?depth=0&draft=true`, {
+      data: {
+        authorisations: [
+          { kind: 'licence', number: published.number, category: draftCategory.id, status: 'current' },
+          { kind: 'permit', number: unpublishedNumber, status: 'current' },
+        ],
+        _status: 'draft',
+      },
+    })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    const register = await (await visitor.get('/licences')).text()
+    expect(register).toContain(published.title)
+    expect(register).toContain(published.number)
+    for (const secret of [draft.title, draft.number, unpublishedNumber, draftCategory.title]) expect(register, secret).not.toContain(secret)
+
+    const profile = await visitor.get(`/licences/${shown.slug}`)
+    expect(profile.status()).toBe(200)
+    const profileText = await profile.text()
+    expect(profileText).toContain(published.number)
+    for (const secret of [unpublishedNumber, draftCategory.title]) expect(profileText, secret).not.toContain(secret)
+    expect((await visitor.get(`/licences/${hidden.slug}`)).status()).toBe(404)
+
+    const verify = (value: string) => visitor.get(`/licences/verify?number=${encodeURIComponent(value)}`).then((r) => r.text())
+    expect(await verify(published.number.toLowerCase())).toContain('>Valid<')
+    for (const secret of [draft.number, unpublishedNumber]) {
+      const answer = await verify(secret)
+      expect(answer, secret).toContain('No match found')
+      expect(answer, secret).not.toContain(draft.title)
+    }
+
+    const sitemap = await (await visitor.get('/sitemap.xml')).text()
+    expect(sitemap).toContain(`/licences/${shown.slug}<`)
+    expect(sitemap).not.toContain(`/licences/${hidden.slug}<`)
+  })
 })

@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 
 import { allDocuments, documentHref, hasOwnPage } from '@/lib/documents/store'
 import { privacyPolicy, termsOfService } from '@/lib/legal/legal-pages'
+import { licenceeProfiles } from '@/lib/licences/store'
 import { instrumentCategories, routes } from '@/lib/navigation'
 import { findPage, pagedItems } from '@/lib/cms/content'
 import { CONSUMER_COMPLAINT_SLUG } from '@/lib/consumer/consumer-complaint'
@@ -15,7 +16,7 @@ import { absoluteUrl } from '@/lib/site-url'
  * with a page of their own only (D-049, D-096), so the sitemap is made when it is asked for.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { news, notices } = await pagedItems()
+  const [{ news, notices }, licencees] = await Promise.all([pagedItems(), licenceeProfiles()])
   const pages = new Set<string>(['/', privacyPolicy.path, termsOfService.path])
   for (const route of Object.values(routes)) {
     if (route.ready) pages.add(route.path)
@@ -34,5 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...[...pages].map((path) => ({ url: absoluteUrl(path) })),
     ...[...news, ...notices].map((item) => ({ url: absoluteUrl(item.path), lastModified: item.updatedAt })),
     ...documents,
+    // Published licencees' profiles (D-109).
+    ...licencees.map((item) => ({ url: absoluteUrl(item.path), lastModified: item.updatedAt })),
   ]
 }

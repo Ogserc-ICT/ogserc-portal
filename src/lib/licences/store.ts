@@ -1,9 +1,17 @@
 import { cache } from 'react'
 
-import { cms } from '@/lib/cms/content'
+import { type ImageSource, altOf, cms, imageOf } from '@/lib/cms/content'
+import { categoryPathOf, documentHref } from '@/lib/documents/store'
+import { DOCUMENT_STATUS_LABEL, type DocumentStatus } from '@/lib/documents/types'
+import type { Document as CmsDocument, LicenceCategory, Licencee } from '@/payload-types'
 
-// Licencees from the CMS (D-108), read as a visitor (`overrideAccess: false`, no user), so only
-// published records come back (D-049). Nothing from the request reaches a query here.
+import { numberKey } from './numbers'
+import { type RegisterEntry, byHolder, licenceeHref } from './register'
+
+// Licencees from the CMS (D-108, D-109), read as a visitor (`overrideAccess: false`, no user), so
+// only published records come back (D-049). A link to a category or document that is not published
+// comes back as a bare id and is left out. Nothing from the request reaches a query here except a
+// profile's own address, which is only compared.
 
 const PUBLIC = { overrideAccess: false } as const
 const LIMIT = 1000
@@ -27,4 +35,129 @@ export const registeredOperators = cache(async (): Promise<RegisteredOperator[]>
       a.registrationNumber.localeCompare(b.registrationNumber, 'en', { numeric: true }),
   )
   return rows.map(({ name, registrationNumber }) => ({ name, registrationNumber }))
+})
+
+const isoDay = (value: string | null | undefined) => (value ? value.slice(0, 10) : undefined)
+const asCategory = (value: unknown): LicenceCategory | undefined =>
+  value && typeof value === 'object' && 'slug' in value ? (value as LicenceCategory) : undefined
+
+/** A licencee's published authorisations as register entries. */
+function entriesOf(doc: Pick<Licencee, 'title' | 'slug' | 'shortName' | 'location' | 'authorisations'>): RegisterEntry[] {
+  const holder = {
+    name: doc.title,
+    slug: doc.slug,
+    ...(doc.shortName ? { shortName: doc.shortName } : {}),
+    ...(doc.location ? { location: doc.location } : {}),
+  }
+  return (doc.authorisations ?? []).map((row) => {
+    const category = asCategory(row.category)
+    const issueDate = isoDay(row.issueDate)
+    const expiryDate = isoDay(row.expiryDate)
+    return {
+      holder,
+      kind: row.kind,
+      number: row.number,
+      key: numberKey(row.number),
+      ...(category?.slug ? { category: { title: category.title, slug: category.slug } } : {}),
+      issuedBy: row.issuedBy,
+      ...(issueDate ? { issueDate } : {}),
+      ...(expiryDate ? { expiryDate } : {}),
+      status: row.status,
+    }
+  })
+}
+
+/** Every published authorisation, by holder (FR-LIC-01). */
+export const licenceRegister = cache(async (): Promise<RegisterEntry[]> => {
+  const { docs } = await (await cms()).find({
+    collection: 'licencees',
+    ...PUBLIC,
+    limit: LIMIT,
+    depth: 1,
+    select: { title: true, shortName: true, slug: true, location: true, authorisations: true },
+  })
+  return docs.flatMap(entriesOf).sort(byHolder)
+})
+
+export type LicenceCategoryOption = { title: string; slug: string }
+
+/** The published licence categories, in staff's order, for the register's filter. */
+export const licenceCategories = cache(async (): Promise<LicenceCategoryOption[]> => {
+  const { docs } = await (await cms()).find({
+    collection: 'licence-categories',
+    ...PUBLIC,
+    sort: ['order', 'title'],
+    limit: LIMIT,
+    depth: 0,
+    select: { title: true, slug: true },
+  })
+  return docs.flatMap((doc) => (doc.slug ? [{ title: doc.title, slug: doc.slug }] : []))
+})
+
+export type LinkedDocument = { title: string; reference: string; href: string; status: string }
+
+export type LicenceeProfile = {
+  name: string
+  slug: string
+  shortName?: string
+  logo?: { image: ImageSource; alt: string }
+  location?: string
+  phone?: string
+  email?: string
+  website?: string
+  address?: string
+  serviceArea?: string
+  authorisations: RegisterEntry[]
+  /** Orders and directives that concern it (FR-LIC-02 "related orders"). */
+  orders: LinkedDocument[]
+  /** Its other regulatory documents. */
+  documents: LinkedDocument[]
+}
+
+const asDocument = (value: unknown): CmsDocument | undefined =>
+  value && typeof value === 'object' && 'slug' in value ? (value as CmsDocument) : undefined
+
+function linkedDocument(doc: CmsDocument): LinkedDocument | undefined {
+  if (!doc.slug) return undefined
+  return {
+    title: doc.title,
+    reference: doc.reference ?? '',
+    href: documentHref({ categoryPath: categoryPathOf(doc.category), slug: doc.slug }),
+    status: DOCUMENT_STATUS_LABEL[doc.documentStatus as DocumentStatus] ?? '',
+  }
+}
+
+/** A published licencee's profile by its address, or undefined (FR-LIC-02). */
+export const findLicencee = cache(async (slug: string): Promise<LicenceeProfile | undefined> => {
+  const { docs } = await (await cms()).find({ collection: 'licencees', ...PUBLIC, where: { slug: { equals: slug } }, limit: 1, depth: 1 })
+  const doc = docs[0]
+  if (!doc) return undefined
+  const image = imageOf(doc.logo)
+  const linked = (doc.documents ?? []).flatMap((value) => {
+    const other = asDocument(value)
+    return other ? [{ category: other.category, link: linkedDocument(other) }] : []
+  })
+  const links = (orders: boolean) =>
+    linked.flatMap(({ category, link }) => (link && (category === 'orders-and-directives') === orders ? [link] : []))
+  return {
+    name: doc.title,
+    slug: doc.slug,
+    ...(doc.shortName ? { shortName: doc.shortName } : {}),
+    ...(image ? { logo: { image, alt: altOf(doc.logo) } } : {}),
+    ...(doc.location ? { location: doc.location } : {}),
+    ...(doc.phone ? { phone: doc.phone } : {}),
+    ...(doc.email ? { email: doc.email } : {}),
+    ...(doc.website ? { website: doc.website } : {}),
+    ...(doc.address ? { address: doc.address } : {}),
+    ...(doc.serviceArea ? { serviceArea: doc.serviceArea } : {}),
+    authorisations: entriesOf(doc).sort(byHolder),
+    orders: links(true),
+    documents: links(false),
+  }
+})
+
+/** Every published licencee's profile address, for the sitemap. */
+export const licenceeProfiles = cache(async (): Promise<{ path: string; updatedAt: string }[]> => {
+  const { docs } = await (await cms()).find({ collection: 'licencees', ...PUBLIC, limit: LIMIT, depth: 0, select: { slug: true, updatedAt: true } })
+  return docs.flatMap((doc) => (doc.slug ? [{ path: licenceeHref(doc.slug), updatedAt: doc.updatedAt }] : []))
 })

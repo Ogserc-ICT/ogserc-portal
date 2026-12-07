@@ -122,10 +122,12 @@ Updated 2026-12-07. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 ## Step 8 notes
 - Plan approved 2026-12-07 (`docs/step-8-plan.md`): one register for licences, permits and registrations; Registration
   first on the Licensing & Registration page; licence categories start with "Registration" only.
-- Slice 1 (licencee records, D-108): branch `feat/step-8-licencee-records`. **Three migrations** (two schema, one data:
-  VERGE POWER LIMITED's registration). `/registered-operators` reads the CMS.
+- Slice 1 (licencee records, D-108): PR #92 (`aa4bbff`) merged, deployed and checked live 2026-12-07: the three step 8
+  migrations ran, `/registered-operators` shows VERGE POWER LIMITED from the CMS, one published licence category.
+- Slice 2 (register, profiles, verification, D-109): branch `feat/step-8-licence-register`. No migrations. `/licences`,
+  `/licences/<licencee>` and `/licences/verify`; utility bar and footer links go live.
 
 ## Exact next step
-Get Step 8 slice 1's PR green and merged, then deploy: back up first (it has migrations), check the startup log for the three
-step 8 migrations and `/registered-operators` (VERGE POWER LIMITED, OGSERC/REG/2026/F-DIS/0001). Then slice 2: the register
-at `/licences`, profiles and verification.
+Get Step 8 slice 2's PR green and merged, then deploy (no migrations) and check `/licences`,
+`/licences/verge-power-limited` and `/licences/verify?number=OGSERC/REG/2026/F-DIS/0001` ("Valid"). Then slice 3: the
+Licensing & Registration page (licence category details, how to apply).
