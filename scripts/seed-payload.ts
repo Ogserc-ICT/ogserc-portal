@@ -89,10 +89,17 @@ async function main(): Promise<void> {
   }
 
   const items = seed.sampleItems({ file, images })
+  const seeded: Record<string, (number | string)[]> = {}
   for (const collection of seed.SEEDED_COLLECTIONS) {
     for (const item of items[collection] ?? []) {
-      await ensure(collection, 'title', item.title, () => api.create({ collection, data: item, draft: item._status === 'draft' }))
+      const id = await ensure(collection, 'title', item.title, () => api.create({ collection, data: item, draft: item._status === 'draft' }))
+      ;(seeded[collection] ??= []).push(id)
     }
+  }
+  // Tariff schedules name a seeded licencee and customer categories (D-106).
+  const schedules = seed.sampleTariffSchedules({ licencees: seeded.licencees ?? [], categories: seeded['customer-categories'] ?? [] })
+  for (const item of schedules) {
+    await ensure('tariff-schedules', 'title', item.title, () => api.create({ collection: 'tariff-schedules', data: item, draft: item._status === 'draft' }))
   }
 
   console.log(`[seed] ${describeDatabase(live)}: ${created} sample items added, ${skipped} already there.`)

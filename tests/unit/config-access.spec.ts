@@ -223,16 +223,19 @@ test.describe('two-factor sign-in', () => {
     const open = await allowed(liveWithTests, null)
     expect(open).toEqual([
       'announcements.read',
+      'customer-categories.read',
       'document-files.read',
       'documents.read',
       'e2e-drafts.read',
       'events.read',
       'faqs.read',
       'galleries.read',
+      'licencees.read',
       'media.read',
       'news.read',
       'pages.read',
       'reports.read',
+      'tariff-schedules.read',
       'tenders.read',
     ])
   })

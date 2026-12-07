@@ -209,6 +209,20 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
       order: n * 10,
       _status: status(n),
     })),
+    licencees: three((n) => ({
+      title: sample(`licencee ${n}${note(n)}`),
+      shortName: `SAMPLE-${n}`,
+      licenceCategory: 'distribution',
+      licenceStatus: 'current',
+      _status: status(n),
+    })),
+    'customer-categories': three((n) => ({
+      title: sample(`customer category ${n}${note(n)}`),
+      code: `SAMPLE-${n}`,
+      order: n * 10,
+      description: sample('who belongs in this category'),
+      _status: status(n),
+    })),
     pages: three((n) => ({
       title: sample(`information page ${n}${note(n)}`),
       summary: sample('one-line summary of the page'),
@@ -219,7 +233,41 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
 }
 
 /** The content collections the seed fills, in the order it fills them. */
-export const SEEDED_COLLECTIONS = ['documents', 'news', 'announcements', 'events', 'tenders', 'reports', 'galleries', 'faqs', 'pages'] as const
+export const SEEDED_COLLECTIONS = [
+  'documents',
+  'news',
+  'announcements',
+  'events',
+  'tenders',
+  'reports',
+  'galleries',
+  'faqs',
+  'licencees',
+  'customer-categories',
+  'pages',
+] as const
+
+/**
+ * Sample tariff schedules (D-106), made after the samples above because they name a licencee and
+ * customer categories: the ids of the seeded ones, published first, then the draft. The rates are
+ * obviously made up (11.11, 22.22, 33.33 and their multiples): no real tariff. The first licencee has an earlier schedule
+ * (tariff history); one rate names the draft category, which must never show; one schedule is a draft.
+ */
+export function sampleTariffSchedules(ids: { licencees: (number | string)[]; categories: (number | string)[] }): Item[] {
+  const [first, second] = ids.licencees
+  const [residential, commercial, draftCategory] = ids.categories
+  const rates = (base: number) => [
+    { customerCategory: residential, band: sample('band'), energyCharge: base, fixedCharge: 0, energyCapKwh: 100 },
+    { customerCategory: commercial, band: sample('band'), energyCharge: base * 2, fixedCharge: 1111 },
+    { customerCategory: draftCategory, energyCharge: base * 3, notes: sample('rate for a draft category (must never show on the site)') },
+  ]
+  return [
+    { title: sample('earlier tariff schedule of licencee 1'), provider: first, basis: 'transitional', effectiveFrom: day('2026-01-01'), rates: rates(11.11), _status: 'published' },
+    { title: sample('current tariff schedule of licencee 1'), provider: first, basis: 'tariff-order', effectiveFrom: day('2026-07-01'), rates: rates(22.22), notes: sample('conditions set out in the order'), _status: 'published' },
+    { title: sample('current tariff schedule of licencee 2'), provider: second, basis: 'transitional', effectiveFrom: day('2026-03-01'), rates: rates(33.33), _status: 'published' },
+    { title: sample('draft tariff schedule (must never show on the site)'), provider: first, basis: 'tariff-order', effectiveFrom: day('2026-11-01'), rates: rates(11.11), _status: 'draft' },
+  ]
+}
 
 /**
  * Why the seed must not run on a database, or null. It refuses any database in which a member of
