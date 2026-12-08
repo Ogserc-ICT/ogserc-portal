@@ -133,14 +133,17 @@ Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 - Slice 2 (register, profiles, verification, D-109): PR #93 (`47591fd`, `5408504`; merge `e464ea5`) merged, deployed and
   checked live 2026-12-07: `/licences`, VERGE's profile, verification "Valid" in any letter case, no match, sitemap, utility
   and footer links.
-- Slice 3 (Licensing & Registration page, D-110): branch `feat/step-8-licensing-page`. **Two migrations** (schema: licence
-  category details; data: Registration's details from the selection guide, word for word). Mandate > Licensing &
-  Registration goes live. Owner's choices: guide wording only, buttons are links. OGSERC to supply: Registration's
-  requirements checklist, the licence categories and their details, optionally the page's introduction (Pages entry
-  `licensing-and-registration`).
+- Slice 3 (Licensing & Registration page, D-110): PR #94 (`cf43f6b`, merge `e2cb46b`) merged, deployed and checked
+  live 2026-12-08: Registration with the guide's words and three links, its own address, unknown category 404, sitemap.
+  **Step 8 complete.** OGSERC to supply: Registration's requirements checklist, the licence categories and their details,
+  optionally the page's introduction (Pages entry `licensing-and-registration`).
+
+## Step 9 notes
+- Plan approved 2026-12-08 (`docs/step-9-plan.md`): gallery videos load only on play, in privacy mode; Tariff & Metering
+  Information, Consumer Education and Useful Links become CMS text pages (slice 5).
+- Slice 1 (Tenders, D-113): branch `feat/step-9-tenders`. No migrations. `/media-center/tenders` and each tender's page;
+  the homepage Tenders section returns while a tender is open.
 
 ## Exact next step
-Get Step 8 slice 3's PR green and merged, then deploy: back up first (it has migrations), check the startup log for the two
-migrations, then `/mandate/licensing-and-registration` (Registration with the guide's words and three links) and the
-Mandate menu. That completes Step 8; next is Step 9 (Media Center and Resources): read the SRS, write `docs/step-9-plan.md`,
-get approval.
+Get Step 9 slice 1's PR green and merged, then deploy (no migrations) and check `/media-center/tenders` ("There are no open
+tenders at the moment"), an unknown tender's 404, and that the homepage still has no Tenders section. Then slice 2: Events.
