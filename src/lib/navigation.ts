@@ -183,7 +183,7 @@ export const footerQuickLinks: ResolvedLink[] = [
   routes.energyCaps,
   { ...routes.licences, label: 'Licences & Permits' },
   { ...routes.consumerComplaint, label: 'Consumer Complaints' },
-  pending('News & Updates', '/media-center/news'),
+  { ...routes.news, label: 'News & Updates' },
 ].map(resolve)
 
 /**
