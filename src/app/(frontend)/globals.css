@@ -34,6 +34,9 @@
   --color-line: #c9d8cc; /* decorative borders and dividers */
   --color-line-strong: #7a8c7e; /* form control borders: 3.6:1 on white (non-text 3:1) */
   --color-danger: #b42318; /* error and revoked states */
+
+  /* Seasonal decoration only, never text: the Christmas hat on the logo (D-114). */
+  --color-festive: #c8102e;
 }
 
 @theme inline {
