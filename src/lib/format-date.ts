@@ -36,3 +36,11 @@ export const formatDateTime = (iso: string): string => {
   const parts = Object.fromEntries(lagosDateTime.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]))
   return `${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute} ${String(parts.dayPeriod).toLowerCase()}`
 }
+
+const lagosTime = new Intl.DateTimeFormat('en-NG', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' })
+
+/** The time alone, in Nigerian time: "2:00 pm". */
+export const formatTime = (iso: string): string => {
+  const parts = Object.fromEntries(lagosTime.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]))
+  return `${parts.hour}:${parts.minute} ${String(parts.dayPeriod).toLowerCase()}`
+}

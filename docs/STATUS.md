@@ -141,9 +141,13 @@ Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 ## Step 9 notes
 - Plan approved 2026-12-08 (`docs/step-9-plan.md`): gallery videos load only on play, in privacy mode; Tariff & Metering
   Information, Consumer Education and Useful Links become CMS text pages (slice 5).
-- Slice 1 (Tenders, D-113): branch `feat/step-9-tenders`. No migrations. `/media-center/tenders` and each tender's page;
-  the homepage Tenders section returns while a tender is open.
+- Slice 1 (Tenders, D-113): PR #97 (`8b90e3e`, `71e0b62`; merge `f19b3c9`) merged, deployed and checked live 2026-12-08:
+  "There are no open tenders at the moment", unknown tender 404, menu link, no homepage section.
+- Christmas hat on the header logo (D-114, owner's request): PR #98, shows 1 December to 6 January by itself.
+- Slice 2 (Events, D-115): branch `feat/step-9-events`. No migrations. `/media-center/events` and each event's page; the
+  homepage Events section returns while an event is upcoming.
 
 ## Exact next step
-Get Step 9 slice 1's PR green and merged, then deploy (no migrations) and check `/media-center/tenders` ("There are no open
-tenders at the moment"), an unknown tender's 404, and that the homepage still has no Tenders section. Then slice 2: Events.
+Get Step 9 slice 2's PR green and merged, then deploy (no migrations) and check `/media-center/events` ("There are no
+upcoming events at the moment"), an unknown event's 404, and the Media Center menu. Then slice 3: Photos & Videos (videos
+load only on play, in privacy mode).

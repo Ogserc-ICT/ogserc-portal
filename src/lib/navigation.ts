@@ -61,7 +61,8 @@ export const routes = {
   news: { label: 'News', path: '/media-center/news', ready: true },
   // Open and closed tenders, each with its own page (step 9 slice 1, D-113).
   tenders: { label: 'Tenders', path: '/media-center/tenders', ready: true },
-  events: pending('Events', '/media-center/events'),
+  // Upcoming and past events, each with its own page (step 9 slice 2, D-115).
+  events: { label: 'Events', path: '/media-center/events', ready: true },
   // Not in the SRS Section 4 Media Center menu; added with the owner's agreement (D-065).
   notices: { label: 'Public Notices', path: '/media-center/notices', ready: true },
   // Homepage quick service, not in SRS Section 4; added with the owner's agreement (D-088).
