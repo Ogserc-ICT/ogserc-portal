@@ -15,7 +15,7 @@ export const Pages: CollectionConfig = contentCollection({
     defaultColumns: ['title', 'slug', 'updatedAt', '_status'],
     listSearchableFields: ['title', 'summary'],
     description:
-      'Text for pages of the site, found by web address: privacy-policy, terms-of-service, consumer-complaint, registration-form-selection-guide, energy-caps (the Energy Caps page: its summary is the introduction, its text the tariff methodology and review process), and licensing-and-registration (optional: its summary replaces the Licensing & Registration page’s introduction, and its text shows above the licence categories).',
+      'Text for pages of the site, found by web address: privacy-policy, terms-of-service, consumer-complaint, registration-form-selection-guide, energy-caps (the Energy Caps page: its summary is the introduction, its text the tariff methodology and review process), licensing-and-registration (optional: its summary replaces the Licensing & Registration page’s introduction, and its text shows above the licence categories), and the Resources pages tariff-and-metering, consumer-education and useful-links (each shows “being prepared” until published).',
   },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 200 },

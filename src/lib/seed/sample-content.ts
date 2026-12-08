@@ -255,6 +255,21 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
         body: richText(sample('the tariff methodology'), sample('how tariffs are reviewed')),
         _status: 'published' as const,
       },
+      // The Resources text pages (D-118); Useful Links is left out, so its "being prepared" page can be reviewed.
+      {
+        title: sample('Tariff & Metering Information'),
+        slug: 'tariff-and-metering',
+        summary: sample('introduction to tariffs and metering'),
+        body: richText(sample('metering policy and guidance'), sample('meter faults and FAQs')),
+        _status: 'published' as const,
+      },
+      {
+        title: sample('Consumer Education'),
+        slug: 'consumer-education',
+        summary: sample('introduction to consumer education'),
+        body: richText(sample('your rights and obligations'), sample('safety information')),
+        _status: 'published' as const,
+      },
     ],
   }
 }

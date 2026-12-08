@@ -14,6 +14,7 @@ import { tenderHref } from '@/lib/tenders/tenders'
 import { instrumentCategories, routes } from '@/lib/navigation'
 import { findPage, pagedItems } from '@/lib/cms/content'
 import { CONSUMER_COMPLAINT_SLUG } from '@/lib/consumer/consumer-complaint'
+import { RESOURCE_TEXT_PAGES } from '@/lib/resources/text-pages'
 import { absoluteUrl } from '@/lib/site-url'
 
 /**
@@ -42,6 +43,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const category of instrumentCategories()) pages.add(category.path)
   // Ready in the menu, but only a real page once its CMS text is published (D-101).
   if (!(await findPage(CONSUMER_COMPLAINT_SLUG))) pages.delete(routes.consumerComplaint.path)
+  // The same for the Resources text pages (D-118).
+  for (const { slug, route } of RESOURCE_TEXT_PAGES) {
+    if (!(await findPage(slug))) pages.delete(route.path)
+  }
 
   // Forms are entries on the Forms page, which is listed already (D-103).
   const documents = (await allDocuments()).filter(hasOwnPage).map((doc) => ({

@@ -636,3 +636,55 @@ test.describe('reports and statistics (D-117)', () => {
     await expect(page.getByRole('link', { name: /Download the report/ })).toBeVisible()
   })
 })
+
+test.describe('Resources text pages (D-118)', () => {
+  test('a published page shows its text, sections and related pages; a draft stays "being prepared"', async ({ page }) => {
+    test.setTimeout(180_000)
+    const section = (words: string) => ({ type: 'heading', tag: 'h2', version: 1, children: [{ type: 'text', version: 1, text: words }] })
+    const paragraph = (words: string) => ({ type: 'paragraph', version: 1, children: [{ type: 'text', version: 1, text: words }] })
+    const body = (...children: object[]) => ({ root: { type: 'root', version: 1, direction: null, format: '', indent: 0, children } })
+    const create = async (slug: string, title: string, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/pages?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: {
+          title,
+          slug,
+          summary: '[Test] page summary',
+          body: body(section('Metering policy'), paragraph('[Test] metering words'), section('Meter faults'), paragraph('[Test] fault words')),
+          _status: state,
+        },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number }
+    }
+    const shown = await create('tariff-and-metering', '[Test] Tariff & Metering Information', 'published')
+    const hidden = await create('useful-links', '[Test] Useful Links', 'draft')
+    const secret = `[Test] unpublished resources words ${unique()}`
+    const edit = await publisher.patch(`/api/pages/${shown.id}?depth=0&draft=true`, { data: { summary: secret, _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    try {
+      const sitemap = await (await visitor.get('/sitemap.xml')).text()
+      expect(sitemap).toContain('/resources/tariff-and-metering<')
+      expect(sitemap).not.toContain('/resources/useful-links<')
+      const draftPage = await (await visitor.get('/resources/useful-links')).text()
+      expect(draftPage).toContain('This section is being prepared')
+      expect(draftPage).not.toContain('[Test] Useful Links')
+
+      await page.setExtraHTTPHeaders(visitorAddress())
+      await page.goto('/resources/tariff-and-metering')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('[Test] Tariff & Metering Information')
+      await expect(page.getByText('[Test] metering words')).toBeVisible()
+      expect(await page.content()).not.toContain(secret)
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+      const outline = page.getByRole('navigation', { name: 'On this page' })
+      await outline.getByRole('link', { name: 'Meter faults' }).click()
+      await expect(page).toHaveURL(/#meter-faults$/)
+      const related = page.getByRole('region', { name: 'Related pages' })
+      await expect(related.getByRole('link', { name: 'Energy Caps' })).toHaveAttribute('href', '/regulatory-instruments/energy-caps')
+      await expect(related.getByRole('link', { name: 'Standards' })).toHaveAttribute('href', '/regulatory-instruments/standards')
+    } finally {
+      // Other specs on this database expect these addresses unpublished.
+      for (const { id } of [shown, hidden]) await admin.delete(`/api/pages/${id}`)
+    }
+  })
+})
