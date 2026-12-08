@@ -46,6 +46,23 @@ test.describe('Homepage', () => {
     )
   })
 
+  test('holds the stakeholders meeting slide: one slide, no Pause button, no rotation', async ({
+    page,
+  }) => {
+    // Site Settings "Show only the first slide" (migration 20261208_110100, D-112). The slideshow
+    // itself is tested with the hold lifted (tests/e2e-db/hero-unhold.spec.ts).
+    await page.clock.install()
+    await page.goto('/')
+    const hero = page.getByRole('region', { name: 'Highlights' })
+    await expect(page.locator('[aria-roledescription="carousel"][data-hydrated]')).toBeAttached()
+    const slides = hero.locator('[aria-roledescription="slide"]')
+    await expect(slides).toHaveCount(1)
+    await expect(slides.first()).toHaveAttribute('aria-label', '1 of 1')
+    await expect(hero.getByRole('button')).toHaveCount(0)
+    await page.clock.fastForward(20_000)
+    await expect(slides.first().getByRole('heading', { level: 2 })).toHaveText('Stakeholders meeting on 16 December')
+  })
+
   test('has the OGSERC favicon and home-screen icon', async ({ page, request }) => {
     for (const rel of ['icon', 'apple-touch-icon']) {
       const href = await page.locator(`link[rel="${rel}"]`).first().getAttribute('href')
@@ -76,9 +93,10 @@ test.describe('Homepage', () => {
     await expect(page.getByText(/OGSERC to supply|\[Sample/)).toHaveCount(0)
   })
 
-  test('the first slide shows the introduction', async ({ page }) => {
+  test('the first slide shows its text', async ({ page }) => {
+    // The stakeholders meeting slide, held first (D-112).
     await expect(
-      page.getByText("Transparent oversight and robust regulation of Ogun State's power sector."),
+      page.getByText("On the draft Order on the State's Grid and Electricity Market. Wednesday, 10:00 am, Kuto, Abeokuta."),
     ).toBeVisible()
   })
 
@@ -171,9 +189,9 @@ test.describe('Homepage', () => {
   })
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
-    // The pause/play button renders after hydration; then every section is faded in and settled,
-    // so axe checks all of them at full opacity.
-    await expect(page.getByRole('button', { name: /slideshow/ })).toBeVisible()
+    // Once the hero carousel has hydrated, every section is faded in and settled, so axe checks all
+    // of them at full opacity.
+    await expect(page.locator('[aria-roledescription="carousel"][data-hydrated]')).toBeAttached()
     await waitForSettledPage(page)
     const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])

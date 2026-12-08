@@ -2018,6 +2018,10 @@ export interface SiteSetting {
       }[]
     | null;
   /**
+   * Holds the first slide on the homepage with no slideshow, for example for an announcement until its date. Untick it to bring the slideshow back; the other slides are kept.
+   */
+  heroFirstSlideOnly?: boolean | null;
+  /**
    * The homepage slideshow (FR-WEB-08). Each slide: a photograph OGSERC has the right to publish, a headline and one button. Text sits on a dark overlay, so any photograph keeps it readable.
    */
   heroSlides?:
@@ -2208,6 +2212,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  heroFirstSlideOnly?: T;
   heroSlides?:
     | T
     | {

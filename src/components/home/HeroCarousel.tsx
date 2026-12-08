@@ -33,7 +33,9 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
   const [userPaused, setUserPaused] = useState<boolean | null>(null)
   const hydrated = useHydrated()
   const reducedMotion = usePrefersReducedMotion()
-  const playing = userPaused === null ? !reducedMotion : !userPaused
+  // One slide has nothing to rotate to: no timer and no Pause button (D-112).
+  const rotates = slides.length > 1
+  const playing = rotates && (userPaused === null ? !reducedMotion : !userPaused)
 
   // Fetch the other photos once the page has finished loading, so they never compete with it.
   useEffect(() => {
@@ -64,13 +66,15 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Highlights"
+      // Set once the carousel runs in the browser; tests wait for it (it has no Pause button when held).
+      data-hydrated={hydrated || undefined}
       className="on-dark relative isolate flex min-h-[70svh] flex-col justify-center overflow-hidden bg-green-900 text-white sm:min-h-0"
       onPointerEnter={(event) => event.pointerType === 'mouse' && setHovering(true)}
       onPointerLeave={() => setHovering(false)}
       onFocus={onFocus}
     >
       {/* First in the carousel's tab order, as the WAI-ARIA pattern recommends; drawn in a corner. */}
-      {hydrated ? (
+      {hydrated && rotates ? (
         <RotationButton playing={playing} onToggle={() => setUserPaused(playing)} />
       ) : null}
 

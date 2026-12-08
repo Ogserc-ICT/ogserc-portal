@@ -1916,3 +1916,12 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 - The homepage's Public notices list shows five, so with only the migrations' content, Order 001's notice drops to the Notices page.
 
 **Tested:** `tests/e2e/notices.spec.ts` (axe and no sideways scrolling at 360px and desktop; the date, time and venue box; headings and links; both flyers load with descriptions and open full size; listed, and the homepage's first slide leads to it); `tests/e2e/hero-carousel.spec.ts`, `homepage.spec.ts` and `splash.spec.ts` updated for four slides and the new first slide and notice. Run locally on a freshly migrated test database.
+
+## D-112 Holding the first homepage slide: "Show only the first slide" (2026-12-08)
+
+**Decision (owner, 2026-12-08):** the stakeholders meeting slide stays on the homepage, without the slideshow, until the meeting on 16 December 2026; afterwards the slideshow returns.
+- **Site Settings > Homepage slides** gets a tick box, **Show only the first slide**. While ticked, the homepage shows only the first slide; the other slides stay in the list, untouched. Unticking it brings the slideshow back as it was. Staff can reuse it for any announcement.
+- **One slide does not rotate:** the carousel runs no timer and shows no Pause button when it has a single slide (nothing moves, so WCAG 2.2.2 does not apply). This also covers a site with only one slide.
+- **Migrations:** schema `20261124_103351_hero_first_slide_only`, dated before `20261124_103400_real_content` (which writes the site settings), with the column added to the newest snapshot, as for D-111. Data `20261208_110100_hold_meeting_slide` ticks the box only if the first slide is the meeting's.
+- **After 16 December (staff, in the admin panel):** untick **Show only the first slide**, delete the meeting slide, save.
+- **Tests:** the migrations hold the slide on every database, so the public suite checks the held homepage (one slide, "1 of 1", no button, unchanged after 20 seconds) and skips the slideshow tests, saying why. The database-backed suite lifts the hold as an administrator would (`tests/e2e-db/hero-unhold.spec.ts`), then runs `tests/e2e/hero-carousel.spec.ts` in full as the `hero-rotation` project. The carousel sets `data-hydrated` once it runs in the browser; the homepage and smoke accessibility scans wait for that instead of the Pause button.

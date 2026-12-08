@@ -141,6 +141,16 @@ export const SiteSettings: GlobalConfig = {
           label: 'Homepage slides',
           fields: [
             {
+              name: 'heroFirstSlideOnly',
+              label: 'Show only the first slide',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                description:
+                  'Holds the first slide on the homepage with no slideshow, for example for an announcement until its date. Untick it to bring the slideshow back; the other slides are kept.',
+              },
+            },
+            {
               name: 'heroSlides',
               type: 'array',
               maxRows: 6,

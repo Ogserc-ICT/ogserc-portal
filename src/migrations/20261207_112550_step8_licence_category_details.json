@@ -14156,6 +14156,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "hero_first_slide_only": {
+          "name": "hero_first_slide_only",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -14751,6 +14758,13 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "version_hero_first_slide_only": {
+          "name": "version_hero_first_slide_only",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         },
         "version_updated_at": {
           "name": "version_updated_at",
