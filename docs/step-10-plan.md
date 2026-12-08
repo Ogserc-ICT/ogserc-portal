@@ -19,7 +19,7 @@ step 10.
 - Every content type is in the CMS and has public pages, except **FAQs**: the collection exists (D-093), but the FAQs
   page in the utility bar is still "being prepared", so an FAQ result would have nowhere to link (question 3).
 - Documents can carry their **full text** as rich text (D-091); the four current documents' PDFs have a text layer
-  (D-070's note), so PDF extraction would make them searchable without retyping.
+  (D-071), so PDF extraction would make them searchable without retyping.
 - The database is plain PostgreSQL. Postgres's **built-in full-text search** (word stems, ranking, `ts_headline` for the
   matching passage) needs no extension and works on any host, so it fits the portability rules.
 
@@ -37,7 +37,7 @@ step 10.
   bar's Search link goes live. Empty, too-short and no-result searches each get a helpful message. Prefix matching, so
   "regul" finds "regulations".
 - **Speed:** one indexed query per search; a test checks under 2 seconds on the test database.
-- **Privacy:** search words are not logged by the app. Umami already records the page address with `?q=` (D-073, owner's
+- **Privacy:** search words are not logged by the app. Umami already records the page address with `?q=` (D-077, owner's
   choice); unchanged.
 
 ## Slices (one branch and pull request each)
