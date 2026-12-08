@@ -110,30 +110,30 @@ test.describe('Homepage', () => {
     )
   })
 
-  test('latest updates show the consultation, the NERC visit, Order 002, the registration notice, the forms, then Order 001', async ({
+  test('latest updates show the stakeholders meeting, the consultation, the NERC visit, Order 002, the registration notice, then the forms', async ({
     page,
   }) => {
     const section = page.locator('section[aria-labelledby="latest-updates-heading"]')
     const cards = section.getByRole('article')
     await expect(cards).toHaveCount(6)
-    await expect(cards.nth(0).getByRole('link')).toHaveAttribute('href', CONSULTATION_PATH)
-    await expect(cards.nth(0)).toContainText('open for comment until 7 December 2026')
-    // The consultation card has its own graphic, not the placeholder.
+    // The meeting (migration 20261208_110000) links to its notice and has its own graphic.
+    await expect(cards.nth(0).getByRole('link')).toHaveAttribute('href', '/media-center/notices/stakeholders-meeting-16-december-2026')
     await expect(cards.nth(0).locator('img')).toHaveAttribute('alt', '')
-    await expect(cards.nth(1).getByRole('link')).toHaveAttribute('href', STORY_PATH)
-    await expect(cards.nth(2).getByRole('link')).toHaveAttribute(
+    await expect(cards.nth(1).getByRole('link')).toHaveAttribute('href', CONSULTATION_PATH)
+    await expect(cards.nth(1)).toContainText('open for comment until 7 December 2026')
+    // The consultation card has its own graphic, not the placeholder.
+    await expect(cards.nth(1).locator('img')).toHaveAttribute('alt', '')
+    await expect(cards.nth(2).getByRole('link')).toHaveAttribute('href', STORY_PATH)
+    await expect(cards.nth(3).getByRole('link')).toHaveAttribute(
       'href',
       '/regulatory-instruments/orders-and-directives/ogserc-ord-2026-002',
     )
-    await expect(cards.nth(3).getByRole('link')).toHaveAttribute('href', NOTICE_PATH)
-    await expect(cards.nth(4).getByRole('link')).toHaveAttribute(
+    await expect(cards.nth(4).getByRole('link')).toHaveAttribute('href', NOTICE_PATH)
+    await expect(cards.nth(5).getByRole('link')).toHaveAttribute(
       'href',
       '/regulatory-instruments/forms',
     )
-    await expect(cards.nth(5).getByRole('link')).toHaveAttribute(
-      'href',
-      '/regulatory-instruments/orders-and-directives/ogserc-ord-2026-001',
-    )
+    // Six at most: Order 001 is on the News page only.
   })
 
   test('latest updates scroll with the keyboard on phones (no JavaScript carousel)', async ({

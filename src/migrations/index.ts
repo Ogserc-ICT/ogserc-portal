@@ -31,6 +31,7 @@ import * as migration_20261207_112600_registered_operators from './20261207_1126
 import * as migration_20261207_205800_registration_category_details from './20261207_205800_registration_category_details';
 import * as migration_20261208_085100_stakeholder_meeting from './20261208_085100_stakeholder_meeting';
 import * as migration_20261208_085200_consultation_dates from './20261208_085200_consultation_dates';
+import * as migration_20261208_110000_meeting_latest_update from './20261208_110000_meeting_latest_update';
 
 export const migrations = [
   {
@@ -197,5 +198,10 @@ export const migrations = [
     up: migration_20261208_085200_consultation_dates.up,
     down: migration_20261208_085200_consultation_dates.down,
     name: '20261208_085200_consultation_dates',
+  },
+  {
+    up: migration_20261208_110000_meeting_latest_update.up,
+    down: migration_20261208_110000_meeting_latest_update.down,
+    name: '20261208_110000_meeting_latest_update',
   },
 ];
