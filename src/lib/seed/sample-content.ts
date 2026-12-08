@@ -187,12 +187,14 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
     })),
     reports: three((n) => ({
       title: sample(`report ${n}${note(n)}`),
-      reportType: ['annual', 'quarterly', 'statistics'][n - 1],
+      reportType: ['annual', 'statistics', 'quarterly'][n - 1],
       period: sample('period'),
       publishedDate: day(`2026-0${n + 6}-01`),
       summary: sample('one-line summary of the report'),
       file: ids.file,
       thumbnail: image(n),
+      // The statistics sample shows infographics (D-117).
+      ...(n === 2 ? { images: ids.images } : {}),
       _status: status(n),
     })),
     galleries: three((n) => ({

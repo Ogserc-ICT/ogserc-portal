@@ -57,6 +57,9 @@ export const routes = {
     ready: true,
   },
   downloads: { label: 'Downloads', path: '/resources/downloads', ready: true },
+  // Every published report with type and year filters, and the statistics reports (step 9 slice 4, D-117).
+  reportsAndPublications: { label: 'Reports & Publications', path: '/resources/reports-and-publications', ready: true },
+  statistics: { label: 'Statistics', path: '/resources/statistics', ready: true },
   // Lists the homepage's Latest updates until the News collection exists (D-068).
   news: { label: 'News', path: '/media-center/news', ready: true },
   // Open and closed tenders, each with its own page (step 9 slice 1, D-113).
@@ -116,8 +119,8 @@ const menuGroups: { id: string; label: string; links: SiteLink[] }[] = [
     label: 'Resources',
     links: [
       routes.downloads,
-      pending('Reports & Publications', '/resources/reports-and-publications'),
-      pending('Statistics', '/resources/statistics'),
+      routes.reportsAndPublications,
+      routes.statistics,
       pending('Tariff & Metering Information', '/resources/tariff-and-metering'),
       pending('Consumer Education', '/resources/consumer-education'),
       pending('Useful Links', '/resources/useful-links'),
