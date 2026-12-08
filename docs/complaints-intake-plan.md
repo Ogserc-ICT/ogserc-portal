@@ -43,8 +43,8 @@ NFR-SEC-12 and NFR-SEC-20, CLAUDE.md "Security and data rules".
 - **CCU:** a `web_submissions` inbox. An officer opens a submission, assigns an officer, confirms or sets the category,
   and saves it as a complaint with channel `O` and **received time = the portal's submission time**; the CCU issues the
   Schedule 2 reference then.
-- **Alert:** if any submission is still undelivered about **1 hour** after it was made, the job pings a Healthchecks.io
-  check as failed (as the disk and backup alerts do, D-079), with counts only, never content. RUNBOOK gets the procedure.
+- **Alert:** if any submission is still undelivered about **1 hour** after it was made, the job marks a check in the existing alert
+  service as failed (as the disk and backup alerts do, D-079), with counts only, never content. RUNBOOK gets the procedure.
 - **After delivery:** the portal deletes the personal details and file references from its copy, keeping only the
   number, the times and the CCU's id.
 
