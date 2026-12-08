@@ -11,6 +11,7 @@ import * as migration_20261123_192134_step4_news_events from './20261123_192134_
 import * as migration_20261123_201543_step4_pages_settings from './20261123_201543_step4_pages_settings';
 import * as migration_20261124_081246_step4_links_payments from './20261124_081246_step4_links_payments';
 import * as migration_20261124_103335_step4_notice_issued_under from './20261124_103335_step4_notice_issued_under';
+import * as migration_20261124_103350_notice_meeting_flyers from './20261124_103350_notice_meeting_flyers';
 import * as migration_20261124_103400_real_content from './20261124_103400_real_content';
 import * as migration_20261125_090000_repair_content_photos from './20261125_090000_repair_content_photos';
 import * as migration_20261125_135837_step5_about_global from './20261125_135837_step5_about_global';
@@ -25,9 +26,10 @@ import * as migration_20261128_222100_registration_forms from './20261128_222100
 import * as migration_20261207_085114_step7_tariffs from './20261207_085114_step7_tariffs';
 import * as migration_20261207_112431_step8_licencee_fields_out from './20261207_112431_step8_licencee_fields_out';
 import * as migration_20261207_112512_step8_licencee_records from './20261207_112512_step8_licencee_records';
-import * as migration_20261207_112600_registered_operators from './20261207_112600_registered_operators';
 import * as migration_20261207_112550_step8_licence_category_details from './20261207_112550_step8_licence_category_details';
+import * as migration_20261207_112600_registered_operators from './20261207_112600_registered_operators';
 import * as migration_20261207_205800_registration_category_details from './20261207_205800_registration_category_details';
+import * as migration_20261208_085100_stakeholder_meeting from './20261208_085100_stakeholder_meeting';
 
 export const migrations = [
   {
@@ -94,6 +96,11 @@ export const migrations = [
     up: migration_20261124_103335_step4_notice_issued_under.up,
     down: migration_20261124_103335_step4_notice_issued_under.down,
     name: '20261124_103335_step4_notice_issued_under',
+  },
+  {
+    up: migration_20261124_103350_notice_meeting_flyers.up,
+    down: migration_20261124_103350_notice_meeting_flyers.down,
+    name: '20261124_103350_notice_meeting_flyers',
   },
   {
     up: migration_20261124_103400_real_content.up,
@@ -179,5 +186,10 @@ export const migrations = [
     up: migration_20261207_205800_registration_category_details.up,
     down: migration_20261207_205800_registration_category_details.down,
     name: '20261207_205800_registration_category_details',
+  },
+  {
+    up: migration_20261208_085100_stakeholder_meeting.up,
+    down: migration_20261208_085100_stakeholder_meeting.down,
+    name: '20261208_085100_stakeholder_meeting',
   },
 ];

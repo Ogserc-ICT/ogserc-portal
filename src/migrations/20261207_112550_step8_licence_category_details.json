@@ -3112,6 +3112,30 @@
           "primaryKey": false,
           "notNull": false
         },
+        "meeting_date": {
+          "name": "meeting_date",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meeting_time": {
+          "name": "meeting_time",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meeting_venue": {
+          "name": "meeting_venue",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meeting_address": {
+          "name": "meeting_address",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "body": {
           "name": "body",
           "type": "jsonb",
@@ -3298,6 +3322,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "media_id": {
+          "name": "media_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "document_files_id": {
           "name": "document_files_id",
           "type": "integer",
@@ -3357,6 +3387,21 @@
           "method": "btree",
           "with": {}
         },
+        "announcements_rels_media_id_idx": {
+          "name": "announcements_rels_media_id_idx",
+          "columns": [
+            {
+              "expression": "media_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "announcements_rels_document_files_id_idx": {
           "name": "announcements_rels_document_files_id_idx",
           "columns": [
@@ -3395,6 +3440,19 @@
           "tableTo": "announcements",
           "columnsFrom": [
             "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "announcements_rels_media_fk": {
+          "name": "announcements_rels_media_fk",
+          "tableFrom": "announcements_rels",
+          "tableTo": "media",
+          "columnsFrom": [
+            "media_id"
           ],
           "columnsTo": [
             "id"
@@ -3724,6 +3782,30 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_meeting_date": {
+          "name": "version_meeting_date",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_meeting_time": {
+          "name": "version_meeting_time",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_meeting_venue": {
+          "name": "version_meeting_venue",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_meeting_address": {
+          "name": "version_meeting_address",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "version_body": {
           "name": "version_body",
           "type": "jsonb",
@@ -4023,6 +4105,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "media_id": {
+          "name": "media_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "document_files_id": {
           "name": "document_files_id",
           "type": "integer",
@@ -4082,6 +4170,21 @@
           "method": "btree",
           "with": {}
         },
+        "_announcements_v_rels_media_id_idx": {
+          "name": "_announcements_v_rels_media_id_idx",
+          "columns": [
+            {
+              "expression": "media_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "_announcements_v_rels_document_files_id_idx": {
           "name": "_announcements_v_rels_document_files_id_idx",
           "columns": [
@@ -4120,6 +4223,19 @@
           "tableTo": "_announcements_v",
           "columnsFrom": [
             "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "_announcements_v_rels_media_fk": {
+          "name": "_announcements_v_rels_media_fk",
+          "tableFrom": "_announcements_v_rels",
+          "tableTo": "media",
+          "columnsFrom": [
+            "media_id"
           ],
           "columnsTo": [
             "id"

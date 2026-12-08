@@ -36,11 +36,14 @@ test.describe('Homepage', () => {
     await expect(hero.getByRole('heading', { level: 1 })).toBeVisible()
     const current = hero.locator('[aria-roledescription="slide"]:not([inert])')
     await expect(current).toHaveCount(1)
+    // The stakeholders meeting slide leads (migration 20261208_085100), then the photographs.
     await expect(current.getByRole('heading', { level: 2 })).toHaveText(
-      'Electricity for all in Ogun State',
+      'Stakeholders meeting on 16 December',
     )
     await expect(current.getByRole('link')).toHaveCount(1)
-    await expect(current.getByRole('link')).toHaveAccessibleName('Learn more about OGSERC')
+    await expect(current.getByRole('link')).toHaveAccessibleName(
+      'See the details of the stakeholders meeting',
+    )
   })
 
   test('has the OGSERC favicon and home-screen icon', async ({ page, request }) => {
@@ -79,7 +82,7 @@ test.describe('Homepage', () => {
     ).toBeVisible()
   })
 
-  test('public notices are listed newest first: the consultation, Order 002, the registration notice, the forms, then Order 001', async ({
+  test('public notices are listed newest first: the stakeholders meeting, the consultation, Order 002, the registration notice, then the forms', async ({
     page,
   }) => {
     const section = page.locator('section[aria-labelledby="public-notices-heading"]')
@@ -89,21 +92,19 @@ test.describe('Homepage', () => {
     expect(dates).toHaveLength(5)
     expect(dates).toEqual([...dates].sort().reverse())
     const links = section.getByRole('listitem').getByRole('link')
-    await expect(links.nth(0)).toHaveAttribute('href', CONSULTATION_PATH)
+    await expect(links.nth(0)).toHaveAttribute('href', '/media-center/notices/stakeholders-meeting-16-december-2026')
     await expect(section.getByRole('listitem').nth(0)).toContainText('Consultation notice')
-    await expect(links.nth(1)).toHaveAttribute(
+    await expect(links.nth(1)).toHaveAttribute('href', CONSULTATION_PATH)
+    await expect(links.nth(2)).toHaveAttribute(
       'href',
       '/regulatory-instruments/orders-and-directives/ogserc-ord-2026-002',
     )
-    await expect(links.nth(2)).toHaveAttribute('href', NOTICE_PATH)
-    await expect(links.nth(3)).toHaveAttribute('href', '/regulatory-instruments/forms')
+    await expect(links.nth(3)).toHaveAttribute('href', NOTICE_PATH)
+    await expect(links.nth(4)).toHaveAttribute('href', '/regulatory-instruments/forms')
+    // Five at most: Order 001's notice is now on the Notices page only.
     await expect(section.getByRole('link', { name: 'View all notices' })).toHaveAttribute(
       'href',
       '/media-center/notices',
-    )
-    await expect(section.getByRole('link', { name: /OGSERC\/ORD\/2026\/001/ })).toHaveAttribute(
-      'href',
-      '/regulatory-instruments/orders-and-directives/ogserc-ord-2026-001',
     )
   })
 

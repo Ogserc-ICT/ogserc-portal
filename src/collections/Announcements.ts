@@ -69,7 +69,43 @@ export const Announcements: CollectionConfig = contentCollection({
         },
       ],
     },
+    {
+      name: 'meeting',
+      label: 'Meeting or hearing',
+      type: 'group',
+      admin: {
+        description:
+          'Optional: for a notice of a meeting, hearing or event. With a date, the notice page shows the date, time and venue in a box above the text.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            dayField('date'),
+            { name: 'time', type: 'text', maxLength: 60, admin: { description: 'As printed, for example "10:00 am to 3:00 pm".' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'venue', type: 'text', maxLength: 120 },
+            { name: 'address', type: 'text', maxLength: 200 },
+          ],
+        },
+      ],
+    },
     { name: 'body', label: 'Text of the notice', type: 'richText', validate: requiredUnlessLink },
+    {
+      name: 'flyers',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      maxRows: 4,
+      admin: {
+        description:
+          'Optional: flyers or posters for the notice, shown below its text. Each image needs a description that gives its key details, for people who cannot see it.',
+      },
+    },
     {
       name: 'payment',
       label: 'Payment details',

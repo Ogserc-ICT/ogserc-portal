@@ -84,7 +84,7 @@ test.describe('Splash', () => {
     const hero = page.getByRole('region', { name: 'Highlights' })
     await expect(hero.locator('[aria-roledescription="slide"]:not([inert])')).toHaveAttribute(
       'aria-label',
-      '1 of 3',
+      '1 of 4', // the stakeholders meeting slide and three photographs
     )
     await hero.getByRole('button', { name: 'Pause slideshow' }).click()
     await expect(hero.getByRole('button', { name: 'Play slideshow' })).toBeVisible()

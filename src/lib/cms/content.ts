@@ -140,7 +140,8 @@ export const findNotice = cache(async (slug: string): Promise<Announcement | nul
     ...PUBLIC,
     where: { and: [{ slug: { equals: slug } }, { or: [{ link: { exists: false } }, { link: { equals: '' } }] }] },
     limit: 1,
-    depth: 0,
+    // Depth 1 brings each flyer's address, size and description.
+    depth: 1,
   })
   return docs[0] ?? null
 })

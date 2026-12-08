@@ -1,8 +1,12 @@
 # Project status
 
-Updated 2026-12-07. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
+  date, time and venue and flyers; the 16 December 2026 meeting notice and a homepage slide come in by migration (two
+  migrations: back up first). OGSERC to confirm the venue wording and the time (the flyers differ). Remove the homepage slide
+  after 16 December.
 - **Steps 1, 2 and 2b** are merged. The live preview at `https://ogserc.org.ng` runs on OGSERC's VPS (D-054), with
   real content added through `content/*` branches since 2026-10-29, Umami statistics (D-077), search engine indexing (D-078),
   a server log report with disk and backup alerts (D-079) and encrypted off-server backups to Backblaze B2 (D-080; first copy

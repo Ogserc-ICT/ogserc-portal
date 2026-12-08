@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -6,12 +7,13 @@ import type { ReactNode } from 'react'
 import { RichText } from '@/components/content/RichText'
 import { PageBand } from '@/components/layout/PageBand'
 import { BankAccounts } from '@/components/notices/BankAccounts'
+import { MeetingDetails } from '@/components/notices/MeetingDetails'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClasses } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
-import { categoryLabel, findNotice } from '@/lib/cms/content'
+import { altOf, categoryLabel, findNotice, imageOf } from '@/lib/cms/content'
 import { formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
 import { safeHref } from '@/lib/safe-href'
@@ -60,6 +62,11 @@ export default async function NoticePage({ params }: Props) {
   const underHref = safeHref(notice.issuedUnder?.link)
   const enquiries = notice.enquiries
   const signOff = notice.signOff
+  const meeting = notice.meeting
+  const flyers = (notice.flyers ?? []).flatMap((value) => {
+    const src = imageOf(value)
+    return src ? [{ src, alt: altOf(value) }] : []
+  })
 
   return (
     <>
@@ -102,7 +109,35 @@ export default async function NoticePage({ params }: Props) {
             aria-labelledby="notice-title"
             className="min-w-0 space-y-10 rounded-lg border border-line bg-white p-5 text-lg leading-relaxed sm:p-8"
           >
+            {meeting?.date ? <MeetingDetails meeting={{ ...meeting, date: meeting.date }} /> : null}
+
             <RichText data={notice.body} className="space-y-4" />
+
+            {flyers.length > 0 ? (
+              <section aria-labelledby="flyers" className="space-y-4">
+                <h2 id="flyers" className="text-xl font-bold text-green-900 sm:text-2xl">
+                  {flyers.length === 1 ? 'Flyer' : 'Flyers'}
+                </h2>
+                <ul className="grid gap-6 sm:grid-cols-2">
+                  {flyers.map((flyer) => (
+                    <li key={flyer.src.src}>
+                      <a href={flyer.src.src} className="group block rounded-md focus-visible:outline-offset-4">
+                        <Image
+                          src={flyer.src}
+                          alt={flyer.alt}
+                          sizes="(min-width: 80rem) 26rem, (min-width: 40rem) 45vw, 100vw"
+                          className="h-auto w-full rounded-md border border-line"
+                        />
+                        <span className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-green-700 underline underline-offset-4 group-hover:no-underline">
+                          <Icon name="arrowRight" className="size-4" />
+                          Open full size
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
             {accounts.length > 0 ? (
               <section aria-labelledby="payment" className="space-y-4">
