@@ -19,3 +19,20 @@ export const dateParts = (iso: string) => {
 
 export const byNewestFirst = <T extends { date: string }>(items: T[]): T[] =>
   [...items].sort((a, b) => b.date.localeCompare(a.date))
+
+// Times (tender deadlines, event starts) are stored as UTC instants and shown in Nigerian time,
+// whatever the server's time zone: "15 December 2026, 12:00 pm".
+const lagosDateTime = new Intl.DateTimeFormat('en-NG', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+  timeZone: 'Africa/Lagos',
+})
+
+export const formatDateTime = (iso: string): string => {
+  const parts = Object.fromEntries(lagosDateTime.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]))
+  return `${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute} ${String(parts.dayPeriod).toLowerCase()}`
+}

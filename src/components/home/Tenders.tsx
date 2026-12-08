@@ -1,11 +1,11 @@
 import { Card } from '@/components/ui/Card'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { formatDate } from '@/lib/format-date'
+import { formatDateTime } from '@/lib/format-date'
 import { hrefFor, routes } from '@/lib/navigation'
-/** A tender line (hidden from the homepage until OGSERC has real ones, D-062). */
-export type Tender = { id: string; title: string; reference: string; closingDate: string; href: string }
+import { type TenderSummary, tenderHref } from '@/lib/tenders/tenders'
 
-export function Tenders({ items }: { items: Tender[] }) {
+/** Open tenders on the homepage (FR-WEB-02, D-113); the page leaves the section out when there are none (D-062). */
+export function Tenders({ items }: { items: TenderSummary[] }) {
   return (
     <section data-reveal aria-labelledby="tenders-heading">
       <SectionHeading
@@ -16,11 +16,11 @@ export function Tenders({ items }: { items: Tender[] }) {
       <ul className="space-y-4">
         {items.map((tender) => (
           <li key={tender.id}>
-            <Card title={tender.title} href={tender.href} meta={tender.reference}>
+            <Card title={tender.title} href={tenderHref(tender.slug)} meta={tender.reference}>
               <p>
                 Closing date:{' '}
-                <time dateTime={tender.closingDate} className="font-semibold text-ink">
-                  {formatDate(tender.closingDate)}
+                <time dateTime={tender.closesAt} className="font-semibold text-ink">
+                  {formatDateTime(tender.closesAt)}
                 </time>
               </p>
             </Card>
