@@ -95,6 +95,8 @@ test.describe('Homepage', () => {
     await expect(links.nth(0)).toHaveAttribute('href', '/media-center/notices/stakeholders-meeting-16-december-2026')
     await expect(section.getByRole('listitem').nth(0)).toContainText('Consultation notice')
     await expect(links.nth(1)).toHaveAttribute('href', CONSULTATION_PATH)
+    // The closing date as extended (migration 20261208_085200), not the original 30 November.
+    await expect(links.nth(1)).toHaveText(/comments by 7 December 2026$/)
     await expect(links.nth(2)).toHaveAttribute(
       'href',
       '/regulatory-instruments/orders-and-directives/ogserc-ord-2026-002',
@@ -115,6 +117,7 @@ test.describe('Homepage', () => {
     const cards = section.getByRole('article')
     await expect(cards).toHaveCount(6)
     await expect(cards.nth(0).getByRole('link')).toHaveAttribute('href', CONSULTATION_PATH)
+    await expect(cards.nth(0)).toContainText('open for comment until 7 December 2026')
     // The consultation card has its own graphic, not the placeholder.
     await expect(cards.nth(0).locator('img')).toHaveAttribute('alt', '')
     await expect(cards.nth(1).getByRole('link')).toHaveAttribute('href', STORY_PATH)
