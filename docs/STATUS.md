@@ -147,11 +147,12 @@ Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
 - Slice 2 (Events, D-115): PR #99 (`faf1039`; merge `03bb375`) merged, deployed and checked live 2026-12-08: "There are
   no upcoming events at the moment", unknown event 404, no homepage Events or Tenders section. The hat (PR #98) shows on the
   live header at 360px and desktop.
-- Slice 3 (Photos & Videos, D-116): branch `feat/step-9-photos-videos`. No migrations. Gallery list and pages; videos load
-  only on play, in privacy mode. Photos reuse the news photo viewer (D-069), a change from the plan's "No lightbox" for
-  the owner to confirm or veto.
+- Slice 3 (Photos & Videos, D-116): PR #101 (`42e67ac`; merge `2c89260`) merged, deployed and checked live 2026-12-08: "No photos or
+  videos have been published yet", unknown gallery 404, menu link, sitemap. Photos use the news photo viewer (D-069).
+- Slice 4 (Reports & Publications and Statistics, D-117): branch `feat/step-9-reports`. No migrations. Report list with
+  type and year filters, report pages with downloads and infographics, the Statistics page.
 
 ## Exact next step
-Get Step 9 slice 3's PR green and merged, then deploy (no migrations) and check `/media-center/photos-and-videos` ("No
-photos or videos have been published yet"), an unknown gallery's 404, and the Media Center menu. Then slice 4: Reports &
-Publications and Statistics.
+Get Step 9 slice 4's PR green and merged, then deploy (no migrations) and check `/resources/reports-and-publications`
+("No reports or publications have been published yet"), `/resources/statistics`, an unknown report's 404, and the
+Resources menu. Then slice 5: Tariff & Metering Information, Consumer Education and Useful Links as CMS text pages.

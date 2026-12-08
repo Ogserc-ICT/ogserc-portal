@@ -562,3 +562,77 @@ test.describe('photos and videos (D-116)', () => {
     await expect(player).toBeFocused()
   })
 })
+
+test.describe('reports and statistics (D-117)', () => {
+  test('published and draft reports: list, filters, pages, statistics and the sitemap', async ({ page }) => {
+    test.setTimeout(180_000)
+    const png = await sharp({ create: { width: 16, height: 12, channels: 3, background: '#1D9D62' } }).png().toBuffer()
+    const uploaded = await publisher.post('/api/media', {
+      multipart: { file: { name: `${unique()}-chart.png`, mimeType: 'image/png', buffer: png }, _payload: JSON.stringify({ alt: '[Test] infographic' }) },
+    })
+    expect(uploaded.status(), await uploaded.text()).toBe(201)
+    const imageId = ((await uploaded.json()) as { doc: { id: number | string } }).doc.id
+    const create = async (title: string, reportType: string, publishedDate: string, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/reports?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: {
+          title,
+          reportType,
+          period: '[Test] period',
+          publishedDate,
+          summary: '[Test] report summary',
+          file: fileId,
+          images: reportType === 'statistics' ? [imageId] : [],
+          _status: state,
+        },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; slug: string; title: string }
+    }
+    const statistics = await create(`[Test] statistics report ${unique()}`, 'statistics', '2026-07-01T00:00:00.000Z', 'published')
+    const annual = await create(`[Test] annual report ${unique()}`, 'annual', '2025-03-01T00:00:00.000Z', 'published')
+    const draft = await create(`[Test] draft statistics report ${unique()}`, 'statistics', '2026-08-01T00:00:00.000Z', 'draft')
+    const secret = `[Test] unpublished report words ${unique()}`
+    const edit = await publisher.patch(`/api/reports/${statistics.id}?depth=0&draft=true`, { data: { summary: secret, _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    const PAGE = '/resources/reports-and-publications'
+    const list = await (await visitor.get(PAGE)).text()
+    expect(list.indexOf(statistics.title)).toBeGreaterThan(-1)
+    expect(list.indexOf(statistics.title)).toBeLessThan(list.indexOf(annual.title))
+    for (const words of [draft.title, secret]) expect(list, words).not.toContain(words)
+    const byType = await (await visitor.get(`${PAGE}?type=annual`)).text()
+    expect(byType).toContain(annual.title)
+    expect(byType).not.toContain(statistics.title)
+    const byYear = await (await visitor.get(`${PAGE}?year=2026`)).text()
+    expect(byYear).toContain(statistics.title)
+    expect(byYear).not.toContain(annual.title)
+
+    const reportPage = await visitor.get(`${PAGE}/${annual.slug}`)
+    expect(reportPage.status()).toBe(200)
+    const html = await reportPage.text()
+    expect(html).toContain('Annual report')
+    expect(html).toContain('/api/document-files/')
+    expect((await visitor.get(`${PAGE}/${draft.slug}`)).status()).toBe(404)
+
+    const stats = await (await visitor.get('/resources/statistics')).text()
+    expect(stats).toContain(statistics.title)
+    expect(stats).toContain('Download the data')
+    for (const words of [annual.title, draft.title, secret]) expect(stats, words).not.toContain(words)
+
+    const sitemap = await (await visitor.get('/sitemap.xml')).text()
+    for (const slug of [statistics.slug, annual.slug]) expect(sitemap).toContain(`${PAGE}/${slug}<`)
+    expect(sitemap).not.toContain(`${PAGE}/${draft.slug}<`)
+
+    // In a browser: the filter form works, and a statistics report's page shows its infographic.
+    await page.setExtraHTTPHeaders(visitorAddress())
+    await page.goto(PAGE)
+    await page.getByLabel('Type').selectOption('statistics')
+    await page.getByRole('button', { name: 'Apply filters' }).click()
+    await expect(page).toHaveURL(/type=statistics/)
+    await expect(page.getByRole('heading', { name: /1 report matches your filters/ })).toBeVisible()
+    await page.getByRole('link', { name: statistics.title }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(statistics.title)
+    await expect(page.getByAltText('[Test] infographic').first()).toBeVisible()
+    await expect(page.getByRole('link', { name: /Download the report/ })).toBeVisible()
+  })
+})

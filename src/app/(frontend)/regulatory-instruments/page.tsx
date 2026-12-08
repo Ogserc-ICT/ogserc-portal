@@ -6,7 +6,7 @@ import { InstrumentNav } from '@/components/documents/InstrumentNav'
 import { PageBand } from '@/components/layout/PageBand'
 import { buttonClasses } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
-import { Field, Select } from '@/components/ui/form'
+import { FilterSelect } from '@/components/ui/FilterSelect'
 import { DOCUMENT_CATEGORIES, PUBLIC_STATUSES } from '@/lib/documents/categories'
 import { type DocumentFilters, applyFilters, isFiltered, parseFilters, yearsOf } from '@/lib/documents/filters'
 import { allDocuments } from '@/lib/documents/store'
@@ -84,36 +84,6 @@ function ResultList({ documents }: { documents: RegulatoryDocument[] }) {
         </li>
       ))}
     </ul>
-  )
-}
-
-/** One choice list. An empty value means "any". */
-function FilterSelect({
-  id,
-  label,
-  value,
-  options,
-  anyLabel,
-}: {
-  id: string
-  label: string
-  value?: string
-  options: readonly { value: string; label: string }[]
-  anyLabel?: string
-}) {
-  return (
-    <Field id={`filter-${id}`} label={label}>
-      {({ id: controlId }) => (
-        <Select id={controlId} name={id} defaultValue={value ?? ''}>
-          {anyLabel ? <option value="">{anyLabel}</option> : null}
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-      )}
-    </Field>
   )
 }
 

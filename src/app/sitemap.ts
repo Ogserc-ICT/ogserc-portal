@@ -7,6 +7,8 @@ import { licenceeProfiles, licensingCategories } from '@/lib/licences/store'
 import { eventPages } from '@/lib/events/store'
 import { galleryHref, galleryPages } from '@/lib/galleries/store'
 import { eventHref } from '@/lib/events/events'
+import { reportHref } from '@/lib/reports/reports'
+import { reportPages } from '@/lib/reports/store'
 import { tenderPages } from '@/lib/tenders/store'
 import { tenderHref } from '@/lib/tenders/tenders'
 import { instrumentCategories, routes } from '@/lib/navigation'
@@ -22,13 +24,14 @@ import { absoluteUrl } from '@/lib/site-url'
  * with a page of their own only (D-049, D-096), so the sitemap is made when it is asked for.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ news, notices }, licencees, categories, tenders, events, galleries] = await Promise.all([
+  const [{ news, notices }, licencees, categories, tenders, events, galleries, reports] = await Promise.all([
     pagedItems(),
     licenceeProfiles(),
     licensingCategories(),
     tenderPages(),
     eventPages(),
     galleryPages(),
+    reportPages(),
   ])
   const pages = new Set<string>(['/', privacyPolicy.path, termsOfService.path])
   // Each published licence category's page on Licensing & Registration (D-110).
@@ -58,5 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...events.map((item) => ({ url: absoluteUrl(eventHref(item.slug)), lastModified: item.updatedAt })),
     // Published photo and video galleries (D-116).
     ...galleries.map((item) => ({ url: absoluteUrl(galleryHref(item.slug)), lastModified: item.updatedAt })),
+    // Published reports and publications (D-117).
+    ...reports.map((item) => ({ url: absoluteUrl(reportHref(item.slug)), lastModified: item.updatedAt })),
   ]
 }
