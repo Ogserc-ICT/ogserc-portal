@@ -7,11 +7,13 @@ const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const LIST_PATH = '/media-center/notices'
 const NOTICE_PATH = `${LIST_PATH}/commencement-of-operations-and-mandatory-registration`
 const TITLE = 'Commencement of Operations and Mandatory Registration of Electricity Operators'
+const MEETING_PATH = `${LIST_PATH}/stakeholders-meeting-16-december-2026`
+const MEETING_TITLE = 'Stakeholders Engagement Meeting on the Draft Order, Wednesday 16 December 2026'
 
 const sideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
-for (const path of [LIST_PATH, NOTICE_PATH]) {
+for (const path of [LIST_PATH, NOTICE_PATH, MEETING_PATH]) {
   test.describe(path, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(path)
@@ -91,4 +93,46 @@ test('the Media Center menu links to Public Notices', async ({ page }) => {
   await expect(page.getByRole('banner').locator(`a[href="${LIST_PATH}"]`).first()).toHaveText(
     'Public Notices',
   )
+})
+
+// The stakeholders meeting of 16 December 2026 (migration 20261208_085100): the date, time and venue
+// in a box above the text, then the agenda, who should attend and OGSERC's two flyers.
+test.describe('the stakeholders meeting notice', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(MEETING_PATH)
+  })
+
+  test('shows the date, time and venue, then the notice', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(MEETING_TITLE)
+    const details = page.getByRole('group', { name: 'Date, time and venue' })
+    await expect(details).toContainText('Wednesday')
+    await expect(details).toContainText('16 December 2026')
+    await expect(details).toContainText('10:00 am to 3:00 pm')
+    await expect(details).toContainText('AAE&T Limited (formerly Park Inn by Radisson)')
+    const notice = page.getByRole('article')
+    await expect(notice.getByRole('heading', { level: 2 })).toHaveText(['On the agenda', 'Who should attend', 'Partners', 'Flyers'])
+    await expect(notice.getByRole('link', { name: 'Consultation Paper OGSERC/CP/2026/001' })).toHaveAttribute(
+      'href',
+      '/regulatory-instruments/consultation/ogserc-cp-2026-001',
+    )
+  })
+
+  test('shows both flyers, described, each opening full size', async ({ page }) => {
+    const flyers = page.getByRole('region', { name: 'Flyers' })
+    await expect(flyers.getByRole('img')).toHaveCount(2)
+    for (const img of await flyers.getByRole('img').all()) {
+      await expect(img).toHaveAttribute('alt', /16 December 2026/)
+      expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+    }
+    await expect(flyers.getByRole('link', { name: /Open full size/ })).toHaveCount(2)
+  })
+
+  test('is listed, and the homepage leads to it', async ({ page }) => {
+    await page.goto(LIST_PATH)
+    await expect(page.getByRole('link', { name: MEETING_TITLE })).toHaveAttribute('href', MEETING_PATH)
+    await page.goto('/')
+    const slide = page.getByRole('region', { name: 'Highlights' }).locator('[aria-roledescription="slide"]:not([inert])')
+    await expect(slide.getByRole('heading', { level: 2 })).toHaveText('Stakeholders meeting on 16 December')
+    await expect(slide.getByRole('link')).toHaveAttribute('href', MEETING_PATH)
+  })
 })

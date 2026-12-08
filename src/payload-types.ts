@@ -496,6 +496,18 @@ export interface Announcement {
     reference?: string | null;
     link?: string | null;
   };
+  /**
+   * Optional: for a notice of a meeting, hearing or event. With a date, the notice page shows the date, time and venue in a box above the text.
+   */
+  meeting?: {
+    date?: string | null;
+    /**
+     * As printed, for example "10:00 am to 3:00 pm".
+     */
+    time?: string | null;
+    venue?: string | null;
+    address?: string | null;
+  };
   body?: {
     root: {
       type: string;
@@ -511,6 +523,10 @@ export interface Announcement {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Optional: flyers or posters for the notice, shown below its text. Each image needs a description that gives its key details, for people who cannot see it.
+   */
+  flyers?: (number | Media)[] | null;
   /**
    * Optional: bank accounts the notice gives for payments, exactly as printed.
    */
@@ -1518,7 +1534,16 @@ export interface AnnouncementsSelect<T extends boolean = true> {
         reference?: T;
         link?: T;
       };
+  meeting?:
+    | T
+    | {
+        date?: T;
+        time?: T;
+        venue?: T;
+        address?: T;
+      };
   body?: T;
+  flyers?: T;
   payment?:
     | T
     | {
