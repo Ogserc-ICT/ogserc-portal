@@ -1939,7 +1939,29 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 
 **Tested:** `tests/unit/tenders.spec.ts` (open until the closing instant; order; Lagos time across midnight); `tests/e2e/tenders.spec.ts` (axe and no sideways scrolling at 360px and desktop; the empty page; no homepage section without tenders; unknown tender 404; menu link); `tests/e2e-db/content-collections.spec.ts` (an open, a closed and a draft tender, and a newer draft of a published one: lists, pages, documents, the homepage and the sitemap show published ones only, in the right sections).
 
-## D-114 Phase 2 exception: online complaint submission to the CCU, without login (2026-12-08)
+## D-114 A Christmas hat on the header logo, 1 December to 6 January (2026-12-08)
+
+**Decision (owner's request, 2026-12-08):** In the Christmas season the "O" of the OGSERC wordmark in the header wears a small Santa hat.
+- **When:** from 1 December to 6 January inclusive, by the Lagos date (`isChristmasSeason` in `src/lib/season.ts`). It appears and goes away by itself each year; nobody has to remember to remove it. Every page is made per visit (the footer reads the CMS), so the date is checked on each visit.
+- **How:** a tiny inline SVG (`src/components/layout/ChristmasHat.tsx`), no image request and no JavaScript. It is placed absolutely over the wordmark, so the header keeps its size and nothing shifts; it is `aria-hidden` and ignores the pointer, so the logo link and its name are unchanged. The OGSERC logo file itself is not altered. Only the header has it; the footer, the splash and the browser icon do not.
+- **Colour:** one new theme colour, `festive` (#c8102e), for the hat only and never for text (CLAUDE.md: colours are defined once in the theme). The white fur and pom-pom are outlined in `line-strong` so they show on the white header.
+- To turn it off early, or keep it off in later years, change or remove `isChristmasSeason`'s use in `Logo.tsx`.
+
+**Tested:** `tests/unit/season.spec.ts` (the season's first and last days, and days outside it); `tests/e2e/christmas-hat.spec.ts` (the hat is there only in season, `aria-hidden`, ignores the pointer, and the logo link keeps its name). The header's existing axe tests cover it at 360px and desktop.
+
+## D-115 Events: upcoming and past lists, event pages, and the homepage section (2026-12-08)
+
+**Decision (Step 9 slice 2, `docs/step-9-plan.md`):** Media Center > Events goes live, from the Events collection (FR-NEWS-02, D-092). Published events only (`overrideAccess: false`, D-049). (D-114 is the Christmas hat, PR #98.)
+- **`/media-center/events`:** upcoming events first, soonest first, then **past events**, most recent first, kept as a public record. With none upcoming, the page says "There are no upcoming events at the moment."
+- **Upcoming or past** is worked out each time the page is shown: an event is upcoming until its end time, or, if it has none, until its start day is over in Lagos (`hasEnded` in `src/lib/events/events.ts`). Nobody has to move it.
+- **Times in Lagos time**, as for tenders (D-113): "16 December 2026, 10:00 am to 2:00 pm", or both dates in full when an event runs over several days. The date tile shows the Lagos day.
+- **An event's page** (`/media-center/events/<event>`): its description (or its summary when it has none); beside it whether it is upcoming or past, when and where, a **Register for this event** button while it is upcoming and has a registration link, its documents (file name, type and size) and its related regulatory documents. A past event keeps its page but no longer offers registration. A draft or unknown event is a 404.
+- **The homepage Events section returns** (FR-WEB-02) with up to three upcoming events, beside Tenders, and stays out while none is upcoming (D-062). The two share one band, shown only when either has items.
+- The sitemap lists every published event's page, upcoming or past.
+
+**Tested:** `tests/unit/events.spec.ts` (past from the end time; without one, at Lagos midnight; order; how the time reads); `tests/e2e/events.spec.ts` (axe and no sideways scrolling at 360px and desktop; the empty page; no homepage section without events; unknown event 404; menu link); `tests/e2e-db/content-collections.spec.ts` (an upcoming, a past and a draft event, and a newer draft of a published one: lists, pages, documents, registration only while upcoming, the homepage and the sitemap).
+
+## D-116 Phase 2 exception: online complaint submission to the CCU, without login (2026-12-08)
 
 **Decision (owner, 2026-12-08; plan `docs/complaints-intake-plan.md`):** one Phase 2 feature is approved to be built now: consumers submit a complaint on the portal as guests, and it is delivered to the Customer Complaints Unit's complaints app (a separate private repository, used by CCU staff only). User accounts, complaint tracking, petitions, payments, the provider portal and every other Phase 2 and 3 feature stay out of scope. This is an exception to SRS Section 3's rule that a later phase waits until the earlier one is accepted; the SRS records it in Sections 3, 3.1, 8.2 and 16, and CLAUDE.md in "Current scope".
 - **Integration: a signed API call, not a shared database.** The portal and the CCU app run on different hosts with their own databases and migration tools; a shared database would put credentials for every complainant's record in the public-facing site, and would mean inventing the officer and category the CCU requires. Instead the portal keeps an **outbox** and a scheduled job (`deploy/run-jobs.sh`) delivers each submission with an HMAC-SHA256 signature (`CCU_INTAKE_SECRET`, a 5-minute time window) and an **idempotency key** (the submission's id, unique in the CCU), retrying with back-off for up to 7 days. A complaint is never lost while the CCU is down, and a retry never makes a second one.

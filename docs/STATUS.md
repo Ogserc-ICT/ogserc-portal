@@ -52,7 +52,7 @@ Updated 2026-12-08. Plans: Step 9 `docs/step-9-plan.md`; online complaint submis
   closure, and the sitemap wording change (D-061) at sign-off.
 
 ## Waiting on Truehost / OGSERC
-- **Online complaint form (D-114): its switch stays off until** OGSERC approves the Customer Service Standards and
+- **Online complaint form (D-116): its switch stays off until** OGSERC approves the Customer Service Standards and
   Protection Regulations and confirms the web submission number approach, timelines and consent wording; legal advice on
   hosting personal data outside Nigeria covers the CCU database and the private complaint files bucket; the CCU app has
   two-factor sign-in; the Privacy Policy covers complaint data; the NFR-SEC-12 review is done (RUNBOOK Section 11). Also:
@@ -146,18 +146,22 @@ Updated 2026-12-08. Plans: Step 9 `docs/step-9-plan.md`; online complaint submis
 ## Step 9 notes
 - Plan approved 2026-12-08 (`docs/step-9-plan.md`): gallery videos load only on play, in privacy mode; Tariff & Metering
   Information, Consumer Education and Useful Links become CMS text pages (slice 5).
-- Slice 1 (Tenders, D-113): branch `feat/step-9-tenders`. No migrations. `/media-center/tenders` and each tender's page;
-  the homepage Tenders section returns while a tender is open.
+- Slice 1 (Tenders, D-113): PR #97 (`8b90e3e`, `71e0b62`; merge `f19b3c9`) merged, deployed and checked live 2026-12-08:
+  "There are no open tenders at the moment", unknown tender 404, menu link, no homepage section.
+- Christmas hat on the header logo (D-114, owner's request): PR #98, shows 1 December to 6 January by itself.
+- Slice 2 (Events, D-115): branch `feat/step-9-events`. No migrations. `/media-center/events` and each event's page; the
+  homepage Events section returns while an event is upcoming.
 
-## Online complaint submission (Phase 2 exception, D-114)
+## Online complaint submission (Phase 2 exception, D-116)
 - Plan approved by the owner 2026-12-08 with changes (received time = the portal's submission time, tested; stuck
   delivery alert after about 1 hour). Building goes ahead; launch waits on the conditions above.
-- Slice 1 (docs and scope change): branch `feat/complaints-intake`. CLAUDE.md scope note, SRS 3, 3.1, 8.2 and 16, D-114,
-  RUNBOOK Section 11, this file. No code. **Stopped for the owner's review.**
+- Slice 1 (docs and scope change): branch `feat/complaints-intake`. CLAUDE.md scope note, SRS 3, 3.1, 8.2 and 16, D-116,
+  RUNBOOK Section 11, this file. No code. Approved by the owner 2026-12-08; PR #100.
 - Next: slice 2 (form settings, form and confirmation page behind the switch, outbox, spam protection and rate limits),
   on its own branch. The CCU app's side (inbox, signed endpoint, triage, signed file links, two-factor sign-in) is its own
   pull request in that repository, with slice 4. The confirmation email waits for D-059.
 
 ## Exact next step
-Get Step 9 slice 1's PR green and merged, then deploy (no migrations) and check `/media-center/tenders` ("There are no open
-tenders at the moment"), an unknown tender's 404, and that the homepage still has no Tenders section. Then slice 2: Events.
+Get Step 9 slice 2's PR green and merged, then deploy (no migrations) and check `/media-center/events` ("There are no
+upcoming events at the moment"), an unknown event's 404, and the Media Center menu. Then slice 3: Photos & Videos (videos
+load only on play, in privacy mode).

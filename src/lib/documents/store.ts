@@ -32,7 +32,7 @@ const asDocument = (value: unknown): CmsDocument | undefined =>
  * A linked document the visitor may see, or undefined. A link to a document that is not published
  * comes back from Payload as a bare id (D-049), so it is left out.
  */
-function linkOf(value: unknown): DocumentLink | undefined {
+export function linkOf(value: unknown): DocumentLink | undefined {
   const other = asDocument(value)
   if (!other?.slug) return undefined
   return {
