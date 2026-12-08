@@ -379,3 +379,59 @@ test.describe('licencees and their authorisations (D-108)', () => {
     expect(sitemap).not.toContain(`${PAGE}/${hidden.slug}<`)
   })
 })
+
+test.describe('tenders (D-113)', () => {
+  test('open, closed and draft tenders: lists, pages, the homepage and the sitemap', async () => {
+    test.setTimeout(180_000)
+    const day = 24 * 60 * 60 * 1000
+    const create = async (title: string, closesAt: Date, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/tenders?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: {
+          title,
+          reference: `[TEST]/TND/${unique()}`,
+          publishedDate: '2026-12-01T00:00:00.000Z',
+          closesAt: closesAt.toISOString(),
+          summary: '[Test] summary',
+          body: text('[Test] tender details'),
+          enquiries: 'tenders@example.com',
+          attachments: [fileId],
+          _status: state,
+        },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; slug: string; title: string }
+    }
+    const open = await create(`[Test] open tender ${unique()}`, new Date(Date.now() + day), 'published')
+    const closed = await create(`[Test] closed tender ${unique()}`, new Date(Date.now() - 2 * day), 'published')
+    const draft = await create(`[Test] draft tender ${unique()}`, new Date(Date.now() + 10 * day), 'draft')
+    // A newer draft of the open tender: its words stay private until published.
+    const secret = `[Test] unpublished tender words ${unique()}`
+    const edit = await publisher.patch(`/api/tenders/${open.id}?depth=0&draft=true`, { data: { summary: secret, _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    const list = await (await visitor.get('/media-center/tenders')).text()
+    expect(list).toContain(open.title)
+    expect(list).toContain(closed.title)
+    expect(list.indexOf(open.title)).toBeLessThan(list.indexOf('Closed tenders'))
+    expect(list.indexOf('Closed tenders')).toBeLessThan(list.indexOf(closed.title))
+    for (const words of [draft.title, secret]) expect(list, words).not.toContain(words)
+
+    const page = await visitor.get(`/media-center/tenders/${open.slug}`)
+    expect(page.status()).toBe(200)
+    const html = await page.text()
+    expect(html).toContain('[Test] tender details')
+    expect(html).toContain('/api/document-files/')
+    expect(html).toContain('mailto:tenders@example.com')
+    expect(html).not.toContain(secret)
+    expect((await visitor.get(`/media-center/tenders/${closed.slug}`)).status()).toBe(200)
+    expect((await visitor.get(`/media-center/tenders/${draft.slug}`)).status()).toBe(404)
+
+    const home = await (await visitor.get('/')).text()
+    expect(home).toContain(open.title)
+    for (const words of [closed.title, draft.title]) expect(home, words).not.toContain(words)
+
+    const sitemap = await (await visitor.get('/sitemap.xml')).text()
+    for (const slug of [open.slug, closed.slug]) expect(sitemap).toContain(`/media-center/tenders/${slug}<`)
+    expect(sitemap).not.toContain(`/media-center/tenders/${draft.slug}<`)
+  })
+})

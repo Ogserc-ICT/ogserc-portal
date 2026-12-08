@@ -4,6 +4,8 @@ import { allDocuments, documentHref, hasOwnPage } from '@/lib/documents/store'
 import { privacyPolicy, termsOfService } from '@/lib/legal/legal-pages'
 import { licensingHref } from '@/lib/licences/register'
 import { licenceeProfiles, licensingCategories } from '@/lib/licences/store'
+import { tenderPages } from '@/lib/tenders/store'
+import { tenderHref } from '@/lib/tenders/tenders'
 import { instrumentCategories, routes } from '@/lib/navigation'
 import { findPage, pagedItems } from '@/lib/cms/content'
 import { CONSUMER_COMPLAINT_SLUG } from '@/lib/consumer/consumer-complaint'
@@ -17,7 +19,7 @@ import { absoluteUrl } from '@/lib/site-url'
  * with a page of their own only (D-049, D-096), so the sitemap is made when it is asked for.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ news, notices }, licencees, categories] = await Promise.all([pagedItems(), licenceeProfiles(), licensingCategories()])
+  const [{ news, notices }, licencees, categories, tenders] = await Promise.all([pagedItems(), licenceeProfiles(), licensingCategories(), tenderPages()])
   const pages = new Set<string>(['/', privacyPolicy.path, termsOfService.path])
   // Each published licence category's page on Licensing & Registration (D-110).
   for (const category of categories) pages.add(licensingHref(category.slug))
@@ -40,5 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...documents,
     // Published licencees' profiles (D-109).
     ...licencees.map((item) => ({ url: absoluteUrl(item.path), lastModified: item.updatedAt })),
+    // Published tenders, open or closed (D-113).
+    ...tenders.map((item) => ({ url: absoluteUrl(tenderHref(item.slug)), lastModified: item.updatedAt })),
   ]
 }

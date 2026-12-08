@@ -1,8 +1,9 @@
 import { cache } from 'react'
 
 import { cms } from '@/lib/cms/content'
+import { FILE_KINDS, asFile, sizeOf } from '@/lib/cms/files'
 import { documentFilePath } from '@/lib/media-path'
-import type { Document as CmsDocument, DocumentFile as CmsFile } from '@/payload-types'
+import type { Document as CmsDocument } from '@/payload-types'
 
 import { isOpenForComments } from './consultation'
 import { documentBlocks } from './rich-text'
@@ -24,14 +25,6 @@ const isoDay = (value: string | null | undefined) => (value ?? '').slice(0, 10)
 export const categoryPathOf = (category: string) => `${CATEGORY_BASE}/${category}`
 const categoryOfPath = (path: string) => path.slice(CATEGORY_BASE.length + 1)
 
-const FILE_KINDS: Record<string, string> = {
-  'application/pdf': 'PDF',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'Excel',
-}
-
-const asFile = (value: unknown): CmsFile | undefined =>
-  value && typeof value === 'object' && 'filename' in value ? (value as CmsFile) : undefined
 const asDocument = (value: unknown): CmsDocument | undefined =>
   value && typeof value === 'object' && 'slug' in value ? (value as CmsDocument) : undefined
 
@@ -216,7 +209,6 @@ export const hasOwnPage = (doc: RegulatoryDocument): boolean => !documentHref(do
 export const byReference = (a: RegulatoryDocument, b: RegulatoryDocument): number =>
   a.reference.localeCompare(b.reference, 'en', { numeric: true })
 
-const sizeOf = (bytes: number) => (bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`)
 
 /** "PDF, 2.5 MB, 20 pages", or without the pages when they are not given. */
 export const fileSummary = (doc: RegulatoryDocument): string =>

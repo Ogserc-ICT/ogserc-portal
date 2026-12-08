@@ -1926,6 +1926,19 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 - **After 16 December (staff, in the admin panel):** untick **Show only the first slide**, delete the meeting slide, save.
 - **Tests:** the migrations hold the slide on every database, so the public suite checks the held homepage (one slide, "1 of 1", no button, unchanged after 20 seconds) and skips the slideshow tests, saying why. The database-backed suite lifts the hold as an administrator would (`tests/e2e-db/hero-unhold.spec.ts`), then runs `tests/e2e/hero-carousel.spec.ts` in full as the `hero-rotation` project. The carousel sets `data-hydrated` once it runs in the browser; the homepage and smoke accessibility scans wait for that instead of the Pause button.
 
+## D-113 Tenders: open and closed lists, tender pages, and the homepage section (2026-12-08)
+
+**Decision (Step 9 slice 1, `docs/step-9-plan.md`):** Media Center > Tenders goes live, from the Tenders collection (D-092). Published tenders only (`overrideAccess: false`, D-049).
+- **`/media-center/tenders`:** open tenders first, closing soonest first, then **closed tenders**, most recently closed first, kept as a public record. With none open, the page says "There are no open tenders at the moment."
+- **Open or closed** is worked out each time the page is shown: open until the closing date and time, closed from that moment (`isTenderOpen` in `src/lib/tenders/tenders.ts`). Nobody has to close a tender.
+- **Times are shown in Lagos time** ("15 December 2026, 12:00 pm", `formatDateTime`), whatever the server's time zone. Staff enter them in the admin panel in their own browser's time zone, which for OGSERC staff is Lagos time; they are stored as UTC.
+- **A tender's page** (`/media-center/tenders/<tender>`): its details; beside them its status, reference, published and closing dates, the tender documents (file name, type and size) and the enquiries email if given. A draft or unknown tender is a 404.
+- **The homepage Tenders section returns** (FR-WEB-02), with up to three open tenders, closing soonest first, and stays out while none is open, as D-062 wanted until OGSERC has real ones. Events stay hidden until slice 2.
+- File type and size helpers move from the documents store to `src/lib/cms/files.ts`, shared by tenders and, later, events and reports.
+- The sitemap lists every published tender's page, open or closed.
+
+**Tested:** `tests/unit/tenders.spec.ts` (open until the closing instant; order; Lagos time across midnight); `tests/e2e/tenders.spec.ts` (axe and no sideways scrolling at 360px and desktop; the empty page; no homepage section without tenders; unknown tender 404; menu link); `tests/e2e-db/content-collections.spec.ts` (an open, a closed and a draft tender, and a newer draft of a published one: lists, pages, documents, the homepage and the sitemap show published ones only, in the right sections).
+
 ## D-114 A Christmas hat on the header logo, 1 December to 6 January (2026-12-08)
 
 **Decision (owner's request, 2026-12-08):** In the Christmas season the "O" of the OGSERC wordmark in the header wears a small Santa hat.

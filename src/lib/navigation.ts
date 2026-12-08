@@ -59,7 +59,8 @@ export const routes = {
   downloads: { label: 'Downloads', path: '/resources/downloads', ready: true },
   // Lists the homepage's Latest updates until the News collection exists (D-068).
   news: { label: 'News', path: '/media-center/news', ready: true },
-  tenders: pending('Tenders', '/media-center/tenders'),
+  // Open and closed tenders, each with its own page (step 9 slice 1, D-113).
+  tenders: { label: 'Tenders', path: '/media-center/tenders', ready: true },
   events: pending('Events', '/media-center/events'),
   // Not in the SRS Section 4 Media Center menu; added with the owner's agreement (D-065).
   notices: { label: 'Public Notices', path: '/media-center/notices', ready: true },
