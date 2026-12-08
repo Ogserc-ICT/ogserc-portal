@@ -151,12 +151,13 @@ Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
   videos have been published yet", unknown gallery 404, menu link, sitemap. Photos use the news photo viewer (D-069).
 - Slice 4 (Reports & Publications and Statistics, D-117): PR #102 (`7929372`; merge `d5ac76e`) merged, deployed and
   checked live 2026-12-08: both pages' empty text, unknown report 404, Resources menu links, sitemap.
-- Slice 5 (Tariff & Metering Information, Consumer Education, Useful Links, D-118): branch `feat/step-9-resources-pages`.
-  No migrations. Each is a Pages entry (`tariff-and-metering`, `consumer-education`, `useful-links`), "being prepared"
-  until published. OGSERC to supply the words for all three.
-- Noticed, not yet fixed: the footer's "News & Updates" link still goes to "being prepared" although News is live (D-068).
+- Slice 5 (Tariff & Metering Information, Consumer Education, Useful Links, D-118): PR #103 merged, deployed and checked
+  live 2026-12-08: all three "being prepared", noindex, not in the sitemap; menu links; other `/resources/` addresses 404.
+  Each is a Pages entry (`tariff-and-metering`, `consumer-education`, `useful-links`). OGSERC to supply the words.
+  **Step 9 complete.**
+- Footer fix (branch `fix/footer-news-link`): the footer's "News & Updates" link went to "being prepared" although News
+  has been live since D-068; it now opens `/media-center/news`.
 
 ## Exact next step
-Get Step 9 slice 5's PR green and merged, then deploy (no migrations) and check the three Resources pages ("This
-section is being prepared", noindex, not in the sitemap) and the Resources menu. That completes Step 9. Then Step 10:
-site-wide search including PDF text (read the SRS search section and propose a plan first).
+Merge the footer fix and deploy. Then Step 10: site-wide search including PDF text. Read the SRS search requirements,
+propose a plan (`docs/step-10-plan.md`) and wait for the owner's approval before building.
