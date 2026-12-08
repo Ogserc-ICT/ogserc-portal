@@ -1939,6 +1939,16 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 
 **Tested:** `tests/unit/tenders.spec.ts` (open until the closing instant; order; Lagos time across midnight); `tests/e2e/tenders.spec.ts` (axe and no sideways scrolling at 360px and desktop; the empty page; no homepage section without tenders; unknown tender 404; menu link); `tests/e2e-db/content-collections.spec.ts` (an open, a closed and a draft tender, and a newer draft of a published one: lists, pages, documents, the homepage and the sitemap show published ones only, in the right sections).
 
+## D-114 A Christmas hat on the header logo, 1 December to 6 January (2026-12-08)
+
+**Decision (owner's request, 2026-12-08):** In the Christmas season the "O" of the OGSERC wordmark in the header wears a small Santa hat.
+- **When:** from 1 December to 6 January inclusive, by the Lagos date (`isChristmasSeason` in `src/lib/season.ts`). It appears and goes away by itself each year; nobody has to remember to remove it. Every page is made per visit (the footer reads the CMS), so the date is checked on each visit.
+- **How:** a tiny inline SVG (`src/components/layout/ChristmasHat.tsx`), no image request and no JavaScript. It is placed absolutely over the wordmark, so the header keeps its size and nothing shifts; it is `aria-hidden` and ignores the pointer, so the logo link and its name are unchanged. The OGSERC logo file itself is not altered. Only the header has it; the footer, the splash and the browser icon do not.
+- **Colour:** one new theme colour, `festive` (#c8102e), for the hat only and never for text (CLAUDE.md: colours are defined once in the theme). The white fur and pom-pom are outlined in `line-strong` so they show on the white header.
+- To turn it off early, or keep it off in later years, change or remove `isChristmasSeason`'s use in `Logo.tsx`.
+
+**Tested:** `tests/unit/season.spec.ts` (the season's first and last days, and days outside it); `tests/e2e/christmas-hat.spec.ts` (the hat is there only in season, `aria-hidden`, ignores the pointer, and the logo link keeps its name). The header's existing axe tests cover it at 360px and desktop.
+
 ## D-115 Events: upcoming and past lists, event pages, and the homepage section (2026-12-08)
 
 **Decision (Step 9 slice 2, `docs/step-9-plan.md`):** Media Center > Events goes live, from the Events collection (FR-NEWS-02, D-092). Published events only (`overrideAccess: false`, D-049). (D-114 is the Christmas hat, PR #98.)
