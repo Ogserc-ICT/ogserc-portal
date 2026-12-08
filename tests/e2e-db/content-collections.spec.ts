@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto'
 
 import { type APIRequestContext, expect, request, test } from '@playwright/test'
 
+import sharp from 'sharp'
+
 import { pdf } from '../support/zip'
 import { createStaff, loadAdminAccount, signIn, visitorAddress } from './support/auth'
 
@@ -495,5 +497,68 @@ test.describe('events (D-115)', () => {
     const sitemap = await (await visitor.get('/sitemap.xml')).text()
     for (const slug of [upcoming.slug, past.slug]) expect(sitemap).toContain(`/media-center/events/${slug}<`)
     expect(sitemap).not.toContain(`/media-center/events/${draft.slug}<`)
+  })
+})
+
+test.describe('photos and videos (D-116)', () => {
+  test('published and draft galleries: list, pages, the sitemap, and videos that load only on play', async ({ page }) => {
+    test.setTimeout(180_000)
+    const png = await sharp({ create: { width: 16, height: 12, channels: 3, background: '#1D7248' } }).png().toBuffer()
+    const uploaded = await publisher.post('/api/media', {
+      multipart: { file: { name: `${unique()}-gallery.png`, mimeType: 'image/png', buffer: png }, _payload: JSON.stringify({ alt: '[Test] gallery photo' }) },
+    })
+    expect(uploaded.status(), await uploaded.text()).toBe(201)
+    const imageId = ((await uploaded.json()) as { doc: { id: number | string } }).doc.id
+    const create = async (title: string, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/galleries?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: {
+          title,
+          date: '2026-11-30T00:00:00.000Z',
+          summary: '[Test] gallery summary',
+          photos: [{ image: imageId, caption: '[Test] photo caption' }],
+          videos: [{ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', title: '[Test] gallery video' }],
+          _status: state,
+        },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; slug: string; title: string }
+    }
+    const shown = await create(`[Test] published gallery ${unique()}`, 'published')
+    const hidden = await create(`[Test] draft gallery ${unique()}`, 'draft')
+    const secret = `[Test] unpublished gallery words ${unique()}`
+    const edit = await publisher.patch(`/api/galleries/${shown.id}?depth=0&draft=true`, { data: { summary: secret, _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    const PAGE = '/media-center/photos-and-videos'
+    const list = await (await visitor.get(PAGE)).text()
+    expect(list).toContain(shown.title)
+    expect(list).toContain('1 photo, 1 video')
+    for (const words of [hidden.title, secret]) expect(list, words).not.toContain(words)
+    expect((await visitor.get(`${PAGE}/${hidden.slug}`)).status()).toBe(404)
+
+    const sitemap = await (await visitor.get('/sitemap.xml')).text()
+    expect(sitemap).toContain(`${PAGE}/${shown.slug}<`)
+    expect(sitemap).not.toContain(`${PAGE}/${hidden.slug}<`)
+
+    // In a browser: nothing comes from YouTube until play is pressed; then the privacy-mode player loads.
+    const youtube: string[] = []
+    await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, async (route) => {
+      youtube.push(route.request().url())
+      await route.fulfill({ contentType: 'text/html', body: '<title>[Test] player</title>' })
+    })
+    await page.setExtraHTTPHeaders(visitorAddress())
+    await page.goto(`${PAGE}/${shown.slug}`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(shown.title)
+    await expect(page.getByText('[Test] photo caption').first()).toBeVisible()
+    await expect(page.getByAltText('[Test] gallery photo').first()).toBeVisible()
+    expect(await page.content()).not.toContain(secret)
+    const play = page.getByRole('button', { name: 'Play video: [Test] gallery video' })
+    await expect(play).toBeVisible()
+    expect(youtube).toEqual([])
+    await play.click()
+    const player = page.locator('iframe[title="Video: [Test] gallery video"]')
+    await expect(player).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0')
+    await expect.poll(() => youtube.some((url) => url.startsWith('https://www.youtube-nocookie.com/embed/'))).toBe(true)
+    await expect(player).toBeFocused()
   })
 })

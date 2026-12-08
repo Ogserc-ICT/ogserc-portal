@@ -30,7 +30,7 @@ export type Notice = {
   href: string
   summary: string
 }
-export type NewsPhoto = { full: ImageSource; thumb: ImageSource; alt: string }
+export type NewsPhoto = { full: ImageSource; thumb: ImageSource; alt: string; caption?: string }
 export type HeroSlide = {
   id: string
   headline: string

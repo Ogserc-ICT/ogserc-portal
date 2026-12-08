@@ -63,6 +63,8 @@ export const routes = {
   tenders: { label: 'Tenders', path: '/media-center/tenders', ready: true },
   // Upcoming and past events, each with its own page (step 9 slice 2, D-115).
   events: { label: 'Events', path: '/media-center/events', ready: true },
+  // Photo and video galleries, videos loading only on play (step 9 slice 3, D-116).
+  photosAndVideos: { label: 'Photos & Videos', path: '/media-center/photos-and-videos', ready: true },
   // Not in the SRS Section 4 Media Center menu; added with the owner's agreement (D-065).
   notices: { label: 'Public Notices', path: '/media-center/notices', ready: true },
   // Homepage quick service, not in SRS Section 4; added with the owner's agreement (D-088).
@@ -106,7 +108,7 @@ const menuGroups: { id: string; label: string; links: SiteLink[] }[] = [
       routes.notices,
       routes.tenders,
       routes.events,
-      pending('Photos & Videos', '/media-center/photos-and-videos'),
+      routes.photosAndVideos,
     ],
   },
   {
