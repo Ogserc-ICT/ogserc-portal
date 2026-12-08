@@ -91,6 +91,8 @@ OGSERC's identity (supplied by OGSERC) is used throughout the site.
 
 Rule: work on a later phase does not begin until the earlier phase is deployed and accepted.
 
+Exception (owner, 2026-12-08, `docs/DECISIONS.md` D-114): online complaint submission without login, delivered to OGSERC's Customer Complaints Unit app, is built during Phase 1. It goes live only when the conditions in D-114 are met. The rest of Phase 2 keeps the rule above.
+
 ### 3.1 Module-to-phase map (18 modules)
 | # | Module | Phase |
 |---|---|---|
@@ -98,7 +100,7 @@ Rule: work on a later phase does not begin until the earlier phase is deployed a
 | 2 | CMS | 1 |
 | 3 | Authentication & User Management | 2 (staff login in Phase 1) |
 | 4 | Consumer Portal | 2 |
-| 5 | Complaint Management | 2 |
+| 5 | Complaint Management | 2 (guest submission to the CCU built early, D-114) |
 | 6 | Provider Portal | 3 |
 | 7 | Licensing | 3 |
 | 8 | Licencee Register | 1 (read-only), 3 (managed by providers) |
@@ -306,6 +308,8 @@ Initial complaint categories (final list to be approved by OGSERC): billing, met
 
 Complaint statuses: Submitted → Acknowledged → With Provider → Escalated to OGSERC (if applicable) → Under Review → Resolved or Closed. Exact statuses and time limits to be confirmed by OGSERC.
 
+**First version (owner, 2026-12-08, D-114; plan `docs/complaints-intake-plan.md`):** steps 1 to 6 without login. Consumers submit as guests from the Consumer Complaint section (a change to Section 4, which places a login portal there; OGSERC to confirm with the other sitemap changes, D-061). The complaint goes to the CCU's complaints app (a separate private repository) through a signed API call and an outbox, and the consumer gets a web submission number on screen; the CCU's Second Schedule reference follows by email once a CCU officer logs it. The CCU's received time is the portal's submission time. The "What is it about?" choices are plain-language labels mapped to the CCU's categories, with "Not sure"; CCU staff set or correct the category. Step 7 (tracking), accounts and SMS are not part of this version. The CCU app's statuses today (Open, Acknowledged, Referred to licensee, Under investigation, Awaiting customer, Resolved, Escalated, Closed, Withdrawn) differ from the list above; OGSERC to settle one list before tracking is built.
+
 ### 8.3 Notifications
 - Email (and SMS where approved) at submission, status changes, and requests for information.
 
@@ -505,4 +509,4 @@ Phases 2 and 3 will have acceptance criteria written before they begin.
 
 ## 16. Out of scope for Phase 1
 
-User accounts for the public, complaint submission, licence applications, payments, the provider portal, online petition submission, online consultation comments, and analytics dashboards.
+User accounts for the public, complaint submission (except guest submission to the CCU, built early under D-114 and launched only when its conditions are met), complaint tracking, licence applications, payments, the provider portal, online petition submission, online consultation comments, and analytics dashboards.

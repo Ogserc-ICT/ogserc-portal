@@ -6,7 +6,9 @@ Website and regulatory information portal for the Ogun State Electricity Regulat
 
 Build only what the SRS marks as Phase 1: public website, CMS, documents (regulations, orders, codes, guidelines, standards), tariffs, metering info, read-only licencee register, reports, news and events, site-wide search, contact.
 
-Do NOT build, scaffold, or add placeholder code for Phase 2 or 3 features (public user accounts, complaint submission, licence applications, payments, provider portal, petitions, whistleblowing, analytics). Pages for those features show information only. If a request seems to need them, stop and ask.
+Do NOT build, scaffold, or add placeholder code for Phase 2 or 3 features (public user accounts, complaint tracking, licence applications, payments, provider portal, petitions, whistleblowing, analytics). Pages for those features show information only. If a request seems to need them, stop and ask.
+
+**One Phase 2 exception (owner, 2026-12-08, docs/DECISIONS.md D-114):** online complaint submission without login, sent to the CCU's complaints app (a separate private repository) by a signed API call through an outbox. Plan: `docs/complaints-intake-plan.md`. It covers guest submission, a reference number, private supporting files and delivery to the CCU only: no accounts, no status tracking, no public reading of complaints. Its CMS switch stays off until OGSERC approves the Customer Service Standards and Protection Regulations, legal advice on hosting the data outside Nigeria arrives (covering the database and the private bucket), the CCU app has two-factor sign-in, and the security review of NFR-SEC-12 is done. Everything else in Phase 2 and 3 stays out of scope.
 
 ## Reference and design process
 
