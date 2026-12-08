@@ -8,7 +8,7 @@ import sharp from 'sharp'
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const INTERVAL = 5000 // HERO_INTERVAL_MS in HeroCarousel.tsx
 // The slides the migrations put in: the stakeholders meeting (20261208_085100) first, then the three
-// photographs (20261124_103400). The meeting slide's image is the first one the page loads.
+// photographs (20261124_103400). The meeting slide's image is the first one the page loads, held or not.
 const SLIDES = 4
 const FIRST_IMAGE = 'stakeholder-meeting-hero'
 const HERO_IMAGE = /<img[^>]+(hero-\d|stakeholder-meeting-hero)\.[^"]*\.jpg/g
@@ -41,7 +41,16 @@ const settleReact = (page: Page) =>
       }),
   )
 
+// The slideshow tests need more than one slide. While staff hold the first slide (Site Settings,
+// "Show only the first slide", D-112) the homepage has one, so they skip here and run in the
+// database-backed suite, which lifts the hold first (tests/e2e-db/hero-unhold.spec.ts).
 test.describe('Hero carousel', () => {
+  test.beforeEach(async ({ request }) => {
+    const html = await (await request.get('/')).text()
+    const slides = html.match(/aria-roledescription="slide"/g)?.length ?? 0
+    test.skip(slides < 2, 'The homepage holds one slide (D-112); run in the e2e-db hero-rotation project')
+  })
+
   test('has one control: a pause/play button with a 44px target and a visible focus ring', async ({
     page,
   }) => {
@@ -167,7 +176,9 @@ test.describe('Hero carousel', () => {
     await expect(hero(page).getByRole('button')).toHaveCount(0)
     await context.close()
   })
+})
 
+test.describe('Hero images and accessibility', () => {
   test('only the first photo is in the initial HTML, preloaded', async ({ request }) => {
     const html = await (await request.get('/')).text()
     const heroImages = [...html.matchAll(HERO_IMAGE)].map((m) => m[1])

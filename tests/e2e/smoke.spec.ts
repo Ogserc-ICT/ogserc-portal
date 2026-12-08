@@ -15,9 +15,9 @@ test.describe('Smoke', () => {
 
   test('homepage has no WCAG 2.1 AA violations', async ({ page }) => {
     await page.goto('/')
-    // The pause/play button renders after hydration; then every section is faded in and settled,
-    // so axe checks all of them at full opacity.
-    await expect(page.getByRole('button', { name: /slideshow/ })).toBeVisible()
+    // Once the hero carousel has hydrated, every section is faded in and settled, so axe checks all
+    // of them at full opacity.
+    await expect(page.locator('[aria-roledescription="carousel"][data-hydrated]')).toBeAttached()
     await waitForSettledPage(page)
     const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])

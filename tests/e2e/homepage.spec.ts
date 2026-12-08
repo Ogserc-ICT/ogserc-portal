@@ -46,6 +46,23 @@ test.describe('Homepage', () => {
     )
   })
 
+  test('holds the stakeholders meeting slide: one slide, no Pause button, no rotation', async ({
+    page,
+  }) => {
+    // Site Settings "Show only the first slide" (migration 20261208_110100, D-112). The slideshow
+    // itself is tested with the hold lifted (tests/e2e-db/hero-unhold.spec.ts).
+    await page.clock.install()
+    await page.goto('/')
+    const hero = page.getByRole('region', { name: 'Highlights' })
+    await expect(page.locator('[aria-roledescription="carousel"][data-hydrated]')).toBeAttached()
+    const slides = hero.locator('[aria-roledescription="slide"]')
+    await expect(slides).toHaveCount(1)
+    await expect(slides.first()).toHaveAttribute('aria-label', '1 of 1')
+    await expect(hero.getByRole('button')).toHaveCount(0)
+    await page.clock.fastForward(20_000)
+    await expect(slides.first().getByRole('heading', { level: 2 })).toHaveText('Stakeholders meeting on 16 December')
+  })
+
   test('has the OGSERC favicon and home-screen icon', async ({ page, request }) => {
     for (const rel of ['icon', 'apple-touch-icon']) {
       const href = await page.locator(`link[rel="${rel}"]`).first().getAttribute('href')
@@ -76,9 +93,10 @@ test.describe('Homepage', () => {
     await expect(page.getByText(/OGSERC to supply|\[Sample/)).toHaveCount(0)
   })
 
-  test('the first slide shows the introduction', async ({ page }) => {
+  test('the first slide shows its text', async ({ page }) => {
+    // The stakeholders meeting slide, held first (D-112).
     await expect(
-      page.getByText("Transparent oversight and robust regulation of Ogun State's power sector."),
+      page.getByText("On the draft Order on the State's Grid and Electricity Market. Wednesday, 10:00 am, Kuto, Abeokuta."),
     ).toBeVisible()
   })
 
@@ -110,30 +128,30 @@ test.describe('Homepage', () => {
     )
   })
 
-  test('latest updates show the consultation, the NERC visit, Order 002, the registration notice, the forms, then Order 001', async ({
+  test('latest updates show the stakeholders meeting, the consultation, the NERC visit, Order 002, the registration notice, then the forms', async ({
     page,
   }) => {
     const section = page.locator('section[aria-labelledby="latest-updates-heading"]')
     const cards = section.getByRole('article')
     await expect(cards).toHaveCount(6)
-    await expect(cards.nth(0).getByRole('link')).toHaveAttribute('href', CONSULTATION_PATH)
-    await expect(cards.nth(0)).toContainText('open for comment until 7 December 2026')
-    // The consultation card has its own graphic, not the placeholder.
+    // The meeting (migration 20261208_110000) links to its notice and has its own graphic.
+    await expect(cards.nth(0).getByRole('link')).toHaveAttribute('href', '/media-center/notices/stakeholders-meeting-16-december-2026')
     await expect(cards.nth(0).locator('img')).toHaveAttribute('alt', '')
-    await expect(cards.nth(1).getByRole('link')).toHaveAttribute('href', STORY_PATH)
-    await expect(cards.nth(2).getByRole('link')).toHaveAttribute(
+    await expect(cards.nth(1).getByRole('link')).toHaveAttribute('href', CONSULTATION_PATH)
+    await expect(cards.nth(1)).toContainText('open for comment until 7 December 2026')
+    // The consultation card has its own graphic, not the placeholder.
+    await expect(cards.nth(1).locator('img')).toHaveAttribute('alt', '')
+    await expect(cards.nth(2).getByRole('link')).toHaveAttribute('href', STORY_PATH)
+    await expect(cards.nth(3).getByRole('link')).toHaveAttribute(
       'href',
       '/regulatory-instruments/orders-and-directives/ogserc-ord-2026-002',
     )
-    await expect(cards.nth(3).getByRole('link')).toHaveAttribute('href', NOTICE_PATH)
-    await expect(cards.nth(4).getByRole('link')).toHaveAttribute(
+    await expect(cards.nth(4).getByRole('link')).toHaveAttribute('href', NOTICE_PATH)
+    await expect(cards.nth(5).getByRole('link')).toHaveAttribute(
       'href',
       '/regulatory-instruments/forms',
     )
-    await expect(cards.nth(5).getByRole('link')).toHaveAttribute(
-      'href',
-      '/regulatory-instruments/orders-and-directives/ogserc-ord-2026-001',
-    )
+    // Six at most: Order 001 is on the News page only.
   })
 
   test('latest updates scroll with the keyboard on phones (no JavaScript carousel)', async ({
@@ -171,9 +189,9 @@ test.describe('Homepage', () => {
   })
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
-    // The pause/play button renders after hydration; then every section is faded in and settled,
-    // so axe checks all of them at full opacity.
-    await expect(page.getByRole('button', { name: /slideshow/ })).toBeVisible()
+    // Once the hero carousel has hydrated, every section is faded in and settled, so axe checks all
+    // of them at full opacity.
+    await expect(page.locator('[aria-roledescription="carousel"][data-hydrated]')).toBeAttached()
     await waitForSettledPage(page)
     const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])

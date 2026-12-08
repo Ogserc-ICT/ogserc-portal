@@ -172,10 +172,11 @@ export const siteSettings = cache(async (): Promise<SiteSetting> => (await cms()
 /** The About OGSERC pages' text (D-098). Public. */
 export const aboutOgserc = cache(async (): Promise<AboutOgserc> => (await cms()).findGlobal({ slug: 'about-ogserc', ...PUBLIC, depth: 0 }))
 
-/** The homepage slides, with their photographs. */
+/** The homepage slides, with their photographs: only the first while staff hold it (D-112). */
 export async function heroSlides(): Promise<HeroSlide[]> {
   const settings = await siteSettings()
-  return (settings.heroSlides ?? []).map((slide, n) => ({
+  const slides = settings.heroSlides ?? []
+  return (settings.heroFirstSlideOnly ? slides.slice(0, 1) : slides).map((slide, n) => ({
     id: slide.id ?? `slide-${n + 1}`,
     headline: slide.headline,
     text: slide.text ?? undefined,

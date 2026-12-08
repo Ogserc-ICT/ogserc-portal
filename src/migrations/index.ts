@@ -12,6 +12,7 @@ import * as migration_20261123_201543_step4_pages_settings from './20261123_2015
 import * as migration_20261124_081246_step4_links_payments from './20261124_081246_step4_links_payments';
 import * as migration_20261124_103335_step4_notice_issued_under from './20261124_103335_step4_notice_issued_under';
 import * as migration_20261124_103350_notice_meeting_flyers from './20261124_103350_notice_meeting_flyers';
+import * as migration_20261124_103351_hero_first_slide_only from './20261124_103351_hero_first_slide_only';
 import * as migration_20261124_103400_real_content from './20261124_103400_real_content';
 import * as migration_20261125_090000_repair_content_photos from './20261125_090000_repair_content_photos';
 import * as migration_20261125_135837_step5_about_global from './20261125_135837_step5_about_global';
@@ -31,6 +32,8 @@ import * as migration_20261207_112600_registered_operators from './20261207_1126
 import * as migration_20261207_205800_registration_category_details from './20261207_205800_registration_category_details';
 import * as migration_20261208_085100_stakeholder_meeting from './20261208_085100_stakeholder_meeting';
 import * as migration_20261208_085200_consultation_dates from './20261208_085200_consultation_dates';
+import * as migration_20261208_110000_meeting_latest_update from './20261208_110000_meeting_latest_update';
+import * as migration_20261208_110100_hold_meeting_slide from './20261208_110100_hold_meeting_slide';
 
 export const migrations = [
   {
@@ -102,6 +105,11 @@ export const migrations = [
     up: migration_20261124_103350_notice_meeting_flyers.up,
     down: migration_20261124_103350_notice_meeting_flyers.down,
     name: '20261124_103350_notice_meeting_flyers',
+  },
+  {
+    up: migration_20261124_103351_hero_first_slide_only.up,
+    down: migration_20261124_103351_hero_first_slide_only.down,
+    name: '20261124_103351_hero_first_slide_only',
   },
   {
     up: migration_20261124_103400_real_content.up,
@@ -197,5 +205,15 @@ export const migrations = [
     up: migration_20261208_085200_consultation_dates.up,
     down: migration_20261208_085200_consultation_dates.down,
     name: '20261208_085200_consultation_dates',
+  },
+  {
+    up: migration_20261208_110000_meeting_latest_update.up,
+    down: migration_20261208_110000_meeting_latest_update.down,
+    name: '20261208_110000_meeting_latest_update',
+  },
+  {
+    up: migration_20261208_110100_hold_meeting_slide.up,
+    down: migration_20261208_110100_hold_meeting_slide.down,
+    name: '20261208_110100_hold_meeting_slide',
   },
 ];
