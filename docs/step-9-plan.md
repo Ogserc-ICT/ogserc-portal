@@ -2,7 +2,7 @@
 
 Approved by the owner on 2026-12-08 with the recommendations on both questions: gallery videos load only when the
 visitor presses play, in privacy mode; Tariff & Metering Information, Consumer Education and Useful Links become CMS text
-pages in slice 5. Slice 1: D-113.
+pages in slice 5. Slice 1: D-113. Slice 2: D-115.
 
 Requirements: SRS 6.9 FR-REP-01 to FR-REP-03, 6.10 FR-NEWS-01 to FR-NEWS-04, Section 4 (Media Center: News, Tenders,
 Events, Photos & Videos; Resources: downloads, reports and publications, statistics, tariff and metering information,

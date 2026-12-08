@@ -1938,3 +1938,15 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 - The sitemap lists every published tender's page, open or closed.
 
 **Tested:** `tests/unit/tenders.spec.ts` (open until the closing instant; order; Lagos time across midnight); `tests/e2e/tenders.spec.ts` (axe and no sideways scrolling at 360px and desktop; the empty page; no homepage section without tenders; unknown tender 404; menu link); `tests/e2e-db/content-collections.spec.ts` (an open, a closed and a draft tender, and a newer draft of a published one: lists, pages, documents, the homepage and the sitemap show published ones only, in the right sections).
+
+## D-115 Events: upcoming and past lists, event pages, and the homepage section (2026-12-08)
+
+**Decision (Step 9 slice 2, `docs/step-9-plan.md`):** Media Center > Events goes live, from the Events collection (FR-NEWS-02, D-092). Published events only (`overrideAccess: false`, D-049). (D-114 is the Christmas hat, PR #98.)
+- **`/media-center/events`:** upcoming events first, soonest first, then **past events**, most recent first, kept as a public record. With none upcoming, the page says "There are no upcoming events at the moment."
+- **Upcoming or past** is worked out each time the page is shown: an event is upcoming until its end time, or, if it has none, until its start day is over in Lagos (`hasEnded` in `src/lib/events/events.ts`). Nobody has to move it.
+- **Times in Lagos time**, as for tenders (D-113): "16 December 2026, 10:00 am to 2:00 pm", or both dates in full when an event runs over several days. The date tile shows the Lagos day.
+- **An event's page** (`/media-center/events/<event>`): its description (or its summary when it has none); beside it whether it is upcoming or past, when and where, a **Register for this event** button while it is upcoming and has a registration link, its documents (file name, type and size) and its related regulatory documents. A past event keeps its page but no longer offers registration. A draft or unknown event is a 404.
+- **The homepage Events section returns** (FR-WEB-02) with up to three upcoming events, beside Tenders, and stays out while none is upcoming (D-062). The two share one band, shown only when either has items.
+- The sitemap lists every published event's page, upcoming or past.
+
+**Tested:** `tests/unit/events.spec.ts` (past from the end time; without one, at Lagos midnight; order; how the time reads); `tests/e2e/events.spec.ts` (axe and no sideways scrolling at 360px and desktop; the empty page; no homepage section without events; unknown event 404; menu link); `tests/e2e-db/content-collections.spec.ts` (an upcoming, a past and a draft event, and a newer draft of a published one: lists, pages, documents, registration only while upcoming, the homepage and the sitemap).

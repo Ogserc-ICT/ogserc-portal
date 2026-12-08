@@ -2,12 +2,12 @@ import Link from 'next/link'
 
 import { Icon } from '@/components/ui/Icon'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { dateParts, formatDate } from '@/lib/format-date'
+import { type EventSummary, eventHref, lagosDayOf, whenText } from '@/lib/events/events'
+import { dateParts } from '@/lib/format-date'
 import { hrefFor, routes } from '@/lib/navigation'
-/** An event line (hidden from the homepage until OGSERC has real ones, D-062). */
-export type EventItem = { id: string; name: string; date: string; venue: string; href: string }
 
-export function Events({ items }: { items: EventItem[] }) {
+/** Upcoming events on the homepage (FR-WEB-02, D-115); the page leaves the section out when there are none (D-062). */
+export function Events({ items }: { items: EventSummary[] }) {
   return (
     <section data-reveal aria-labelledby="events-heading">
       <SectionHeading
@@ -17,7 +17,8 @@ export function Events({ items }: { items: EventItem[] }) {
       />
       <ul className="space-y-4">
         {items.map((event) => {
-          const { day, month } = dateParts(event.date)
+          // The day in Lagos, which can differ from the UTC day late in the evening.
+          const { day, month } = dateParts(lagosDayOf(event.startsAt))
           return (
             <li
               key={event.id}
@@ -30,20 +31,20 @@ export function Events({ items }: { items: EventItem[] }) {
                 <span className="text-2xl leading-none font-bold">{day}</span>
                 <span className="text-sm text-gold-400 uppercase">{month}</span>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="flex min-w-0 flex-col gap-1">
                 <h3 className="text-lg leading-snug font-semibold text-green-900">
                   <Link
-                    href={event.href}
+                    href={eventHref(event.slug)}
                     className="underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline"
                   >
-                    {event.name}
+                    {event.title}
                   </Link>
                 </h3>
                 <p className="text-sm text-ink-muted">
-                  <time dateTime={event.date}>{formatDate(event.date)}</time>
+                  <time dateTime={event.startsAt}>{whenText(event)}</time>
                 </p>
-                <p className="flex items-center gap-1.5 text-sm text-ink-muted">
-                  <Icon name="mapPin" className="size-4 shrink-0" />
+                <p className="flex items-start gap-1.5 text-sm text-ink-muted">
+                  <Icon name="mapPin" className="mt-0.5 size-4 shrink-0" />
                   {event.venue}
                 </p>
               </div>

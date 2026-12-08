@@ -435,3 +435,65 @@ test.describe('tenders (D-113)', () => {
     expect(sitemap).not.toContain(`/media-center/tenders/${draft.slug}<`)
   })
 })
+
+test.describe('events (D-115)', () => {
+  test('upcoming, past and draft events: lists, pages, the homepage and the sitemap', async () => {
+    test.setTimeout(180_000)
+    const day = 24 * 60 * 60 * 1000
+    const create = async (title: string, startsAt: Date, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/events?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: {
+          title,
+          startsAt: startsAt.toISOString(),
+          endsAt: new Date(startsAt.getTime() + 3 * 60 * 60 * 1000).toISOString(),
+          venue: '[Test] venue',
+          summary: '[Test] summary',
+          body: text('[Test] event description'),
+          registrationLink: 'https://example.com/register',
+          attachments: [fileId],
+          _status: state,
+        },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; slug: string; title: string }
+    }
+    // Starts in an hour, so it is the soonest upcoming event and leads the homepage list.
+    const upcoming = await create(`[Test] upcoming event ${unique()}`, new Date(Date.now() + 60 * 60 * 1000), 'published')
+    const past = await create(`[Test] past event ${unique()}`, new Date(Date.now() - 3 * day), 'published')
+    const draft = await create(`[Test] draft event ${unique()}`, new Date(Date.now() + 2 * day), 'draft')
+    // A newer draft of the upcoming event: its words stay private until published.
+    const secret = `[Test] unpublished event words ${unique()}`
+    const edit = await publisher.patch(`/api/events/${upcoming.id}?depth=0&draft=true`, { data: { summary: secret, _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    const list = await (await visitor.get('/media-center/events')).text()
+    expect(list).toContain(upcoming.title)
+    expect(list).toContain(past.title)
+    expect(list.indexOf(upcoming.title)).toBeLessThan(list.indexOf('Past events'))
+    expect(list.indexOf('Past events')).toBeLessThan(list.indexOf(past.title))
+    for (const words of [draft.title, secret]) expect(list, words).not.toContain(words)
+
+    const page = await visitor.get(`/media-center/events/${upcoming.slug}`)
+    expect(page.status()).toBe(200)
+    const html = await page.text()
+    expect(html).toContain('[Test] event description')
+    expect(html).toContain('/api/document-files/')
+    expect(html).toContain('https://example.com/register')
+    expect(html).not.toContain(secret)
+    // A past event keeps its page but no longer offers registration.
+    const pastPage = await visitor.get(`/media-center/events/${past.slug}`)
+    expect(pastPage.status()).toBe(200)
+    const pastHtml = await pastPage.text()
+    expect(pastHtml).toContain('Past event')
+    expect(pastHtml).not.toContain('https://example.com/register')
+    expect((await visitor.get(`/media-center/events/${draft.slug}`)).status()).toBe(404)
+
+    const home = await (await visitor.get('/')).text()
+    expect(home).toContain(upcoming.title)
+    for (const words of [past.title, draft.title]) expect(home, words).not.toContain(words)
+
+    const sitemap = await (await visitor.get('/sitemap.xml')).text()
+    for (const slug of [upcoming.slug, past.slug]) expect(sitemap).toContain(`/media-center/events/${slug}<`)
+    expect(sitemap).not.toContain(`/media-center/events/${draft.slug}<`)
+  })
+})
