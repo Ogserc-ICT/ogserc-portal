@@ -149,10 +149,14 @@ Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
   live header at 360px and desktop.
 - Slice 3 (Photos & Videos, D-116): PR #101 (`42e67ac`; merge `2c89260`) merged, deployed and checked live 2026-12-08: "No photos or
   videos have been published yet", unknown gallery 404, menu link, sitemap. Photos use the news photo viewer (D-069).
-- Slice 4 (Reports & Publications and Statistics, D-117): branch `feat/step-9-reports`. No migrations. Report list with
-  type and year filters, report pages with downloads and infographics, the Statistics page.
+- Slice 4 (Reports & Publications and Statistics, D-117): PR #102 (`7929372`; merge `d5ac76e`) merged, deployed and
+  checked live 2026-12-08: both pages' empty text, unknown report 404, Resources menu links, sitemap.
+- Slice 5 (Tariff & Metering Information, Consumer Education, Useful Links, D-118): branch `feat/step-9-resources-pages`.
+  No migrations. Each is a Pages entry (`tariff-and-metering`, `consumer-education`, `useful-links`), "being prepared"
+  until published. OGSERC to supply the words for all three.
+- Noticed, not yet fixed: the footer's "News & Updates" link still goes to "being prepared" although News is live (D-068).
 
 ## Exact next step
-Get Step 9 slice 4's PR green and merged, then deploy (no migrations) and check `/resources/reports-and-publications`
-("No reports or publications have been published yet"), `/resources/statistics`, an unknown report's 404, and the
-Resources menu. Then slice 5: Tariff & Metering Information, Consumer Education and Useful Links as CMS text pages.
+Get Step 9 slice 5's PR green and merged, then deploy (no migrations) and check the three Resources pages ("This
+section is being prepared", noindex, not in the sitemap) and the Resources menu. That completes Step 9. Then Step 10:
+site-wide search including PDF text (read the SRS search section and propose a plan first).

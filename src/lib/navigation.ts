@@ -11,7 +11,7 @@ import { privacyPolicy, termsOfService } from '@/lib/legal/legal-pages'
 
 export const PENDING_PATH = '/being-prepared'
 
-type SiteLink = { label: string; path: string; ready: boolean }
+export type SiteLink = { label: string; path: string; ready: boolean }
 
 export type ResolvedLink = { label: string; href: string }
 
@@ -58,6 +58,10 @@ export const routes = {
   },
   downloads: { label: 'Downloads', path: '/resources/downloads', ready: true },
   // Every published report with type and year filters, and the statistics reports (step 9 slice 4, D-117).
+  // Text pages from the CMS, "being prepared" until published, like Consumer Complaint (step 9 slice 5, D-118).
+  tariffAndMetering: { label: 'Tariff & Metering Information', path: '/resources/tariff-and-metering', ready: true },
+  consumerEducation: { label: 'Consumer Education', path: '/resources/consumer-education', ready: true },
+  usefulLinks: { label: 'Useful Links', path: '/resources/useful-links', ready: true },
   reportsAndPublications: { label: 'Reports & Publications', path: '/resources/reports-and-publications', ready: true },
   statistics: { label: 'Statistics', path: '/resources/statistics', ready: true },
   // Lists the homepage's Latest updates until the News collection exists (D-068).
@@ -121,9 +125,9 @@ const menuGroups: { id: string; label: string; links: SiteLink[] }[] = [
       routes.downloads,
       routes.reportsAndPublications,
       routes.statistics,
-      pending('Tariff & Metering Information', '/resources/tariff-and-metering'),
-      pending('Consumer Education', '/resources/consumer-education'),
-      pending('Useful Links', '/resources/useful-links'),
+      routes.tariffAndMetering,
+      routes.consumerEducation,
+      routes.usefulLinks,
     ],
   },
 ]
