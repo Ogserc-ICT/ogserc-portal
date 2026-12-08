@@ -89,12 +89,12 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     // The homepage holds its first slide while staff want it (D-112). This lifts the hold, then the public
-    // suite's slideshow tests run here with every slide.
+    // suite's slideshow tests, and back to top's check that it clears the pause button, run here.
     { name: 'hero-unhold', testMatch: 'hero-unhold.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     {
       name: 'hero-rotation',
       testDir: './tests/e2e',
-      testMatch: 'hero-carousel.spec.ts',
+      testMatch: ['hero-carousel.spec.ts', 'back-to-top.spec.ts'],
       dependencies: ['hero-unhold'],
       use: { ...devices['Desktop Chrome'] },
     },

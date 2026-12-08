@@ -168,10 +168,15 @@ test.describe('Back to top', () => {
         await page.waitForTimeout(50)
       }
       await expect(button(page)).toBeVisible()
-      const pause = await page.locator('[data-rotation-control]').boundingBox()
-      const own = await button(page).boundingBox()
-      expect(pause && own).toBeTruthy()
-      expect(own!.y).toBeGreaterThan(pause!.y + pause!.height)
+      // No pause button while the homepage holds one slide (D-112); the e2e-db hero-rotation project
+      // runs this spec with the slideshow back, so the check still runs there.
+      const rotationControl = page.locator('[data-rotation-control]')
+      if (await rotationControl.count()) {
+        const pause = await rotationControl.boundingBox()
+        const own = await button(page).boundingBox()
+        expect(pause && own).toBeTruthy()
+        expect(own!.y).toBeGreaterThan(pause!.y + pause!.height)
+      }
       expect(await overlapsWithButton(page, NEVER_COVERED)).toEqual([])
 
       // At the very bottom the footer is in view: the button gives way to the footer's own link.
