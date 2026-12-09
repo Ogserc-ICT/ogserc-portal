@@ -52,7 +52,7 @@ Updated 2026-12-08. Plans: Step 9 `docs/step-9-plan.md`; online complaint submis
   closure, and the sitemap wording change (D-061) at sign-off.
 
 ## Waiting on Truehost / OGSERC
-- **Online complaint form (D-116): its switch stays off until** OGSERC approves the Customer Service Standards and
+- **Online complaint form (D-120): its switch stays off until** OGSERC approves the Customer Service Standards and
   Protection Regulations and confirms the web submission number approach, timelines and consent wording; legal advice on
   hosting personal data outside Nigeria covers the CCU database and the private complaint files bucket; the CCU app has
   two-factor sign-in; the Privacy Policy covers complaint data; the NFR-SEC-12 review is done (RUNBOOK Section 11). Also:
@@ -152,10 +152,10 @@ Updated 2026-12-08. Plans: Step 9 `docs/step-9-plan.md`; online complaint submis
 - Slice 2 (Events, D-115): branch `feat/step-9-events`. No migrations. `/media-center/events` and each event's page; the
   homepage Events section returns while an event is upcoming.
 
-## Online complaint submission (Phase 2 exception, D-116)
+## Online complaint submission (Phase 2 exception, D-120)
 - Plan approved by the owner 2026-12-08 with changes (received time = the portal's submission time, tested; stuck
   delivery alert after about 1 hour). Building goes ahead; launch waits on the conditions above.
-- Slice 1 (docs and scope change): branch `feat/complaints-intake`. CLAUDE.md scope note, SRS 3, 3.1, 8.2 and 16, D-116,
+- Slice 1 (docs and scope change): branch `feat/complaints-intake`. CLAUDE.md scope note, SRS 3, 3.1, 8.2 and 16, D-120,
   RUNBOOK Section 11, this file. No code. Approved by the owner 2026-12-08; PR #100.
 - Next: slice 2 (form settings, form and confirmation page behind the switch, outbox, spam protection and rate limits),
   on its own branch. The CCU app's side (inbox, signed endpoint, triage, signed file links, two-factor sign-in) is its own
