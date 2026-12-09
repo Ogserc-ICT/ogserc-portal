@@ -145,6 +145,13 @@ test.describe('Utility bar, footer, and placeholder pages', () => {
     await expect(legal.getByRole('link')).toHaveText(['Privacy Policy', 'Terms of Service'])
   })
 
+  test('the footer’s News & Updates link opens News, not "being prepared"', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('contentinfo').getByRole('link', { name: 'News & Updates' }).click()
+    await expect(page).toHaveURL(/\/media-center\/news$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('News')
+  })
+
   test('every link in the header and footer resolves', async ({ page, request }) => {
     await page.goto('/')
     const hrefs = await page

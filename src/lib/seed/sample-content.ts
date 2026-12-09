@@ -187,12 +187,14 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
     })),
     reports: three((n) => ({
       title: sample(`report ${n}${note(n)}`),
-      reportType: ['annual', 'quarterly', 'statistics'][n - 1],
+      reportType: ['annual', 'statistics', 'quarterly'][n - 1],
       period: sample('period'),
       publishedDate: day(`2026-0${n + 6}-01`),
       summary: sample('one-line summary of the report'),
       file: ids.file,
       thumbnail: image(n),
+      // The statistics sample shows infographics (D-117).
+      ...(n === 2 ? { images: ids.images } : {}),
       _status: status(n),
     })),
     galleries: three((n) => ({
@@ -251,6 +253,21 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
         slug: 'energy-caps',
         summary: sample('introduction to tariffs in Ogun State'),
         body: richText(sample('the tariff methodology'), sample('how tariffs are reviewed')),
+        _status: 'published' as const,
+      },
+      // The Resources text pages (D-118); Useful Links is left out, so its "being prepared" page can be reviewed.
+      {
+        title: sample('Tariff & Metering Information'),
+        slug: 'tariff-and-metering',
+        summary: sample('introduction to tariffs and metering'),
+        body: richText(sample('metering policy and guidance'), sample('meter faults and FAQs')),
+        _status: 'published' as const,
+      },
+      {
+        title: sample('Consumer Education'),
+        slug: 'consumer-education',
+        summary: sample('introduction to consumer education'),
+        body: richText(sample('your rights and obligations'), sample('safety information')),
         _status: 'published' as const,
       },
     ],

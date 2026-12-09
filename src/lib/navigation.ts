@@ -11,7 +11,7 @@ import { privacyPolicy, termsOfService } from '@/lib/legal/legal-pages'
 
 export const PENDING_PATH = '/being-prepared'
 
-type SiteLink = { label: string; path: string; ready: boolean }
+export type SiteLink = { label: string; path: string; ready: boolean }
 
 export type ResolvedLink = { label: string; href: string }
 
@@ -37,7 +37,8 @@ export const routes = {
   licenceVerification: { label: 'Verify a Licence', path: '/licences/verify', ready: true },
   // Licence categories, what each needs and how to apply (step 8 slice 3, D-110).
   licensing: { label: 'Licensing & Registration', path: '/mandate/licensing-and-registration', ready: true },
-  faqs: pending('FAQs', '/faqs'),
+  // Published questions grouped by topic (step 10 slice 1, D-119).
+  faqs: { label: 'FAQs', path: '/faqs', ready: true },
   search: pending('Search', '/search'),
   // The page itself shows "This section is being prepared" until its CMS text is published (D-101).
   consumerComplaint: { label: 'Consumer Complaint', path: '/consumer-complaint', ready: true },
@@ -57,12 +58,21 @@ export const routes = {
     ready: true,
   },
   downloads: { label: 'Downloads', path: '/resources/downloads', ready: true },
+  // Every published report with type and year filters, and the statistics reports (step 9 slice 4, D-117).
+  // Text pages from the CMS, "being prepared" until published, like Consumer Complaint (step 9 slice 5, D-118).
+  tariffAndMetering: { label: 'Tariff & Metering Information', path: '/resources/tariff-and-metering', ready: true },
+  consumerEducation: { label: 'Consumer Education', path: '/resources/consumer-education', ready: true },
+  usefulLinks: { label: 'Useful Links', path: '/resources/useful-links', ready: true },
+  reportsAndPublications: { label: 'Reports & Publications', path: '/resources/reports-and-publications', ready: true },
+  statistics: { label: 'Statistics', path: '/resources/statistics', ready: true },
   // Lists the homepage's Latest updates until the News collection exists (D-068).
   news: { label: 'News', path: '/media-center/news', ready: true },
   // Open and closed tenders, each with its own page (step 9 slice 1, D-113).
   tenders: { label: 'Tenders', path: '/media-center/tenders', ready: true },
   // Upcoming and past events, each with its own page (step 9 slice 2, D-115).
   events: { label: 'Events', path: '/media-center/events', ready: true },
+  // Photo and video galleries, videos loading only on play (step 9 slice 3, D-116).
+  photosAndVideos: { label: 'Photos & Videos', path: '/media-center/photos-and-videos', ready: true },
   // Not in the SRS Section 4 Media Center menu; added with the owner's agreement (D-065).
   notices: { label: 'Public Notices', path: '/media-center/notices', ready: true },
   // Homepage quick service, not in SRS Section 4; added with the owner's agreement (D-088).
@@ -106,7 +116,7 @@ const menuGroups: { id: string; label: string; links: SiteLink[] }[] = [
       routes.notices,
       routes.tenders,
       routes.events,
-      pending('Photos & Videos', '/media-center/photos-and-videos'),
+      routes.photosAndVideos,
     ],
   },
   {
@@ -114,11 +124,11 @@ const menuGroups: { id: string; label: string; links: SiteLink[] }[] = [
     label: 'Resources',
     links: [
       routes.downloads,
-      pending('Reports & Publications', '/resources/reports-and-publications'),
-      pending('Statistics', '/resources/statistics'),
-      pending('Tariff & Metering Information', '/resources/tariff-and-metering'),
-      pending('Consumer Education', '/resources/consumer-education'),
-      pending('Useful Links', '/resources/useful-links'),
+      routes.reportsAndPublications,
+      routes.statistics,
+      routes.tariffAndMetering,
+      routes.consumerEducation,
+      routes.usefulLinks,
     ],
   },
 ]
@@ -174,7 +184,7 @@ export const footerQuickLinks: ResolvedLink[] = [
   routes.energyCaps,
   { ...routes.licences, label: 'Licences & Permits' },
   { ...routes.consumerComplaint, label: 'Consumer Complaints' },
-  pending('News & Updates', '/media-center/news'),
+  { ...routes.news, label: 'News & Updates' },
 ].map(resolve)
 
 /**

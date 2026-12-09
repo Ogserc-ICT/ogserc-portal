@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto'
 
 import { type APIRequestContext, expect, request, test } from '@playwright/test'
 
+import sharp from 'sharp'
+
 import { pdf } from '../support/zip'
 import { createStaff, loadAdminAccount, signIn, visitorAddress } from './support/auth'
 
@@ -495,5 +497,232 @@ test.describe('events (D-115)', () => {
     const sitemap = await (await visitor.get('/sitemap.xml')).text()
     for (const slug of [upcoming.slug, past.slug]) expect(sitemap).toContain(`/media-center/events/${slug}<`)
     expect(sitemap).not.toContain(`/media-center/events/${draft.slug}<`)
+  })
+})
+
+test.describe('photos and videos (D-116)', () => {
+  test('published and draft galleries: list, pages, the sitemap, and videos that load only on play', async ({ page }) => {
+    test.setTimeout(180_000)
+    const png = await sharp({ create: { width: 16, height: 12, channels: 3, background: '#1D7248' } }).png().toBuffer()
+    const uploaded = await publisher.post('/api/media', {
+      multipart: { file: { name: `${unique()}-gallery.png`, mimeType: 'image/png', buffer: png }, _payload: JSON.stringify({ alt: '[Test] gallery photo' }) },
+    })
+    expect(uploaded.status(), await uploaded.text()).toBe(201)
+    const imageId = ((await uploaded.json()) as { doc: { id: number | string } }).doc.id
+    const create = async (title: string, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/galleries?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: {
+          title,
+          date: '2026-11-30T00:00:00.000Z',
+          summary: '[Test] gallery summary',
+          photos: [{ image: imageId, caption: '[Test] photo caption' }],
+          videos: [{ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', title: '[Test] gallery video' }],
+          _status: state,
+        },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; slug: string; title: string }
+    }
+    const shown = await create(`[Test] published gallery ${unique()}`, 'published')
+    const hidden = await create(`[Test] draft gallery ${unique()}`, 'draft')
+    const secret = `[Test] unpublished gallery words ${unique()}`
+    const edit = await publisher.patch(`/api/galleries/${shown.id}?depth=0&draft=true`, { data: { summary: secret, _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    const PAGE = '/media-center/photos-and-videos'
+    const list = await (await visitor.get(PAGE)).text()
+    expect(list).toContain(shown.title)
+    expect(list).toContain('1 photo, 1 video')
+    for (const words of [hidden.title, secret]) expect(list, words).not.toContain(words)
+    expect((await visitor.get(`${PAGE}/${hidden.slug}`)).status()).toBe(404)
+
+    const sitemap = await (await visitor.get('/sitemap.xml')).text()
+    expect(sitemap).toContain(`${PAGE}/${shown.slug}<`)
+    expect(sitemap).not.toContain(`${PAGE}/${hidden.slug}<`)
+
+    // In a browser: nothing comes from YouTube until play is pressed; then the privacy-mode player loads.
+    const youtube: string[] = []
+    await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, async (route) => {
+      youtube.push(route.request().url())
+      await route.fulfill({ contentType: 'text/html', body: '<title>[Test] player</title>' })
+    })
+    await page.setExtraHTTPHeaders(visitorAddress())
+    await page.goto(`${PAGE}/${shown.slug}`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(shown.title)
+    await expect(page.getByText('[Test] photo caption').first()).toBeVisible()
+    await expect(page.getByAltText('[Test] gallery photo').first()).toBeVisible()
+    expect(await page.content()).not.toContain(secret)
+    const play = page.getByRole('button', { name: 'Play video: [Test] gallery video' })
+    await expect(play).toBeVisible()
+    expect(youtube).toEqual([])
+    await play.click()
+    const player = page.locator('iframe[title="Video: [Test] gallery video"]')
+    await expect(player).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0')
+    await expect.poll(() => youtube.some((url) => url.startsWith('https://www.youtube-nocookie.com/embed/'))).toBe(true)
+    await expect(player).toBeFocused()
+  })
+})
+
+test.describe('reports and statistics (D-117)', () => {
+  test('published and draft reports: list, filters, pages, statistics and the sitemap', async ({ page }) => {
+    test.setTimeout(180_000)
+    const png = await sharp({ create: { width: 16, height: 12, channels: 3, background: '#1D9D62' } }).png().toBuffer()
+    const uploaded = await publisher.post('/api/media', {
+      multipart: { file: { name: `${unique()}-chart.png`, mimeType: 'image/png', buffer: png }, _payload: JSON.stringify({ alt: '[Test] infographic' }) },
+    })
+    expect(uploaded.status(), await uploaded.text()).toBe(201)
+    const imageId = ((await uploaded.json()) as { doc: { id: number | string } }).doc.id
+    const create = async (title: string, reportType: string, publishedDate: string, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/reports?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: {
+          title,
+          reportType,
+          period: '[Test] period',
+          publishedDate,
+          summary: '[Test] report summary',
+          file: fileId,
+          images: reportType === 'statistics' ? [imageId] : [],
+          _status: state,
+        },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; slug: string; title: string }
+    }
+    const statistics = await create(`[Test] statistics report ${unique()}`, 'statistics', '2026-07-01T00:00:00.000Z', 'published')
+    const annual = await create(`[Test] annual report ${unique()}`, 'annual', '2025-03-01T00:00:00.000Z', 'published')
+    const draft = await create(`[Test] draft statistics report ${unique()}`, 'statistics', '2026-08-01T00:00:00.000Z', 'draft')
+    const secret = `[Test] unpublished report words ${unique()}`
+    const edit = await publisher.patch(`/api/reports/${statistics.id}?depth=0&draft=true`, { data: { summary: secret, _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    const PAGE = '/resources/reports-and-publications'
+    const list = await (await visitor.get(PAGE)).text()
+    expect(list.indexOf(statistics.title)).toBeGreaterThan(-1)
+    expect(list.indexOf(statistics.title)).toBeLessThan(list.indexOf(annual.title))
+    for (const words of [draft.title, secret]) expect(list, words).not.toContain(words)
+    const byType = await (await visitor.get(`${PAGE}?type=annual`)).text()
+    expect(byType).toContain(annual.title)
+    expect(byType).not.toContain(statistics.title)
+    const byYear = await (await visitor.get(`${PAGE}?year=2026`)).text()
+    expect(byYear).toContain(statistics.title)
+    expect(byYear).not.toContain(annual.title)
+
+    const reportPage = await visitor.get(`${PAGE}/${annual.slug}`)
+    expect(reportPage.status()).toBe(200)
+    const html = await reportPage.text()
+    expect(html).toContain('Annual report')
+    expect(html).toContain('/api/document-files/')
+    expect((await visitor.get(`${PAGE}/${draft.slug}`)).status()).toBe(404)
+
+    const stats = await (await visitor.get('/resources/statistics')).text()
+    expect(stats).toContain(statistics.title)
+    expect(stats).toContain('Download the data')
+    for (const words of [annual.title, draft.title, secret]) expect(stats, words).not.toContain(words)
+
+    const sitemap = await (await visitor.get('/sitemap.xml')).text()
+    for (const slug of [statistics.slug, annual.slug]) expect(sitemap).toContain(`${PAGE}/${slug}<`)
+    expect(sitemap).not.toContain(`${PAGE}/${draft.slug}<`)
+
+    // In a browser: the filter form works, and a statistics report's page shows its infographic.
+    await page.setExtraHTTPHeaders(visitorAddress())
+    await page.goto(PAGE)
+    await page.getByLabel('Type').selectOption('statistics')
+    await page.getByRole('button', { name: 'Apply filters' }).click()
+    await expect(page).toHaveURL(/type=statistics/)
+    await expect(page.getByRole('heading', { name: /1 report matches your filters/ })).toBeVisible()
+    await page.getByRole('link', { name: statistics.title }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(statistics.title)
+    await expect(page.getByAltText('[Test] infographic').first()).toBeVisible()
+    await expect(page.getByRole('link', { name: /Download the report/ })).toBeVisible()
+  })
+})
+
+test.describe('Resources text pages (D-118)', () => {
+  test('a published page shows its text, sections and related pages; a draft stays "being prepared"', async ({ page }) => {
+    test.setTimeout(180_000)
+    const section = (words: string) => ({ type: 'heading', tag: 'h2', version: 1, children: [{ type: 'text', version: 1, text: words }] })
+    const paragraph = (words: string) => ({ type: 'paragraph', version: 1, children: [{ type: 'text', version: 1, text: words }] })
+    const body = (...children: object[]) => ({ root: { type: 'root', version: 1, direction: null, format: '', indent: 0, children } })
+    const create = async (slug: string, title: string, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/pages?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: {
+          title,
+          slug,
+          summary: '[Test] page summary',
+          body: body(section('Metering policy'), paragraph('[Test] metering words'), section('Meter faults'), paragraph('[Test] fault words')),
+          _status: state,
+        },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number }
+    }
+    const shown = await create('tariff-and-metering', '[Test] Tariff & Metering Information', 'published')
+    const hidden = await create('useful-links', '[Test] Useful Links', 'draft')
+    const secret = `[Test] unpublished resources words ${unique()}`
+    const edit = await publisher.patch(`/api/pages/${shown.id}?depth=0&draft=true`, { data: { summary: secret, _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    try {
+      const sitemap = await (await visitor.get('/sitemap.xml')).text()
+      expect(sitemap).toContain('/resources/tariff-and-metering<')
+      expect(sitemap).not.toContain('/resources/useful-links<')
+      const draftPage = await (await visitor.get('/resources/useful-links')).text()
+      expect(draftPage).toContain('This section is being prepared')
+      expect(draftPage).not.toContain('[Test] Useful Links')
+
+      await page.setExtraHTTPHeaders(visitorAddress())
+      await page.goto('/resources/tariff-and-metering')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('[Test] Tariff & Metering Information')
+      await expect(page.getByText('[Test] metering words')).toBeVisible()
+      expect(await page.content()).not.toContain(secret)
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+      const outline = page.getByRole('navigation', { name: 'On this page' })
+      await outline.getByRole('link', { name: 'Meter faults' }).click()
+      await expect(page).toHaveURL(/#meter-faults$/)
+      const related = page.getByRole('region', { name: 'Related pages' })
+      await expect(related.getByRole('link', { name: 'Energy Caps' })).toHaveAttribute('href', '/regulatory-instruments/energy-caps')
+      await expect(related.getByRole('link', { name: 'Standards' })).toHaveAttribute('href', '/regulatory-instruments/standards')
+    } finally {
+      // Other specs on this database expect these addresses unpublished.
+      for (const { id } of [shown, hidden]) await admin.delete(`/api/pages/${id}`)
+    }
+  })
+})
+
+test.describe('FAQs page (D-119)', () => {
+  test('published questions show grouped by topic with anchors; drafts and newer draft words never show', async ({ page }) => {
+    test.setTimeout(180_000)
+    const topic = `[Test] topic ${unique()}`
+    const create = async (title: string, order: number, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/faqs?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: { title, answer: text(`[Test] answer to ${title}`), topic, order, _status: state },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; title: string }
+    }
+    const second = await create(`[Test] second question ${unique()}`, 20, 'published')
+    const first = await create(`[Test] first question ${unique()}`, 10, 'published')
+    const draft = await create(`[Test] draft question ${unique()}`, 5, 'draft')
+    const secret = `[Test] unpublished answer words ${unique()}`
+    const edit = await publisher.patch(`/api/faqs/${first.id}?depth=0&draft=true`, { data: { answer: text(secret), _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    try {
+      const html = await (await visitor.get('/faqs')).text()
+      expect(html).toContain(topic)
+      expect(html.indexOf(first.title)).toBeLessThan(html.indexOf(second.title))
+      expect(html).toContain(`[Test] answer to ${first.title}`)
+      for (const words of [draft.title, secret]) expect(html, words).not.toContain(words)
+
+      const sitemap = await (await visitor.get('/sitemap.xml')).text()
+      expect(sitemap).toContain('/faqs<')
+
+      await page.setExtraHTTPHeaders(visitorAddress())
+      await page.goto(`/faqs#faq-${second.id}`)
+      await expect(page.locator(`#faq-${second.id}`)).toHaveText(second.title)
+      await expect(page.getByRole('heading', { level: 2, name: topic })).toBeVisible()
+    } finally {
+      for (const { id } of [first, second, draft]) await admin.delete(`/api/faqs/${id}`)
+    }
   })
 })

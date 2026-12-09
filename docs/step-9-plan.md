@@ -2,7 +2,7 @@
 
 Approved by the owner on 2026-12-08 with the recommendations on both questions: gallery videos load only when the
 visitor presses play, in privacy mode; Tariff & Metering Information, Consumer Education and Useful Links become CMS text
-pages in slice 5. Slice 1: D-113. Slice 2: D-115.
+pages in slice 5. Slice 1: D-113. Slice 2: D-115. Slice 3: D-116. Slice 4: D-117. Slice 5: D-118.
 
 Requirements: SRS 6.9 FR-REP-01 to FR-REP-03, 6.10 FR-NEWS-01 to FR-NEWS-04, Section 4 (Media Center: News, Tenders,
 Events, Photos & Videos; Resources: downloads, reports and publications, statistics, tariff and metering information,
@@ -43,6 +43,8 @@ never shows on a list, a page, the homepage or the sitemap (D-049), DECISIONS, S
 - **Nothing is invented.** The pages use only what staff publish; the seed's placeholders are for review only.
 - **Closed tenders and past events stay listed**, under their own headings, as a public record.
 - **No lightbox** for photos: each links to its full-size image, which keeps the page light and works without JavaScript.
+  (Changed in slice 3, D-116: gallery photos use the existing news photo viewer, D-069; without JavaScript they are
+  still plain links.)
 - **No new libraries.**
 
 ## Questions for the owner

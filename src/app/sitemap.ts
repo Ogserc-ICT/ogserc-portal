@@ -5,12 +5,16 @@ import { privacyPolicy, termsOfService } from '@/lib/legal/legal-pages'
 import { licensingHref } from '@/lib/licences/register'
 import { licenceeProfiles, licensingCategories } from '@/lib/licences/store'
 import { eventPages } from '@/lib/events/store'
+import { galleryHref, galleryPages } from '@/lib/galleries/store'
 import { eventHref } from '@/lib/events/events'
+import { reportHref } from '@/lib/reports/reports'
+import { reportPages } from '@/lib/reports/store'
 import { tenderPages } from '@/lib/tenders/store'
 import { tenderHref } from '@/lib/tenders/tenders'
 import { instrumentCategories, routes } from '@/lib/navigation'
 import { findPage, pagedItems } from '@/lib/cms/content'
 import { CONSUMER_COMPLAINT_SLUG } from '@/lib/consumer/consumer-complaint'
+import { RESOURCE_TEXT_PAGES } from '@/lib/resources/text-pages'
 import { absoluteUrl } from '@/lib/site-url'
 
 /**
@@ -21,12 +25,14 @@ import { absoluteUrl } from '@/lib/site-url'
  * with a page of their own only (D-049, D-096), so the sitemap is made when it is asked for.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ news, notices }, licencees, categories, tenders, events] = await Promise.all([
+  const [{ news, notices }, licencees, categories, tenders, events, galleries, reports] = await Promise.all([
     pagedItems(),
     licenceeProfiles(),
     licensingCategories(),
     tenderPages(),
     eventPages(),
+    galleryPages(),
+    reportPages(),
   ])
   const pages = new Set<string>(['/', privacyPolicy.path, termsOfService.path])
   // Each published licence category's page on Licensing & Registration (D-110).
@@ -37,6 +43,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const category of instrumentCategories()) pages.add(category.path)
   // Ready in the menu, but only a real page once its CMS text is published (D-101).
   if (!(await findPage(CONSUMER_COMPLAINT_SLUG))) pages.delete(routes.consumerComplaint.path)
+  // The same for the Resources text pages (D-118).
+  for (const { slug, route } of RESOURCE_TEXT_PAGES) {
+    if (!(await findPage(slug))) pages.delete(route.path)
+  }
 
   // Forms are entries on the Forms page, which is listed already (D-103).
   const documents = (await allDocuments()).filter(hasOwnPage).map((doc) => ({
@@ -54,5 +64,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...tenders.map((item) => ({ url: absoluteUrl(tenderHref(item.slug)), lastModified: item.updatedAt })),
     // Published events, upcoming or past (D-115).
     ...events.map((item) => ({ url: absoluteUrl(eventHref(item.slug)), lastModified: item.updatedAt })),
+    // Published photo and video galleries (D-116).
+    ...galleries.map((item) => ({ url: absoluteUrl(galleryHref(item.slug)), lastModified: item.updatedAt })),
+    // Published reports and publications (D-117).
+    ...reports.map((item) => ({ url: absoluteUrl(reportHref(item.slug)), lastModified: item.updatedAt })),
   ]
 }

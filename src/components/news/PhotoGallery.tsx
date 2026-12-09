@@ -15,7 +15,8 @@ const controlClasses =
  * instead: a native modal <dialog> (as in MobileMenu, D-036) with previous and next buttons, arrow
  * keys, Escape, a close button and a click outside the photo to close. Tab stays inside it, page
  * scrolling is locked, and focus returns to the thumbnail that opened it. Full-size photos load
- * only when shown.
+ * only when shown. A photo's caption, where it has one (galleries, D-116), shows under its thumbnail
+ * and in the viewer.
  */
 export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: string }) {
   const [index, setIndex] = useState<number | null>(null)
@@ -72,7 +73,7 @@ export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: st
     <>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {photos.map((photo, i) => (
-          <li key={photo.full.src}>
+          <li key={photo.full.src} className="space-y-1.5">
             <a
               href={photo.full.src}
               onClick={(event) => open(event, i)}
@@ -86,6 +87,7 @@ export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: st
                 className="aspect-4/3 w-full object-cover transition duration-200 group-hover:scale-105 motion-reduce:transition-none"
               />
             </a>
+            {photo.caption ? <p className="text-sm text-ink-muted">{photo.caption}</p> : null}
           </li>
         ))}
       </ul>
@@ -142,6 +144,9 @@ export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: st
               </button>
             </div>
 
+            {current.caption ? (
+              <p className="px-4 pt-3 text-center text-sm text-green-50 sm:px-20">{current.caption}</p>
+            ) : null}
             <div aria-hidden="true" className="h-4 sm:h-8" />
           </div>
         ) : null}

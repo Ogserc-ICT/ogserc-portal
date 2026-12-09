@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-08. Plans: Step 9 `docs/step-9-plan.md`; online complaint submission `docs/complaints-intake-plan.md`.
+Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`). Online complaint submission: `docs/complaints-intake-plan.md`.
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -149,8 +149,27 @@ Updated 2026-12-08. Plans: Step 9 `docs/step-9-plan.md`; online complaint submis
 - Slice 1 (Tenders, D-113): PR #97 (`8b90e3e`, `71e0b62`; merge `f19b3c9`) merged, deployed and checked live 2026-12-08:
   "There are no open tenders at the moment", unknown tender 404, menu link, no homepage section.
 - Christmas hat on the header logo (D-114, owner's request): PR #98, shows 1 December to 6 January by itself.
-- Slice 2 (Events, D-115): branch `feat/step-9-events`. No migrations. `/media-center/events` and each event's page; the
-  homepage Events section returns while an event is upcoming.
+- Slice 2 (Events, D-115): PR #99 (`faf1039`; merge `03bb375`) merged, deployed and checked live 2026-12-08: "There are
+  no upcoming events at the moment", unknown event 404, no homepage Events or Tenders section. The hat (PR #98) shows on the
+  live header at 360px and desktop.
+- Slice 3 (Photos & Videos, D-116): PR #101 (`42e67ac`; merge `2c89260`) merged, deployed and checked live 2026-12-08: "No photos or
+  videos have been published yet", unknown gallery 404, menu link, sitemap. Photos use the news photo viewer (D-069).
+- Slice 4 (Reports & Publications and Statistics, D-117): PR #102 (`7929372`; merge `d5ac76e`) merged, deployed and
+  checked live 2026-12-08: both pages' empty text, unknown report 404, Resources menu links, sitemap.
+- Slice 5 (Tariff & Metering Information, Consumer Education, Useful Links, D-118): PR #103 merged, deployed and checked
+  live 2026-12-08: all three "being prepared", noindex, not in the sitemap; menu links; other `/resources/` addresses 404.
+  Each is a Pages entry (`tariff-and-metering`, `consumer-education`, `useful-links`). OGSERC to supply the words.
+  **Step 9 complete.**
+- Footer fix (branch `fix/footer-news-link`): the footer's "News & Updates" link went to "being prepared" although News
+  has been live since D-068; it now opens `/media-center/news`. PR #104 merged and deployed 2026-12-08.
+
+## Step 10 notes
+- Plan approved 2026-12-09 (`docs/step-10-plan.md`, PR #105) with the recommended answer to all four questions: PDF text
+  with `unpdf` (scans flagged, no OCR), "Did you mean …?" from Postgres (no `pg_trgm`), `/faqs` first, and the utility
+  bar's Search link opening `/search` plus a homepage search box.
+- Slice 1 (FAQs page, D-119): branch `feat/step-10-faqs-page`. No migration. Locally the browser tests could not start
+  because the development database is behind on migrations (see "Waiting on the owner"); CI runs them.
+- Draft PR #106 holds the Steps 11 and 12 groundwork; not for approval until Step 10 is done.
 
 ## Online complaint submission (Phase 2 exception, D-120)
 - Plan approved by the owner 2026-12-08 with changes (received time = the portal's submission time, tested; stuck
@@ -162,6 +181,5 @@ Updated 2026-12-08. Plans: Step 9 `docs/step-9-plan.md`; online complaint submis
   pull request in that repository, with slice 4. The confirmation email waits for D-059.
 
 ## Exact next step
-Get Step 9 slice 2's PR green and merged, then deploy (no migrations) and check `/media-center/events` ("There are no
-upcoming events at the moment"), an unknown event's 404, and the Media Center menu. Then slice 3: Photos & Videos (videos
-load only on play, in privacy mode).
+Merge slice 1 (FAQs page) and deploy; check `/faqs` live (empty text, utility bar and quick service links). Then slice 2:
+the search index (hidden collection, hooks, backfill migration, `tsvector` column and index, "draft never indexed" tests).
