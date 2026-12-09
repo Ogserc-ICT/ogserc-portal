@@ -11377,6 +11377,19 @@
           "primaryKey": false,
           "notNull": true
         },
+        "text_status": {
+          "name": "text_status",
+          "type": "enum_document_files_text_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "search_text": {
+          "name": "search_text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -11447,6 +11460,21 @@
         }
       },
       "indexes": {
+        "document_files_text_status_idx": {
+          "name": "document_files_text_status_idx",
+          "columns": [
+            {
+              "expression": "text_status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "document_files_updated_at_idx": {
           "name": "document_files_updated_at_idx",
           "columns": [
@@ -17173,6 +17201,16 @@
         "published"
       ]
     },
+    "public.enum_document_files_text_status": {
+      "name": "enum_document_files_text_status",
+      "schema": "public",
+      "values": [
+        "text",
+        "scanned",
+        "unreadable",
+        "not-pdf"
+      ]
+    },
     "public.enum_audit_log_action": {
       "name": "enum_audit_log_action",
       "schema": "public",
@@ -17273,6 +17311,7 @@
       "values": [
         "inline",
         "rebuildSearchIndex",
+        "extractFileText",
         "schedulePublish"
       ]
     },
@@ -17290,6 +17329,7 @@
       "values": [
         "inline",
         "rebuildSearchIndex",
+        "extractFileText",
         "schedulePublish"
       ]
     },

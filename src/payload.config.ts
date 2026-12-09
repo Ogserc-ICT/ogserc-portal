@@ -32,6 +32,7 @@ import { twoFactor } from './lib/auth/two-factor'
 import { noSendEmail } from './lib/email/no-send'
 import { assertServerEnv, csrfOrigins, siteOrigin } from './lib/env'
 import { jobsAccess } from './lib/jobs/run-access'
+import { extractFileTextTask } from './lib/search/extract-text-task'
 import { rebuildSearchIndexTask } from './lib/search/rebuild-task'
 import { queryLimits } from './lib/query-limits'
 import { onPayloadInit } from './lib/startup'
@@ -94,8 +95,8 @@ export const portalConfig = async ({
     jobs: {
       access: jobsAccess,
       deleteJobOnComplete: true,
-      // The search index's rebuild (D-120), queued by its migration.
-      tasks: [rebuildSearchIndexTask],
+      // The search index's rebuild (D-120) and reading older PDFs' text (D-122), queued by migrations.
+      tasks: [rebuildSearchIndexTask, extractFileTextTask],
     },
     // The site sends no email (D-085); this also keeps Payload from writing emails to the log.
     email: noSendEmail,

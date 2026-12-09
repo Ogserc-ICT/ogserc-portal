@@ -534,6 +534,11 @@ cd /opt/ogserc && docker compose -f docker-compose.prod.yml exec -T db psql -U o
 ```
 It prints `INSERT 0 1`.
 
+**Text of uploaded PDFs (D-122).** A PDF's words are read when it is uploaded and searched with the published items that use it. In the admin panel, *Document files* shows each file's *Searchable text*: "No text: scanned" means the PDF is a scan the search cannot read; ask for a PDF saved from the original (Word or similar) and replace the file. The deploy that adds this queues a "Read the text of uploaded PDFs" job for the files already uploaded. To check it has run (once it has, no row has an empty status):
+```sh
+cd /opt/ogserc && docker compose -f docker-compose.prod.yml exec -T db psql -U ogserc -d ogserc -c "SELECT text_status, count(*) FROM document_files GROUP BY 1;"
+```
+
 **Reading the audit log.** In the admin panel, administrators open *Audit log* to see sign-ins, failed and refused sign-ins, locks and unlocks, password resets and changes, account and role changes, image and document-file uploads, changes and deletions, and content created, saved as a draft, published, unpublished or deleted (with the names of the fields that changed), newest first, with search by email, file name or title. Autosaves are not listed one by one; each item's *Versions* tab keeps them. Entries cannot be edited or deleted. Things to look out for: many `Sign-in failed` or `Sign-in refused: too many attempts` entries for one account or address, `Account locked` for an account whose owner did not report trouble, and role changes or password resets nobody expected.
 
 Restore a dump into the running database (this replaces its contents):

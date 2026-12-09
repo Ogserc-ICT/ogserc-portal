@@ -12,7 +12,7 @@ import { HIGHLIGHT_END, HIGHLIGHT_START, type SiteWord, prefixTsquery } from './
 /** Most results one search returns. */
 export const MAX_RESULTS = 100
 /** Characters of an item's text looked at for its excerpt (the whole text is searched). */
-const EXCERPT_SOURCE_CHARS = 20_000
+const EXCERPT_SOURCE_CHARS = 50_000
 
 export type SearchResult = { key: string; kind: SearchKind; title: string; date: string | null; path: string; excerpt: string }
 export type ResultGroup = { kind: SearchKind; label: string; results: SearchResult[] }

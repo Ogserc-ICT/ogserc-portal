@@ -171,11 +171,19 @@ Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for
   `20261209_085200_queue_search_rebuild` (queues the job that fills it; `deploy/run-jobs.sh` runs it within 5 minutes).
   Nothing visible changes for visitors until slice 3. Locally the full unit run hung once in `media-storage.spec.ts`,
   which passed alone; CI runs everything.
-- Slice 3 (search page, D-121): branch `feat/step-10-search-page`. No migration. `/search`, the Search link and the
-  homepage search box under the hero.
+- Slice 3 (search page, D-121): PR #109 merged, deployed and checked live 2026-12-09 ("consultation" 6 results in 3
+  groups, "consultaton" offers "Did you mean consultation", about 0.3 seconds on the server).
+- Homepage search box removed at the owner's request (2026-12-09, D-121 amended): PR #110, branch
+  `fix/remove-homepage-search`, CI green. No migration. The utility bar's Search link stays.
+- Slice 4 (PDF text, D-122): branch `feat/step-10-pdf-text`. **Two migrations, back up before deploying:**
+  `20261124_103353_document_file_text` (columns, dated before the first data migration, D-103 rule) and
+  `20261209_160000_queue_file_text` (queues the job that reads the PDFs already uploaded). New dependency `unpdf` 3.0.0
+  (approved). Orders 001 and 002 are scans and will show "No text: scanned" in Document files: ask OGSERC for text PDFs.
+- PR #100 (complaints plan) used D-121, which slice 3 took: renumber it to D-123 or later before merging.
 - Draft PR #106 holds the Steps 11 and 12 groundwork; not for approval until Step 10 is done.
 
 ## Exact next step
-Merge slice 3 and deploy; check `/search?q=consultation` live (groups, marked passages, links), "Did you mean" for
-`consultaton`, the homepage box and the Search link. Then slice 4: PDF text with `unpdf` (owner approved the library on
-2026-12-09), "No text: scanned" flag for staff.
+Merge PR #110 and deploy (no migration). Then merge slice 4, back up, deploy, and check: the job ran
+(`SELECT text_status, count(*) FROM document_files GROUP BY 1;` shows no empty status), `/search?q=waterfall` finds the
+consultation paper, and Document files shows "No text: scanned" for Orders 001 and 002. Then Step 11 (SEO, analytics,
+performance and accessibility pass, font fallback).

@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 import { type APIRequestContext, expect, test } from '@playwright/test'
 
@@ -10,7 +11,8 @@ import { runTestDbScript } from './support/db-script'
 // indexed (D-049). A draft has no row; a newer draft of a published item leaves the published words;
 // unpublishing or deleting removes the row; the full-text column finds the words; the rebuild task
 // restores missing rows and removes rows whose item is gone. The index is read with a test-only
-// script, because nobody can read it through Payload.
+// script, because nobody can read it through Payload. The text of uploaded PDFs (D-122) is searched
+// with the items that use them, and only staff see it.
 
 let admin: APIRequestContext
 let publisher: APIRequestContext
@@ -20,7 +22,7 @@ const text = (words: string) => ({
   root: { type: 'root', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'paragraph', version: 1, children: [{ type: 'text', version: 1, text: words }] }] },
 })
 
-const probe = async (mode: 'read' | 'rebuild', args: string[]) => (await runTestDbScript('tests/support/search-index-probe.ts', [mode, ...args])) as ProbeResult
+const probe = async (mode: 'read' | 'rebuild' | 'extract', args: string[]) => (await runTestDbScript('tests/support/search-index-probe.ts', [mode, ...args])) as ProbeResult
 
 test.beforeAll(async ({ baseURL }) => {
   test.setTimeout(120_000)
@@ -125,5 +127,72 @@ test('nobody can read or write the index through the API', async ({ request }) =
   for (const context of [request, publisher, admin]) {
     expect([403, 404]).toContain((await context.get('/api/search-index')).status())
     expect([403, 404]).toContain((await context.post('/api/search-index', { data: { key: 'news:1', kind: 'news', title: 'x', path: '/' } })).status())
+  }
+})
+
+// OGSERC's own published files: the consultation paper has a text layer ("waterfall" appears only in
+// the PDF); Order 001 is a scan.
+const uploadPdf = async (asset: string) => {
+  const response = await publisher.post('/api/document-files?depth=0', {
+    multipart: {
+      file: { name: `${unique()}-${asset}`, mimeType: 'application/pdf', buffer: readFileSync(`src/assets/documents/${asset}`) },
+      _payload: JSON.stringify({ title: '[Test] PDF for search' }),
+    },
+  })
+  expect(response.status(), await response.text()).toBe(201)
+  return (await response.json()).doc as { id: number; textStatus?: string; searchText?: string }
+}
+
+test('the text of an uploaded PDF is searched with the report using it; only staff see it (D-122)', async ({ request }) => {
+  test.setTimeout(300_000)
+  const file = await uploadPdf('ogserc-cp-2026-001.pdf')
+  expect(file.textStatus).toBe('text')
+  expect(file.searchText).toMatch(/waterfall/i)
+  let reportId: number | undefined
+  try {
+    const visitorView = await request.get(`/api/document-files/${file.id}?depth=0`, { headers: visitorAddress() })
+    expect(visitorView.status()).toBe(200)
+    const seen = await visitorView.json()
+    expect(seen).not.toHaveProperty('textStatus')
+    expect(seen).not.toHaveProperty('searchText')
+
+    // Staff cannot set the text by hand: it always comes from the file.
+    const forged = await publisher.patch(`/api/document-files/${file.id}?depth=0`, { data: { textStatus: 'scanned', searchText: '[Test] forged' } })
+    expect(forged.status(), await forged.text()).toBe(200)
+    expect((await forged.json()).doc).toMatchObject({ textStatus: 'text' })
+
+    const report = await publisher.post('/api/reports?depth=0', {
+      data: { title: `[Test] report with a PDF ${unique()}`, reportType: 'annual', period: '2026', publishedDate: '2026-12-01T00:00:00.000Z', summary: '[Test] summary', file: file.id, _status: 'published' },
+    })
+    expect(report.status(), await report.text()).toBe(201)
+    const created = (await report.json()).doc as { id: number; slug: string }
+    reportId = created.id
+    const key = `reports:${created.id}`
+
+    const found = await probe('read', ['waterfall', key])
+    expect(found.matches).toEqual([key])
+    expect(found.rows[key]?.body).not.toContain('[Test] forged')
+    const page = await (await request.get('/search?q=waterfall', { headers: visitorAddress() })).text()
+    expect(page).toContain(`/resources/reports-and-publications/${created.slug}`)
+
+    // A file uploaded before D-122 has no text yet: the queued job reads it and the report is re-indexed.
+    const backfilled = await probe('extract', [String(file.id), key])
+    expect(backfilled.jobSucceeded).toBe(true)
+    expect(backfilled.textStatus).toBe('text')
+    expect(backfilled.rows[key]?.body).toMatch(/waterfall/i)
+  } finally {
+    if (reportId) await admin.delete(`/api/reports/${reportId}`)
+    await admin.delete(`/api/document-files/${file.id}`)
+  }
+})
+
+test('a scanned PDF is flagged for staff, and has no text (D-122)', async () => {
+  test.setTimeout(120_000)
+  const file = await uploadPdf('ogserc-ord-2026-001.pdf')
+  try {
+    expect(file.textStatus).toBe('scanned')
+    expect(file.searchText ?? null).toBeNull()
+  } finally {
+    await admin.delete(`/api/document-files/${file.id}`)
   }
 })
