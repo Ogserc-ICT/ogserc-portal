@@ -119,16 +119,19 @@ test.describe('Utility bar, footer, and placeholder pages', () => {
     await expect(utility.getByRole('link')).toHaveText(['Contact Us', 'Licences', 'FAQs', 'Search'])
   })
 
-  test('search goes to the shared "being prepared" page, which has breadcrumbs', async ({
-    page,
-  }, testInfo) => {
+  test('search opens the search page (D-121)', async ({ page }, testInfo) => {
     await page.goto('/')
     if (isMobile(testInfo.project.name)) await menuButton(page).click()
     await page
       .getByRole('navigation', { name: 'Utility' })
       .getByRole('link', { name: 'Search' })
       .click()
-    await expect(page).toHaveURL(/\/being-prepared$/)
+    await expect(page).toHaveURL(/\/search$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Search the site')
+  })
+
+  test('the shared "being prepared" page has breadcrumbs', async ({ page }) => {
+    await page.goto('/being-prepared')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'This section is being prepared',
     )

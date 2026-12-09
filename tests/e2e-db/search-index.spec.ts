@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { type APIRequestContext, expect, test } from '@playwright/test'
 
 import type { ProbeResult } from '../support/search-index-probe'
-import { createStaff, loadAdminAccount, signIn } from './support/auth'
+import { createStaff, loadAdminAccount, signIn, visitorAddress } from './support/auth'
 import { runTestDbScript } from './support/db-script'
 
 // The search index (D-120) over HTTP on the running server: only what visitors can see is ever
@@ -94,6 +94,28 @@ test('the rebuild task restores missing rows, removes stale ones and skips draft
     expect(result.staleRemoved).toBe(true)
     expect(result.rows[`news:${published.id}`]).toMatchObject({ kind: 'news', path: `/media-center/news/${published.slug}` })
     expect(result.rows[`news:${draft.id}`]).toBeNull()
+  } finally {
+    for (const id of [published.id, draft.id]) await admin.delete(`/api/news/${id}`)
+  }
+})
+
+test('the search page shows published items only: never a draft, never a newer draft’s words (D-049, D-121)', async ({ request }) => {
+  test.setTimeout(300_000)
+  const marker = `zq${unique()}`
+  const published = await createNews(`[Test] searchable story ${unique()}`, `[Test] ${marker} published words`, 'published')
+  const draft = await createNews(`[Test] unpublished story ${unique()}`, `[Test] ${marker} draft words`, 'draft')
+  const secret = `zs${unique()}`
+  const edit = await publisher.patch(`/api/news/${published.id}?depth=0&draft=true`, { data: { title: `[Test] retitled ${secret}`, body: text(`[Test] ${secret}`), _status: 'draft' } })
+  expect(edit.status(), await edit.text()).toBe(200)
+  const search = async (q: string) => (await request.get(`/search?q=${q}`, { headers: visitorAddress() })).text()
+  try {
+    const found = await search(marker)
+    expect(found).toContain(`/media-center/news/${published.slug}`)
+    expect(found).not.toContain(`/media-center/news/${draft.slug}`)
+    expect(found).not.toContain('[Test] unpublished story')
+    const hidden = await search(secret)
+    expect(hidden).toContain('No results for')
+    expect(hidden).not.toContain(`/media-center/news/${published.slug}`)
   } finally {
     for (const id of [published.id, draft.id]) await admin.delete(`/api/news/${id}`)
   }
