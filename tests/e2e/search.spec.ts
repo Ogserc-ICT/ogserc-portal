@@ -78,15 +78,15 @@ test('a search answers within 2 seconds (FR-SRCH-03)', async ({ request }) => {
   }
 })
 
-test('the homepage search box and the utility bar Search link open the search', async ({ page }, testInfo) => {
+test('the utility bar Search link opens the search; the homepage has no search box', async ({ page }, testInfo) => {
   await page.goto('/')
-  const box = page.getByRole('search', { name: 'Site search' })
-  await box.getByRole('searchbox', { name: 'Search regulations, tariffs, licences, news and more' }).fill('consultation')
-  await box.getByRole('button', { name: 'Search' }).click()
-  await expect(page).toHaveURL(/\/search\?q=consultation$/)
-  await expect(results(page).first()).toBeVisible()
-  await page.goto('/')
+  await expect(page.getByRole('search')).toHaveCount(0)
   if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('navigation', { name: 'Utility' }).getByRole('link', { name: 'Search' }).click()
   await expect(page).toHaveURL(/\/search$/)
+  const box = page.getByRole('search', { name: 'Site search' })
+  await box.getByRole('searchbox', { name: 'Search for' }).fill('consultation')
+  await box.getByRole('button', { name: 'Search' }).click()
+  await expect(page).toHaveURL(/\/search\?q=consultation$/)
+  await expect(results(page).first()).toBeVisible()
 })
