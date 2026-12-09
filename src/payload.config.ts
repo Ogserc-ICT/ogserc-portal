@@ -20,6 +20,7 @@ import { Media } from './collections/Media'
 import { News } from './collections/News'
 import { Pages } from './collections/Pages'
 import { RateLimits } from './collections/RateLimits'
+import { SearchIndex } from './collections/SearchIndex'
 import { Reports } from './collections/Reports'
 import { TariffSchedules } from './collections/TariffSchedules'
 import { Tenders } from './collections/Tenders'
@@ -31,6 +32,7 @@ import { twoFactor } from './lib/auth/two-factor'
 import { noSendEmail } from './lib/email/no-send'
 import { assertServerEnv, csrfOrigins, siteOrigin } from './lib/env'
 import { jobsAccess } from './lib/jobs/run-access'
+import { rebuildSearchIndexTask } from './lib/search/rebuild-task'
 import { queryLimits } from './lib/query-limits'
 import { onPayloadInit } from './lib/startup'
 import { MAX_UPLOAD_BYTES } from './lib/uploads/limits'
@@ -83,7 +85,7 @@ export const portalConfig = async ({
         baseDir: path.resolve(dirname),
       },
     },
-    collections: [Users, Documents, News, Announcements, Events, Tenders, Reports, Galleries, Faqs, LicenceCategories, Licencees, CustomerCategories, TariffSchedules, Pages, Media, DocumentFiles, AuditLog, RateLimits, ...(withTestCollections ? TEST_COLLECTIONS : [])],
+    collections: [Users, Documents, News, Announcements, Events, Tenders, Reports, Galleries, Faqs, LicenceCategories, Licencees, CustomerCategories, TariffSchedules, Pages, Media, DocumentFiles, AuditLog, RateLimits, SearchIndex, ...(withTestCollections ? TEST_COLLECTIONS : [])],
     globals: [SiteSettings, AboutOgserc],
     editor: lexicalEditor(),
     // Scheduled publishing (FR-CMS-04, D-090): the admin panel queues a job; the server's cron job
@@ -92,6 +94,8 @@ export const portalConfig = async ({
     jobs: {
       access: jobsAccess,
       deleteJobOnComplete: true,
+      // The search index's rebuild (D-120), queued by its migration.
+      tasks: [rebuildSearchIndexTask],
     },
     // The site sends no email (D-085); this also keeps Payload from writing emails to the log.
     email: noSendEmail,
