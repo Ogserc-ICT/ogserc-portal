@@ -22,7 +22,9 @@ const text = (words: string) => ({
   root: { type: 'root', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'paragraph', version: 1, children: [{ type: 'text', version: 1, text: words }] }] },
 })
 
-const probe = async (mode: 'read' | 'rebuild' | 'extract', args: string[]) => (await runTestDbScript('tests/support/search-index-probe.ts', [mode, ...args])) as ProbeResult
+// The probe reads uploaded files from the same test uploads folder as the test server.
+const probe = async (mode: 'read' | 'rebuild' | 'extract', args: string[]) =>
+  (await runTestDbScript('tests/support/search-index-probe.ts', [mode, ...args], { MEDIA_DIR: process.env.E2E_MEDIA_DIR ?? '' })) as ProbeResult
 
 test.beforeAll(async ({ baseURL }) => {
   test.setTimeout(120_000)
