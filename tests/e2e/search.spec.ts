@@ -29,7 +29,7 @@ test('results are grouped by type, with title, date, excerpt with the words mark
   await expect(page.locator('main mark').first()).toHaveText(/consultation/i)
   await expect(page.locator('main time').first()).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/)
   // The search box keeps the words; the page is kept out of search engines.
-  await expect(page.getByLabel('Search for')).toHaveValue('consultation')
+  await expect(page.getByRole('searchbox', { name: 'Search for' })).toHaveValue('consultation')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   const first = results(page).first()
   const href = await first.getAttribute('href')
@@ -80,8 +80,9 @@ test('a search answers within 2 seconds (FR-SRCH-03)', async ({ request }) => {
 
 test('the homepage search box and the utility bar Search link open the search', async ({ page }, testInfo) => {
   await page.goto('/')
-  await page.getByLabel('Search regulations, tariffs, licences, news and more').fill('consultation')
-  await page.getByRole('search', { name: 'Search regulations, tariffs, licences, news and more' }).getByRole('button', { name: 'Search' }).click()
+  const box = page.getByRole('search', { name: 'Site search' })
+  await box.getByRole('searchbox', { name: 'Search regulations, tariffs, licences, news and more' }).fill('consultation')
+  await box.getByRole('button', { name: 'Search' }).click()
   await expect(page).toHaveURL(/\/search\?q=consultation$/)
   await expect(results(page).first()).toBeVisible()
   await page.goto('/')

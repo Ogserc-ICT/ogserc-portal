@@ -8,7 +8,7 @@ import { MAX_QUERY_CHARS, SEARCH_PATH } from '@/lib/search/query-text'
  */
 export function SearchForm({ id, label, value = '', onDark = false }: { id: string; label: string; value?: string; onDark?: boolean }) {
   return (
-    <form method="get" action={SEARCH_PATH} role="search" aria-label={label}>
+    <form method="get" action={SEARCH_PATH} role="search" aria-label="Site search">
       <label htmlFor={id} className={`block font-semibold ${onDark ? 'text-white' : 'text-ink'}`}>
         {label}
       </label>
