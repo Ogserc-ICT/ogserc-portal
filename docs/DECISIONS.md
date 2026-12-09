@@ -2030,4 +2030,6 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 - **Search engines:** a results page (`?q=` present) is `noindex, follow`. `/search` itself is in the sitemap like any ready page.
 - **Privacy:** the app does not log search words. Umami records the page address with `?q=` (D-077), unchanged.
 
+**Changed 2026-12-09 (owner):** no search box on the homepage. The owner removed the band under the hero after seeing it live; search is reached through the utility bar's Search link (in the menu drawer on phones) and the `/search` page's own box. The test now checks the homepage has no search box.
+
 **Tested:** `tests/unit/search-query.spec.ts` (words, operators removed, limits, prefix query, edit distance, "Did you mean", marks); `tests/e2e/search.spec.ts` on the content the migrations load (axe and no sideways scrolling at 360px and desktop, empty and with results; grouped results with date, marked passage and a link that opens the item; prefix matching; "Did you mean" leading to results; empty, too short and unmatched searches; odd characters; under 2 seconds; the homepage box and the utility bar link); `tests/e2e/navigation.spec.ts` (the Search link opens `/search`); `tests/e2e-db/search-index.spec.ts` (the search page never shows a draft, or a newer draft's title or words: D-049).

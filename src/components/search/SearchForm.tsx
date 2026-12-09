@@ -4,12 +4,13 @@ import { MAX_QUERY_CHARS, SEARCH_PATH } from '@/lib/search/query-text'
 
 /**
  * The site search box (FR-SRCH-01, D-121): a plain GET form to /search, so it works without
- * JavaScript and every search has its own address. Used on the search page and the homepage.
+ * JavaScript and every search has its own address. On the search page only (the owner chose no
+ * homepage box, D-121).
  */
-export function SearchForm({ id, label, value = '', onDark = false }: { id: string; label: string; value?: string; onDark?: boolean }) {
+export function SearchForm({ id, label, value = '' }: { id: string; label: string; value?: string }) {
   return (
     <form method="get" action={SEARCH_PATH} role="search" aria-label="Site search">
-      <label htmlFor={id} className={`block font-semibold ${onDark ? 'text-white' : 'text-ink'}`}>
+      <label htmlFor={id} className="block font-semibold text-ink">
         {label}
       </label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row">
