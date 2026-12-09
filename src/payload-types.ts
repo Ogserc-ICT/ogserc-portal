@@ -141,6 +141,7 @@ export interface Config {
   jobs: {
     tasks: {
       rebuildSearchIndex: TaskRebuildSearchIndex;
+      extractFileText: TaskExtractFileText;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -342,6 +343,11 @@ export interface DocumentFile {
    * For staff, to find the file. The public sees the title of the item that uses it.
    */
   title: string;
+  /**
+   * Read from the file when it is uploaded. "No text: scanned" means the site search cannot read this PDF: replace it with a PDF that has text (for example one saved from Word, not scanned).
+   */
+  textStatus?: ('text' | 'scanned' | 'unreadable' | 'not-pdf') | null;
+  searchText?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1277,7 +1283,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'rebuildSearchIndex' | 'schedulePublish';
+        taskSlug: 'inline' | 'rebuildSearchIndex' | 'extractFileText' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1310,7 +1316,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'rebuildSearchIndex' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'rebuildSearchIndex' | 'extractFileText' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1879,6 +1885,8 @@ export interface DocumentFilesSelect<T extends boolean = true> {
   _objectKey?: T;
   prefix?: T;
   title?: T;
+  textStatus?: T;
+  searchText?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2391,6 +2399,17 @@ export interface TaskRebuildSearchIndex {
   output: {
     indexed: number;
     removed: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskExtractFileText".
+ */
+export interface TaskExtractFileText {
+  input?: unknown;
+  output: {
+    read: number;
+    failed: number;
   };
 }
 /**

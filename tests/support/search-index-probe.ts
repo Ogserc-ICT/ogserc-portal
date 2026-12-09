@@ -5,10 +5,13 @@
 //     generated column and GIN index the search page uses);
 //   pnpm payload run tests/support/search-index-probe.ts rebuild <key>...
 //     removes these keys' rows, adds a row for an item that does not exist, queues the rebuild task
-//     and runs it, then reports the rows and whether the made-up row is gone.
+//     and runs it, then reports the rows and whether the made-up row is gone;
+//   pnpm payload run tests/support/search-index-probe.ts extract <fileId> <key>...
+//     clears that document file's text, as if uploaded before D-122, queues the text job and runs
+//     it, then reports the file's text status and the rows.
 //
 // Same safeguards as read-lock.ts: the guard, DATABASE_URL must be the test database, and the live
-// connection must report it. It changes only search index rows and the job it queues. The result is
+// connection must report it. It changes only search index rows, the text of the file it is given and the job it queues. The result is
 // written to E2E_SCRIPT_CONFIRM_FILE, because `payload run` can exit with code 0 without running (D-047).
 
 import { writeFile } from 'node:fs/promises'
@@ -25,6 +28,8 @@ export type ProbeResult = {
   /** Whether the made-up row was removed and the job finished ("rebuild" only). */
   staleRemoved?: boolean
   jobSucceeded?: boolean
+  /** The file's text status after the job ("extract" only). */
+  textStatus?: string | null
 }
 
 const STALE_KEY = 'news:999999999'
@@ -36,8 +41,10 @@ function fail(message: string): never {
 
 async function main(): Promise<void> {
   const [mode, ...rest] = process.argv.slice(2)
-  if (mode !== 'read' && mode !== 'rebuild') fail('Pass "read <words> <key>..." or "rebuild <key>...".')
+  if (mode !== 'read' && mode !== 'rebuild' && mode !== 'extract') fail('Pass "read <words> <key>...", "rebuild <key>..." or "extract <fileId> <key>...".')
   const words = mode === 'read' ? (rest.shift() ?? '') : ''
+  const fileId = mode === 'extract' ? Number(rest.shift()) : 0
+  if (mode === 'extract' && !Number.isInteger(fileId)) fail('Pass the id of a document file.')
   const keys = rest
   if (keys.length === 0 || keys.some((key) => !/^[a-z-]+:\d+$/.test(key))) fail('Pass one or more keys such as news:12.')
   if (!process.env.PROTECTED_DATABASE_URL) fail('PROTECTED_DATABASE_URL is not set.')
@@ -68,6 +75,16 @@ async function main(): Promise<void> {
     result.jobSucceeded = (run.jobStatus as Record<string, { status?: string }> | undefined)?.[String(job.id)]?.status === 'success'
     const { totalDocs } = await payload.find({ collection: 'search-index', where: { key: { equals: STALE_KEY } }, limit: 1, ...scope })
     result.staleRemoved = totalDocs === 0
+  }
+
+  if (mode === 'extract') {
+    // Parameterised. Straight to the table: through Payload, the upload hook keeps the stored text.
+    await payload.db.drizzle.execute(sql`update document_files set text_status = null, search_text = null where id = ${fileId}`)
+    const job = await payload.jobs.queue({ task: 'extractFileText', input: {} })
+    const run = await payload.jobs.runByID({ id: job.id })
+    result.jobSucceeded = (run.jobStatus as Record<string, { status?: string }> | undefined)?.[String(job.id)]?.status === 'success'
+    const file = await payload.findByID({ collection: 'document-files', id: fileId, ...scope })
+    result.textStatus = file.textStatus ?? null
   }
 
   const { docs } = await payload.find({ collection: 'search-index', where: { key: { in: keys } }, pagination: false, ...scope })

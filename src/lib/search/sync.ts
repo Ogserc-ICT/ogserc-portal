@@ -1,27 +1,50 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Payload, PayloadRequest } from 'payload'
 
-import { SEARCHABLE_COLLECTIONS, type SearchEntry, type SearchableCollection, searchKey, toSearchEntry } from './entries'
+import { FILE_FIELDS, SEARCHABLE_COLLECTIONS, type SearchEntry, type SearchableCollection, fileIdsOf, searchKey, toSearchEntry } from './entries'
 
 // Keeps the search index (D-120) in step with what visitors can see. After any save, the item is read
 // back as stored: a draft saved over a published item leaves the published row untouched, because
 // drafts are kept as versions and the stored item stays the published one; an unpublished or
-// draft-only item has no row. Deleting an item removes its row.
+// draft-only item has no row. Deleting an item removes its row. The text of the PDFs an item uses is
+// searched with it (D-122), so a file whose text changes brings the items that use it up to date.
 
 const INDEX = 'search-index' as const
 type Id = number | string
+type Item = Record<string, unknown> & { id: Id; _status?: string | null }
+
+const scopeOf = (req?: PayloadRequest) => ({ overrideAccess: true, depth: 0, ...(req ? { req } : {}) }) as const
 
 /** The stored (published or not) state of one item, inside the request's transaction. */
 async function storedItem(payload: Payload, collection: SearchableCollection, id: Id, req?: PayloadRequest) {
-  const doc = await payload.findByID({ collection, id, depth: 0, draft: false, overrideAccess: true, disableErrors: true, ...(req ? { req } : {}) })
-  return doc as (Record<string, unknown> & { id: Id; _status?: string | null }) | null
+  const doc = await payload.findByID({ collection, id, draft: false, disableErrors: true, ...scopeOf(req) })
+  return doc as Item | null
 }
+
+/** The searchable text of these document files, by id. */
+async function fileTexts(payload: Payload, ids: Id[] | 'all', req?: PayloadRequest): Promise<Map<string, string>> {
+  if (ids !== 'all' && ids.length === 0) return new Map()
+  const { docs } = await payload.find({
+    collection: 'document-files',
+    where: ids === 'all' ? { searchText: { exists: true } } : { id: { in: ids } },
+    pagination: false,
+    select: { searchText: true },
+    ...scopeOf(req),
+  })
+  return new Map(docs.map((doc) => [String(doc.id), doc.searchText ?? '']))
+}
+
+const textOfFiles = (collection: SearchableCollection, doc: Item, texts: Map<string, string>) =>
+  fileIdsOf(collection, doc)
+    .map((id) => texts.get(String(id)) ?? '')
+    .filter(Boolean)
+    .join('\n')
 
 const sameEntry = (row: Record<string, unknown>, entry: SearchEntry) =>
   (['kind', 'title', 'summary', 'date', 'path', 'body'] as const).every((field) => (row[field] ?? null) === (entry[field] || null))
 
 /** Writes, updates or removes one key's row so it matches `entry` (null: no row). */
 async function putRow(payload: Payload, key: string, entry: SearchEntry | null, req?: PayloadRequest) {
-  const scope = { overrideAccess: true, depth: 0, ...(req ? { req } : {}) } as const
+  const scope = scopeOf(req)
   const { docs } = await payload.find({ collection: INDEX, where: { key: { equals: key } }, limit: 1, pagination: false, ...scope })
   const row = docs[0] as unknown as (Record<string, unknown> & { id: Id }) | undefined
   if (!entry) {
@@ -33,12 +56,30 @@ async function putRow(payload: Payload, key: string, entry: SearchEntry | null, 
   else if (!sameEntry(row, entry)) await payload.update({ collection: INDEX, id: row.id, data, ...scope })
 }
 
-const entryFor = (collection: SearchableCollection, doc: Awaited<ReturnType<typeof storedItem>>): SearchEntry | null =>
-  doc && doc._status === 'published' ? toSearchEntry(collection, doc) : null
-
 /** Brings one item's row up to date with its stored state. */
 export async function syncItem(payload: Payload, collection: SearchableCollection, id: Id, req?: PayloadRequest) {
-  await putRow(payload, searchKey(collection, id), entryFor(collection, await storedItem(payload, collection, id, req)), req)
+  const doc = await storedItem(payload, collection, id, req)
+  let entry: SearchEntry | null = null
+  if (doc && doc._status === 'published') {
+    const texts = await fileTexts(payload, fileIdsOf(collection, doc), req)
+    entry = toSearchEntry(collection, doc, textOfFiles(collection, doc, texts))
+  }
+  await putRow(payload, searchKey(collection, id), entry, req)
+}
+
+/** Re-indexes every published item that uses this document file (after its text changed). */
+export async function syncItemsUsingFile(payload: Payload, fileId: Id, req?: PayloadRequest) {
+  for (const [collection, fields] of Object.entries(FILE_FIELDS) as [SearchableCollection, string[]][]) {
+    const { docs } = await payload.find({
+      collection,
+      where: { or: fields.map((field) => ({ [field]: { equals: fileId } })) },
+      draft: false,
+      pagination: false,
+      select: {},
+      ...scopeOf(req),
+    })
+    for (const doc of docs) await syncItem(payload, collection, doc.id, req)
+  }
 }
 
 /** The hooks a searchable collection adds. */
@@ -60,12 +101,13 @@ export function searchIndexHooks(collection: SearchableCollection): { afterChang
  * migration that creates the index, and whenever an administrator queues it).
  */
 export async function rebuildSearchIndex(payload: Payload, req?: PayloadRequest): Promise<{ indexed: number; removed: number }> {
-  const scope = { overrideAccess: true, depth: 0, ...(req ? { req } : {}) } as const
+  const scope = scopeOf(req)
+  const texts = await fileTexts(payload, 'all', req)
   const wanted = new Map<string, SearchEntry>()
   for (const collection of SEARCHABLE_COLLECTIONS) {
     const { docs } = await payload.find({ collection, where: { _status: { equals: 'published' } }, pagination: false, draft: false, ...scope })
-    for (const doc of docs) {
-      const entry = toSearchEntry(collection, doc as unknown as Record<string, unknown> & { id: Id })
+    for (const doc of docs as unknown as Item[]) {
+      const entry = toSearchEntry(collection, doc, textOfFiles(collection, doc, texts))
       if (entry) wanted.set(entry.key, entry)
     }
   }

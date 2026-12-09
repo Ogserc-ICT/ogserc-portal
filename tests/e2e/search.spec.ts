@@ -42,6 +42,15 @@ test('an unfinished word matches longer words ("consult" finds "consultation")',
   await expect(results(page).first()).toBeVisible()
 })
 
+test('words found only inside a PDF find the document it belongs to (D-122)', async ({ page }) => {
+  // "waterfall" is in the consultation paper's PDF, not in its title, summary or page.
+  await page.goto('/search?q=waterfall')
+  await expect(results(page).filter({ hasText: 'Regularization of Unlicensed Electricity Distribution' })).toHaveAttribute(
+    'href',
+    '/regulatory-instruments/consultation/ogserc-cp-2026-001',
+  )
+})
+
 test('a misspelt word offers "Did you mean", which finds results', async ({ page }) => {
   await page.goto('/search?q=consultaton')
   await expect(page.getByText('No results for')).toBeVisible()

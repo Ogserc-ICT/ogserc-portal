@@ -44,6 +44,25 @@ export type SearchableCollection = (typeof SEARCHABLE_COLLECTIONS)[number]
 
 export const isSearchable = (slug: string): slug is SearchableCollection => (SEARCHABLE_COLLECTIONS as readonly string[]).includes(slug)
 
+/** The fields that hold document files, whose PDF text is searched with the item (D-122). */
+export const FILE_FIELDS: Partial<Record<SearchableCollection, string[]>> = {
+  documents: ['file'],
+  reports: ['file'],
+  news: ['attachments'],
+  announcements: ['attachments'],
+  events: ['attachments'],
+  tenders: ['attachments'],
+}
+
+/** The ids of the document files an item uses (ids, or populated files). */
+export function fileIdsOf(collection: SearchableCollection, doc: Record<string, unknown>): (number | string)[] {
+  const ids = (FILE_FIELDS[collection] ?? []).flatMap((field) => {
+    const value = doc[field]
+    return (Array.isArray(value) ? value : [value]).map((item) => (item && typeof item === 'object' ? (item as { id?: unknown }).id : item))
+  })
+  return ids.filter((id): id is number | string => typeof id === 'number' || (typeof id === 'string' && id !== ''))
+}
+
 /** One row of the search index. */
 export type SearchEntry = {
   /** `<collection>:<id>`, unique. */
@@ -184,14 +203,16 @@ const MAPPERS: Record<SearchableCollection, (doc: Doc, slug: string) => Mapped> 
 /**
  * The index row for a published item, or null when it has no public address (a Pages entry no page
  * shows, a link that is not safe to follow, or an item without its address yet). Call it only with
- * the item's published state: drafts never reach the index (D-049).
+ * the item's published state: drafts never reach the index (D-049). `fileText` is the text of the
+ * PDFs it uses.
  */
-export function toSearchEntry(collection: SearchableCollection, doc: Doc): SearchEntry | null {
+export function toSearchEntry(collection: SearchableCollection, doc: Doc, fileText = ''): SearchEntry | null {
   const slug = str(doc.slug)
   if (collection !== 'faqs' && collection !== 'tariff-schedules' && !slug) return null
   const mapped = MAPPERS[collection](doc, slug)
   if (!mapped || !mapped.title) return null
-  return { key: searchKey(collection, doc.id), ...mapped }
+  // The text of its PDFs (D-122) after the item's own words, within the same limit.
+  return { key: searchKey(collection, doc.id), ...mapped, body: fileText ? joinWords(mapped.body, fileText) : mapped.body }
 }
 
 export const searchKey = (collection: string, id: number | string) => `${collection}:${id}`

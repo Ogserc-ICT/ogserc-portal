@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { denyAll } from '../access'
-import { SEARCH_KINDS } from '../lib/search/entries'
+import { MAX_BODY_CHARS, SEARCH_KINDS } from '../lib/search/entries'
 
 // The site search's index (Step 10, D-120): one row per published item, written only by server code
 // (src/lib/search/sync.ts) with overrideAccess. Nobody, staff included, reads or changes it through
@@ -25,6 +25,7 @@ export const SearchIndex: CollectionConfig = {
     { name: 'summary', type: 'textarea' },
     { name: 'date', type: 'text' },
     { name: 'path', type: 'text', required: true },
-    { name: 'body', type: 'textarea' },
+    // Above Payload's default 40,000 characters: PDF text can fill the whole cap (D-122).
+    { name: 'body', type: 'textarea', maxLength: MAX_BODY_CHARS },
   ],
 }

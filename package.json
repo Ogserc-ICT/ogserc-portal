@@ -68,7 +68,8 @@
     "payload-totp": "3.0.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "unpdf": "3.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

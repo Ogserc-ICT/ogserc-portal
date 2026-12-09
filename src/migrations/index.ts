@@ -14,6 +14,7 @@ import * as migration_20261124_103335_step4_notice_issued_under from './20261124
 import * as migration_20261124_103350_notice_meeting_flyers from './20261124_103350_notice_meeting_flyers';
 import * as migration_20261124_103351_hero_first_slide_only from './20261124_103351_hero_first_slide_only';
 import * as migration_20261124_103352_search_index from './20261124_103352_search_index';
+import * as migration_20261124_103353_document_file_text from './20261124_103353_document_file_text';
 import * as migration_20261124_103400_real_content from './20261124_103400_real_content';
 import * as migration_20261125_090000_repair_content_photos from './20261125_090000_repair_content_photos';
 import * as migration_20261125_135837_step5_about_global from './20261125_135837_step5_about_global';
@@ -36,6 +37,7 @@ import * as migration_20261208_085200_consultation_dates from './20261208_085200
 import * as migration_20261208_110000_meeting_latest_update from './20261208_110000_meeting_latest_update';
 import * as migration_20261208_110100_hold_meeting_slide from './20261208_110100_hold_meeting_slide';
 import * as migration_20261209_085200_queue_search_rebuild from './20261209_085200_queue_search_rebuild';
+import * as migration_20261209_160000_queue_file_text from './20261209_160000_queue_file_text';
 
 export const migrations = [
   {
@@ -117,6 +119,11 @@ export const migrations = [
     up: migration_20261124_103352_search_index.up,
     down: migration_20261124_103352_search_index.down,
     name: '20261124_103352_search_index',
+  },
+  {
+    up: migration_20261124_103353_document_file_text.up,
+    down: migration_20261124_103353_document_file_text.down,
+    name: '20261124_103353_document_file_text',
   },
   {
     up: migration_20261124_103400_real_content.up,
@@ -227,5 +234,10 @@ export const migrations = [
     up: migration_20261209_085200_queue_search_rebuild.up,
     down: migration_20261209_085200_queue_search_rebuild.down,
     name: '20261209_085200_queue_search_rebuild',
+  },
+  {
+    up: migration_20261209_160000_queue_file_text.up,
+    down: migration_20261209_160000_queue_file_text.down,
+    name: '20261209_160000_queue_file_text',
   },
 ];
