@@ -12,6 +12,7 @@ import { allowAll, isEditorOrAbove, isPublisherOrAbove, isStaffUser, userCan } f
 import { PUBLIC_READ } from '../access/two-factor'
 import { uploadAuditHooks } from '../lib/audit/hooks'
 import { FILE_TEXT_FROM_JOB, TEXT_STATUSES, fileText } from '../lib/search/pdf-text'
+import { MAX_BODY_CHARS } from '../lib/search/entries'
 import { syncItemsUsingFile } from '../lib/search/sync'
 import { DOCUMENT_MIME_TYPES, documentUploadProblem } from '../lib/uploads/document-signature'
 import { MAX_DOCUMENT_BYTES } from '../lib/uploads/limits'
@@ -114,7 +115,7 @@ export const DocumentFiles: CollectionConfig = {
       },
     },
     // The text itself: searched with every published item that uses the file (D-122). Not shown.
-    { name: 'searchText', type: 'textarea', access: { read: staffOnly }, admin: { hidden: true } },
+    { name: 'searchText', type: 'textarea', maxLength: MAX_BODY_CHARS, access: { read: staffOnly }, admin: { hidden: true } },
   ],
   upload: {
     // Local folder in development and tests (a subfolder of MEDIA_DIR when that is set, so the
