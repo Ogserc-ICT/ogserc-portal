@@ -1,6 +1,6 @@
 # Step 10: Site-wide search, including PDF text
 
-**Status: proposed 2026-12-08, waiting for the owner's approval.** Nothing is built until then.
+**Status: approved by the owner 2026-12-09, with the recommended answer to all four questions** (see "Owner's answers").
 
 Requirements: SRS 6.11 FR-SRCH-01 to FR-SRCH-04, FR-WEB-03 (a link to search on every page), Section 4 (Search in the
 utility bar), open question 20 (PDF contents and OCR), D-049 (a draft never appears in search), CLAUDE.md build order
@@ -69,6 +69,12 @@ step 10.
    - **(Recommended)** The utility bar's Search link opens `/search`, which has the box (no extra JavaScript on every
      page), and the homepage gets a search box in its hero area.
    - Or a search box in the header on every page (more prominent; takes header space at 360px).
+
+## Owner's answers (2026-12-09)
+1. PDF text: yes, extract the text layer with `unpdf` and flag scans to staff; no OCR.
+2. Spelling: "Did you mean …?" from the site's own words plus prefix matching; no `pg_trgm`.
+3. FAQs: build `/faqs` as slice 1.
+4. Search box: the utility bar's Search link opens `/search`; the homepage gets a search box in its hero area.
 
 ## Choices made in this plan (say if you want any changed)
 - Only published content is ever indexed; tests prove a draft, and a newer draft's words, never show.
