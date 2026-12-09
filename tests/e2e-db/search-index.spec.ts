@@ -90,16 +90,19 @@ test('only published words are indexed, and the full-text column finds them', as
 
 test('the rebuild task restores missing rows, removes stale ones and skips drafts', async () => {
   test.setTimeout(300_000)
-  const published = await createNews(`[Test] rebuilt story ${unique()}`, '[Test] rebuilt words', 'published')
+  // More than Payload's default page of 10, run as the live server runs jobs (over REST): every
+  // published item comes back, not only the newest 10 (D-123).
+  const published = []
+  for (let i = 0; i < 11; i++) published.push(await createNews(`[Test] rebuilt story ${i} ${unique()}`, '[Test] rebuilt words', 'published'))
   const draft = await createNews(`[Test] rebuild draft ${unique()}`, '[Test] draft words', 'draft')
   try {
-    const result = await probe('rebuild', [`news:${published.id}`, `news:${draft.id}`])
+    const result = await probe('rebuild', [...published.map((item) => `news:${item.id}`), `news:${draft.id}`])
     expect(result.jobSucceeded).toBe(true)
     expect(result.staleRemoved).toBe(true)
-    expect(result.rows[`news:${published.id}`]).toMatchObject({ kind: 'news', path: `/media-center/news/${published.slug}` })
+    for (const item of published) expect(result.rows[`news:${item.id}`]).toMatchObject({ kind: 'news', path: `/media-center/news/${item.slug}` })
     expect(result.rows[`news:${draft.id}`]).toBeNull()
   } finally {
-    for (const id of [published.id, draft.id]) await admin.delete(`/api/news/${id}`)
+    for (const item of [...published, draft]) await admin.delete(`/api/news/${item.id}`)
   }
 })
 

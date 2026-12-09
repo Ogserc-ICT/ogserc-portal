@@ -179,11 +179,15 @@ Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for
   `20261124_103353_document_file_text` (columns, dated before the first data migration, D-103 rule) and
   `20261209_160000_queue_file_text` (queues the job that reads the PDFs already uploaded). New dependency `unpdf` 3.0.0
   (approved). Orders 001 and 002 are scans and will show "No text: scanned" in Document files: ask OGSERC for text PDFs.
-- PR #100 (complaints plan) used D-121, which slice 3 took: renumber it to D-123 or later before merging.
+- Slice 4 merged (#111, with #110), backed up and deployed 2026-12-09: both migrations ran. The first PDF text job read only
+  10 of 15 files; a second run read the rest (CP and draft Order: text; Orders 001 and 002: scanned; forms: not a PDF).
+  `/search?q=waterfall` finds the consultation paper.
+- Fix (D-123, branch `fix/trusted-queries-uncapped`): the API page-size cap also capped jobs started by `run-jobs.sh`, so
+  the search index has only 10 of the 15 published documents. After deploying, queue the index rebuild once.
+- PR #100 (complaints plan) used D-121, which slice 3 took: renumber it to D-124 or later before merging.
 - Draft PR #106 holds the Steps 11 and 12 groundwork; not for approval until Step 10 is done.
 
 ## Exact next step
-Merge PR #110 and deploy (no migration). Then merge slice 4, back up, deploy, and check: the job ran
-(`SELECT text_status, count(*) FROM document_files GROUP BY 1;` shows no empty status), `/search?q=waterfall` finds the
-consultation paper, and Document files shows "No text: scanned" for Orders 001 and 002. Then Step 11 (SEO, analytics,
-performance and accessibility pass, font fallback).
+Merge the D-123 fix and deploy (no migration), then queue the search index rebuild (RUNBOOK Section 6) and check that
+`SELECT kind, count(*) FROM search_index GROUP BY 1;` shows 15 instruments. Then Step 11 (SEO, analytics, performance and
+accessibility pass, font fallback).

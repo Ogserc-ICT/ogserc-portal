@@ -2047,3 +2047,13 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 - **Passages:** the matching passage is now looked for in the first 50,000 characters of an item's text (was 20,000), so it is more often from the PDF; the whole text is still searched. With PDF text, "Did you mean" (D-121) reads more words; if searches with no results get slow on a large site, store a word list instead.
 
 **Tested:** `tests/unit/pdf-text.spec.ts` on OGSERC's own published files (the consultation paper's text, a scanned order flagged, a broken PDF unreadable, a Word file not read; the file fields of each collection; file text after the item's words); `tests/e2e-db/search-index.spec.ts` (an uploaded PDF gets "Text found" for staff and no text fields for visitors; a request cannot set them; a published report is found by a word only in its PDF, in the index and on the search page; the backfill job reads a file with no status and re-indexes the report; a scanned PDF is flagged); `tests/e2e/search.spec.ts` ("waterfall", only in the consultation paper's PDF, finds it).
+
+## D-123 The API page-size cap never applies to trusted server code (2026-12-09)
+
+**Problem found live (D-120, D-122):** `src/lib/query-limits.ts` caps REST and GraphQL list queries at 100 rows (a request with no limit gets Payload's page of 10), so nobody can download a whole collection in one request. It told outside requests apart by `req.payloadAPI`. Queued jobs run inside the request that `deploy/run-jobs.sh` sends to `/api/payload-jobs/run`, and our server code passes that request on, so the jobs' "every row" queries (`pagination: false`) were capped too and returned only 10 rows. On the live site the first search index build held 10 of the 15 published documents, and the first PDF text job read 10 of 15 files (a second run read the rest). Tests ran the jobs directly, where the request says Local API, so they passed.
+
+**Decision:** a query with `overrideAccess: true` is never capped. Only trusted server code can pass it: REST does not accept it and GraphQL always sends `false`. Outside requests are capped exactly as before. Code inside hooks and jobs that wants every row keeps passing `pagination: false` with `overrideAccess: true`.
+
+**On the live server:** after deploying, queue "Rebuild the search index" once (RUNBOOK Section 6) so the 5 missing documents are indexed.
+
+**Tested:** `tests/unit/query-limits.spec.ts` (REST and GraphQL capped, whatever limit they ask for; `overrideAccess: true` not capped inside a REST request, and only the value `true` counts; Local API, single reads and writes untouched); `tests/e2e-db/search-index.spec.ts` now runs its jobs with a REST request, as the live server does, and rebuilds 11 published news items.
