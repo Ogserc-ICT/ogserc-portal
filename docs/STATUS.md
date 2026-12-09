@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`). Online complaint submission: `docs/complaints-intake-plan.md`.
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -52,6 +52,11 @@ Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for
   closure, and the sitemap wording change (D-061) at sign-off.
 
 ## Waiting on Truehost / OGSERC
+- **Online complaint form (D-121): its switch stays off until** OGSERC approves the Customer Service Standards and
+  Protection Regulations and confirms the web submission number approach, timelines and consent wording; legal advice on
+  hosting personal data outside Nigeria covers the CCU database and the private complaint files bucket; the CCU app has
+  two-factor sign-in; the Privacy Policy covers complaint data; the NFR-SEC-12 review is done (RUNBOOK Section 11). Also:
+  the account and meter number formats, one list of complaint statuses (before tracking), the sitemap change (D-061).
 - **Truehost: VM CPU type "host" or "x86-64-v2"** (ticket open). Then `grep -cw sse4_2 /proc/cpuinfo` > 0: remove
   `IMAGE_PROCESSING=off` from the VPS `.env`, redeploy, and follow D-056's undo list (RUNBOOK Section 11).
 - PDF size limit (25 MB ceiling until then); audit-log IP retention (NFR-SEC-19); homepage review; real content.
@@ -170,6 +175,15 @@ Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for
   Nothing visible changes for visitors until slice 3. Locally the full unit run hung once in `media-storage.spec.ts`,
   which passed alone; CI runs everything.
 - Draft PR #106 holds the Steps 11 and 12 groundwork; not for approval until Step 10 is done.
+
+## Online complaint submission (Phase 2 exception, D-121)
+- Plan approved by the owner 2026-12-08 with changes (received time = the portal's submission time, tested; stuck
+  delivery alert after about 1 hour). Building goes ahead; launch waits on the conditions above.
+- Slice 1 (docs and scope change): branch `feat/complaints-intake`. CLAUDE.md scope note, SRS 3, 3.1, 8.2 and 16, D-121,
+  RUNBOOK Section 11, this file. No code. Approved by the owner 2026-12-08; PR #100.
+- Next: slice 2 (form settings, form and confirmation page behind the switch, outbox, spam protection and rate limits),
+  on its own branch. The CCU app's side (inbox, signed endpoint, triage, signed file links, two-factor sign-in) is its own
+  pull request in that repository, with slice 4. The confirmation email waits for D-059.
 
 ## Exact next step
 Merge slice 2 (search index), back up, deploy; check the startup log shows both migrations and, after the next
