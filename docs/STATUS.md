@@ -164,14 +164,18 @@ Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for
   bar's Search link opening `/search` plus a homepage search box.
 - Slice 1 (FAQs page, D-119): PR #107 merged with the plan (#105), deployed and checked live 2026-12-09 (`/faqs` empty
   text, three links on the homepage, sitemap).
-- Slice 2 (search index, D-120): branch `feat/step-10-search-index`. **Two migrations: back up before deploying.**
+- Slice 2 (search index, D-120): PR #108 merged, backed up, deployed and checked live 2026-12-09: both migrations ran,
+  the rebuild job filled the index (instrument 10, licencee 1, news 7, notice 6, page 5) and removed itself.
+  Earlier notes on the slice: **two migrations, back up before deploying.**
   `20261124_103352_search_index` (the table, dated before the first data migration, D-103 rule) and
   `20261209_085200_queue_search_rebuild` (queues the job that fills it; `deploy/run-jobs.sh` runs it within 5 minutes).
   Nothing visible changes for visitors until slice 3. Locally the full unit run hung once in `media-storage.spec.ts`,
   which passed alone; CI runs everything.
+- Slice 3 (search page, D-121): branch `feat/step-10-search-page`. No migration. `/search`, the Search link and the
+  homepage search box under the hero.
 - Draft PR #106 holds the Steps 11 and 12 groundwork; not for approval until Step 10 is done.
 
 ## Exact next step
-Merge slice 2 (search index), back up, deploy; check the startup log shows both migrations and, after the next
-`run-jobs.sh` run, that no rebuild job is left failed. Then slice 3: the `/search` page (grouped results, excerpts,
-"Did you mean", the Search link live, homepage search box, axe, the 2-second check).
+Merge slice 3 and deploy; check `/search?q=consultation` live (groups, marked passages, links), "Did you mean" for
+`consultaton`, the homepage box and the Search link. Then slice 4: PDF text with `unpdf` (owner approved the library on
+2026-12-09), "No text: scanned" flag for staff.

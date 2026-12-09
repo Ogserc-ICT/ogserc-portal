@@ -1,6 +1,7 @@
 import { ContactSection } from '@/components/home/ContactSection'
 import { Events } from '@/components/home/Events'
 import { Hero } from '@/components/home/Hero'
+import { HomeSearch } from '@/components/home/HomeSearch'
 import { LatestUpdates } from '@/components/home/LatestUpdates'
 import { PublicNotices } from '@/components/home/PublicNotices'
 import { QuickServices } from '@/components/home/QuickServices'
@@ -13,7 +14,7 @@ import { listEvents } from '@/lib/events/store'
 import { listTenders } from '@/lib/tenders/store'
 import { groupTenders } from '@/lib/tenders/tenders'
 
-// Homepage sections in FR-WEB-02 order. Header and footer come from the layout. Everything comes
+// Homepage sections in FR-WEB-02 order, with the search box under the hero (D-121). Header and footer come from the layout. Everything comes
 // from the CMS (D-096): the slides and contact details from the site settings, the lists from News
 // and Announcements, published items only.
 // Tenders show only while one is open, and Events while one is upcoming (D-062, D-113, D-115).
@@ -32,6 +33,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+      <HomeSearch />
       <QuickServices />
       <LatestUpdates items={latestUpdates} />
       <PublicNotices items={notices} />
