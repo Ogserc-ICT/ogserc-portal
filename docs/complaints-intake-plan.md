@@ -1,6 +1,6 @@
 # Online complaint submission to the CCU (Phase 2, one feature)
 
-Approved by the owner on 2026-12-08, with changes (below). Decision: D-120. This is the only Phase 2 feature approved;
+Approved by the owner on 2026-12-08, with changes (below). Decision: D-121. This is the only Phase 2 feature approved;
 user accounts, complaint tracking, petitions, payments, the provider portal and the rest of Phase 2 and 3 stay out of
 scope (CLAUDE.md "Current scope").
 
@@ -11,7 +11,7 @@ NFR-SEC-12 and NFR-SEC-20, CLAUDE.md "Security and data rules".
 ## Owner's answers and changes (2026-12-08)
 1. The CCU project is the CCU's complaints app, a separate private repository (CCU staff's complaints register; Next.js, Drizzle, Postgres).
 2. The visitor gets a **web submission number** on screen at once; the CCU's **Schedule 2 reference** follows by email
-   once a CCU officer logs the complaint. **OGSERC must confirm this meets the Regulations** (D-120).
+   once a CCU officer logs the complaint. **OGSERC must confirm this meets the Regulations** (D-121).
 3. Email sending is undecided (D-059). The sender is chosen by environment settings so it can be swapped; the
    confirmation email waits for D-059. Until then the confirmation page tells the visitor to save their number.
 4. The form's switch stays **off** until OGSERC approves the Regulations **and** legal advice on hosting the data
@@ -76,7 +76,7 @@ NFR-SEC-12 and NFR-SEC-20, CLAUDE.md "Security and data rules".
   access control. NFR-SEC-12's security review before launch.
 
 ## Slices (branch `feat/complaints-intake` for slice 1; one branch and pull request each)
-1. **Docs and scope change** (this plan, D-120, CLAUDE.md, SRS, RUNBOOK Section 11, STATUS). No code.
+1. **Docs and scope change** (this plan, D-121, CLAUDE.md, SRS, RUNBOOK Section 11, STATUS). No code.
 2. **Form settings, form and confirmation page**, behind the switch (off: `/consumer-complaint/submit` shows "This
    section is being prepared"). Outbox collection, validation, spam protection, rate limits, submission number.
 3. **Private uploads.**
