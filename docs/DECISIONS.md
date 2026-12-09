@@ -1995,3 +1995,13 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 - The seed publishes placeholder text for Tariff & Metering Information and Consumer Education, and leaves Useful Links out, so both states can be reviewed.
 
 **Tested:** `tests/e2e/resources-pages.spec.ts` (each menu link; unpublished: "being prepared", noindex, not in the sitemap; axe and no sideways scrolling at 360px and desktop; other `/resources/` addresses 404); `tests/e2e-db/content-collections.spec.ts` (a published page with two sections and a newer draft, and a draft page: the text, the "On this page" link, the related pages, the sitemap; the draft stays "being prepared" and the newer draft's words never show). The Consumer Complaint tests cover the shared component.
+
+## D-119 The FAQs page: published questions grouped by topic, one anchor per question (2026-12-09)
+
+**Decision (Step 10 slice 1, `docs/step-10-plan.md`, owner's answer to question 3):** `/faqs` goes live before search, so FAQ results have a page to link to, and the utility bar's FAQs link and the homepage quick service stop going to "being prepared".
+- **Content:** published FAQs only, read as a visitor (`overrideAccess: false`, D-049), so a draft question, and a newer draft of a published answer, never show. Staff add and edit questions in the existing FAQs collection (D-093); no schema change and no migration.
+- **Layout:** questions grouped under the topic staff type in (topics differing only in case or spaces are one topic); topics in the order of their first question, questions by their order number, then by wording. A "Topics" list links to each topic when there are two or more. Every answer is on the page, with no JavaScript and no accordion, so it prints, reads in any browser and can be found with the browser's own find.
+- **Anchors:** each question's heading has the id `faq-<id>` (from the record, so rewording a question keeps its link); search links to `/faqs#faq-<id>`.
+- **Empty:** "No questions have been published yet." The page is in the sitemap like the other list pages. Nothing is invented: OGSERC supplies the questions; the seed has clearly marked samples.
+
+**Tested:** `tests/unit/faqs.spec.ts` (grouping, ordering, merged topics, safe unique anchors); `tests/e2e/faqs.spec.ts` (empty page, axe and no sideways scrolling at 360px and desktop, header and homepage links); `tests/e2e/mobile-drawer.spec.ts` (the drawer's FAQs link opens `/faqs`); `tests/e2e-db/content-collections.spec.ts` (two published questions in order under their topic, the anchor, the sitemap; a draft question and a newer draft answer never show).

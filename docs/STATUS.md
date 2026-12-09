@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -156,8 +156,16 @@ Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
   Each is a Pages entry (`tariff-and-metering`, `consumer-education`, `useful-links`). OGSERC to supply the words.
   **Step 9 complete.**
 - Footer fix (branch `fix/footer-news-link`): the footer's "News & Updates" link went to "being prepared" although News
-  has been live since D-068; it now opens `/media-center/news`.
+  has been live since D-068; it now opens `/media-center/news`. PR #104 merged and deployed 2026-12-08.
+
+## Step 10 notes
+- Plan approved 2026-12-09 (`docs/step-10-plan.md`, PR #105) with the recommended answer to all four questions: PDF text
+  with `unpdf` (scans flagged, no OCR), "Did you mean …?" from Postgres (no `pg_trgm`), `/faqs` first, and the utility
+  bar's Search link opening `/search` plus a homepage search box.
+- Slice 1 (FAQs page, D-119): branch `feat/step-10-faqs-page`. No migration. Locally the browser tests could not start
+  because the development database is behind on migrations (see "Waiting on the owner"); CI runs them.
+- Draft PR #106 holds the Steps 11 and 12 groundwork; not for approval until Step 10 is done.
 
 ## Exact next step
-Merge the footer fix and deploy. Then Step 10: site-wide search including PDF text. Read the SRS search requirements,
-propose a plan (`docs/step-10-plan.md`) and wait for the owner's approval before building.
+Merge slice 1 (FAQs page) and deploy; check `/faqs` live (empty text, utility bar and quick service links). Then slice 2:
+the search index (hidden collection, hooks, backfill migration, `tsvector` column and index, "draft never indexed" tests).
