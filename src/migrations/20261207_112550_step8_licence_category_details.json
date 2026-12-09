@@ -11747,6 +11747,143 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.search_index": {
+      "name": "search_index",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "enum_search_index_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date": {
+          "name": "date",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body": {
+          "name": "body",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "search_index_key_idx": {
+          "name": "search_index_key_idx",
+          "columns": [
+            {
+              "expression": "key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "search_index_kind_idx": {
+          "name": "search_index_kind_idx",
+          "columns": [
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "search_index_updated_at_idx": {
+          "name": "search_index_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "search_index_created_at_idx": {
+          "name": "search_index_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.e2e_drafts": {
       "name": "e2e_drafts",
       "schema": "",
@@ -12706,6 +12843,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "search_index_id": {
+          "name": "search_index_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "e2e_drafts_id": {
           "name": "e2e_drafts_id",
           "type": "integer",
@@ -13029,6 +13172,21 @@
           "method": "btree",
           "with": {}
         },
+        "payload_locked_documents_rels_search_index_id_idx": {
+          "name": "payload_locked_documents_rels_search_index_id_idx",
+          "columns": [
+            {
+              "expression": "search_index_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "payload_locked_documents_rels_e2e_drafts_id_idx": {
           "name": "payload_locked_documents_rels_e2e_drafts_id_idx",
           "columns": [
@@ -13286,6 +13444,19 @@
           "tableTo": "rate_limits",
           "columnsFrom": [
             "rate_limits_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_search_index_fk": {
+          "name": "payload_locked_documents_rels_search_index_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "search_index",
+          "columnsFrom": [
+            "search_index_id"
           ],
           "columnsTo": [
             "id"
@@ -17063,6 +17234,23 @@
         "e2e-drafts"
       ]
     },
+    "public.enum_search_index_kind": {
+      "name": "enum_search_index_kind",
+      "schema": "public",
+      "values": [
+        "instrument",
+        "tariff",
+        "licencee",
+        "news",
+        "notice",
+        "report",
+        "faq",
+        "tender",
+        "event",
+        "gallery",
+        "page"
+      ]
+    },
     "public.enum_e2e_drafts_status": {
       "name": "enum_e2e_drafts_status",
       "schema": "public",
@@ -17084,6 +17272,7 @@
       "schema": "public",
       "values": [
         "inline",
+        "rebuildSearchIndex",
         "schedulePublish"
       ]
     },
@@ -17100,6 +17289,7 @@
       "schema": "public",
       "values": [
         "inline",
+        "rebuildSearchIndex",
         "schedulePublish"
       ]
     },

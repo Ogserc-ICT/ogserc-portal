@@ -167,8 +167,13 @@ Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for
 - Plan approved 2026-12-09 (`docs/step-10-plan.md`, PR #105) with the recommended answer to all four questions: PDF text
   with `unpdf` (scans flagged, no OCR), "Did you mean …?" from Postgres (no `pg_trgm`), `/faqs` first, and the utility
   bar's Search link opening `/search` plus a homepage search box.
-- Slice 1 (FAQs page, D-119): branch `feat/step-10-faqs-page`. No migration. Locally the browser tests could not start
-  because the development database is behind on migrations (see "Waiting on the owner"); CI runs them.
+- Slice 1 (FAQs page, D-119): PR #107 merged with the plan (#105), deployed and checked live 2026-12-09 (`/faqs` empty
+  text, three links on the homepage, sitemap).
+- Slice 2 (search index, D-120): branch `feat/step-10-search-index`. **Two migrations: back up before deploying.**
+  `20261124_103352_search_index` (the table, dated before the first data migration, D-103 rule) and
+  `20261209_085200_queue_search_rebuild` (queues the job that fills it; `deploy/run-jobs.sh` runs it within 5 minutes).
+  Nothing visible changes for visitors until slice 3. Locally the full unit run hung once in `media-storage.spec.ts`,
+  which passed alone; CI runs everything.
 - Draft PR #106 holds the Steps 11 and 12 groundwork; not for approval until Step 10 is done.
 
 ## Online complaint submission (Phase 2 exception, D-121)
@@ -181,5 +186,6 @@ Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for
   pull request in that repository, with slice 4. The confirmation email waits for D-059.
 
 ## Exact next step
-Merge slice 1 (FAQs page) and deploy; check `/faqs` live (empty text, utility bar and quick service links). Then slice 2:
-the search index (hidden collection, hooks, backfill migration, `tsvector` column and index, "draft never indexed" tests).
+Merge slice 2 (search index), back up, deploy; check the startup log shows both migrations and, after the next
+`run-jobs.sh` run, that no rebuild job is left failed. Then slice 3: the `/search` page (grouped results, excerpts,
+"Did you mean", the Search link live, homepage search box, axe, the 2-second check).
