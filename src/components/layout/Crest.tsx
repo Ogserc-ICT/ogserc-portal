@@ -1,6 +1,7 @@
 import Image from 'next/image'
 
-import crest from '../../../public/brand/ogun-state-crest.png'
+// Pre-sized at twice the largest display size (64px tall), because the VPS serves images as they are (D-056, D-127).
+import crest from '@/assets/brand/ogun-state-crest-128.png'
 
 /** The Ogun State crest beside the OGSERC logo (SRS 2.4): 40px tall on phones, 64px from lg. */
 export function Crest() {

@@ -197,8 +197,11 @@ Updated 2026-12-10 (evening). Plan for Step 11: `docs/step-11-plan.md` (PR #106)
   GovernmentOrganization (home), NewsArticle and BreadcrumbList (NERC story), DigitalDocument and BreadcrumbList (Order 002),
   no errors or warnings. Google's Rich Results Test needs a browser: the owner can run it (no events published yet).
 - Slice 3 (link-preview images, D-126): branch `feat/step-11-social-images`. No migration. Stories, notices (first flyer),
-  galleries and reports preview with their own image; events keep the site image (no image field).
+  galleries and reports preview with their own image; events keep the site image (no image field). PR #115 merged, deployed and checked live 2026-12-10 (meeting notice previews with its poster).
+- Slice 4 (performance, D-127): branch `feat/step-11-performance`. No migration. Lighthouse baseline in D-127 (PageSpeed's API needs
+  a key, so Lighthouse via `npx` as in D-041). Small brand images in the header (about 268 KB less per page) and a day's cache
+  for CMS images. Photo pages stay slow until the server can resize photos (D-056). Re-measure after deploying.
 
 ## Exact next step
-Merge slice 3 (link-preview images) and deploy (no migration); check the meeting notice's preview, for example by pasting
-its link into WhatsApp. Then Step 11 slice 4: performance (PageSpeed Insights by hand, D-041 method for JavaScript).
+Merge slice 4 (performance) and deploy (no migration); re-run Lighthouse on the live site and add the numbers to D-127.
+Then Step 11 slice 5: accessibility pass (manual keyboard and screen-reader walk-through, `docs/accessibility-review.md`).

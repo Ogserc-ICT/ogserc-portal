@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ChristmasHat } from '@/components/layout/ChristmasHat'
 import { isChristmasSeason } from '@/lib/season'
 
-import wordmark from '../../../public/brand/ogserc-wordmark.png'
+import wordmark from '@/assets/brand/ogserc-wordmark-96.png' // twice its largest display size (D-127)
 
 /**
  * The OGSERC wordmark beside the commission's full name (SRS 2.4). The name is live text, so it

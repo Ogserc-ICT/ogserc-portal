@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon'
 import { footerQuickLinks, legalLinks } from '@/lib/navigation'
 import { contactDetails as readContactDetails, phoneHref } from '@/lib/cms/content'
 
-import wordmark from '../../../public/brand/ogserc-wordmark.png'
+import wordmark from '@/assets/brand/ogserc-wordmark-96.png' // twice its largest display size (D-127)
 import './footer-grid.css'
 
 const footerLink = 'underline-offset-4 hover:underline'

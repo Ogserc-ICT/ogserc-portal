@@ -26,3 +26,23 @@ test('the published crest file carries no metadata', async ({ request }) => {
     icc: false,
   })
 })
+
+test('the header loads small display copies of the crest and wordmark (D-127)', async ({ page }) => {
+  const sizes = new Map<string, number>()
+  page.on('response', async (response) => {
+    const url = response.url()
+    if (/ogun-state-crest|ogserc-wordmark/.test(url)) sizes.set(url, (await response.body()).length)
+  })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  expect(sizes.size, 'crest and wordmark requested').toBeGreaterThanOrEqual(2)
+  for (const [url, bytes] of sizes) expect(bytes, url).toBeLessThan(30 * 1024)
+})
+
+test('CMS images may be cached by browsers for a day (D-127)', async ({ request }) => {
+  const html = await (await request.get('/media-center/news/ogserc-visits-nerc')).text()
+  const image = html.match(/<meta property="og:image" content="[^"]*?(\/api\/media\/file\/[^"]+)"/)?.[1]
+  expect(image, 'the story has an image').toBeTruthy()
+  const response = await request.get(image!)
+  expect(response.status()).toBe(200)
+  expect(response.headers()['cache-control']).toBe('public, max-age=86400, stale-while-revalidate=604800')
+})
