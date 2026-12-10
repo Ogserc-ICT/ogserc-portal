@@ -2227,3 +2227,17 @@ Search's SEO 69 is its deliberate `noindex` (D-121). Homepage JavaScript, D-041'
 **Why:** OGSERC needs operators to register before the deadline, and the design draws this notice. Making it a CMS switch lets staff use it for this deadline and later ones, without a developer.
 
 **Trade-off:** a dialog that opens by itself interrupts visitors. The once-per-session limit, the reduced-motion rule and the pill keep the interruption small.
+
+## D-134 The designer's Santa hat replaces the drawn one (2026-12-10)
+
+**Decision (owner, 2026-12-10):** The Christmas hat on the header wordmark (D-114) becomes the designer's hat from the Figma redesign: a photographic Santa hat, mirrored so the pom-pom hangs on the left and tilted 8° anticlockwise, sitting on the "O". This supersedes D-114's drawn SVG and colour, and D-128's note that the hat was unchanged. When it shows (1 December to 6 January, Lagos date, `isChristmasSeason`) does not change.
+
+- **Image:** the designer's source image is `public/brand/santa-hat.png` (700×473, transparent). `scripts/brand-display-images.mjs` mirrors and rotates it, then makes the display copy `src/assets/brand/santa-hat-66.png` (89×66, 3.8 KB, no metadata): twice its largest display size, as for the other brand images (D-127). The transform was found by matching Figma's own render of the layer (mean squared difference 42, against over 25,000 without the mirror).
+- **Placement:** absolutely positioned in percentages of the wordmark, measured from the designer's frame: 20.5% of its width, 5.7% left of its left edge, its top 37% of the wordmark's height above it. The header keeps its size, nothing shifts, and it scales with the wordmark (32px tall on phones, 48px from 640px).
+- **Decorative only:** empty alt text, `aria-hidden`, no pointer events, not draggable. Loaded eagerly (3.8 KB), so it never pops in after the logo.
+- **Theme colour `festive` removed:** only the drawn hat used it.
+- **Source:** the owner supplied it from the designer's Figma file. Its original source and licence are TO CONFIRM with the designer (`docs/ASSET-CREDITS.md`).
+
+**Why:** the owner prefers the designer's hat.
+
+**Tested:** `tests/e2e/christmas-hat.spec.ts` (in season: one hat image, empty alt, `aria-hidden`, no pointer events, loaded, about 20.5% of the wordmark's width, over its left end and above it; out of season: none); `tests/unit/brand-images.spec.ts` (66px tall, under 30 KB, no metadata). Placement compared by eye with the Figma export at 2× on dark and light backgrounds.
