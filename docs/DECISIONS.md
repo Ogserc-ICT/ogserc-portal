@@ -2073,3 +2073,20 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 **Not covered:** DejaVu Sans (Linux without Liberation): next/font ships no metrics for it, and desktop Linux with Chrome has Liberation. Devices with none of these fonts still fall back to the system font, as before.
 
 **Tested:** `tests/e2e/font-fallback.spec.ts` blocks the web font and compares the widths of three sample lines at 400, 600 and 700 with and without Public Sans: each must be within 5%, and one of our fallback faces must be in use (with the old setup this fails on Linux, where no fallback face loads). Measured width ratios, fallback over Public Sans: Windows (Arial) 1.003 to 1.038 regular, 0.995 to 1.027 bold; Linux in CI (Liberation Sans) 0.986 to 1.031 regular, 0.954 to 0.996 bold. Headless Chrome on Linux rounds each glyph's advance to whole pixels at 16px: nudging the bold `size-adjust` by 1% left the Linux widths unchanged to three decimals while Windows moved by 1%, so the Linux spread is partly rounding and the computed values stand. The CI log line `[font-fallback]` prints the ratios and each fallback face's load status (on Linux both Arial-family faces load; the Roboto faces stay unloaded).
+
+## D-125 Structured data for search engines: the Commission, breadcrumbs, news, events and documents (2026-12-10)
+
+**Requirement:** SRS NFR SEO asks for "structured data for documents and news"; the Step 11 plan adds the organisation, events and breadcrumbs.
+
+**Decision:** schema.org JSON-LD, built in `src/lib/structured-data.ts` from values the pages already show (all from the CMS or the site's own address, never invented), and written by `src/components/seo/JsonLd.tsx`:
+
+- **Homepage:** `GovernmentOrganization`: name, "OGSERC", address, logo, phone, email, address and social accounts from Site Settings. A value the settings do not hold is left out, not filled in.
+- **Every page with breadcrumbs:** a `BreadcrumbList` from the same trail, emitted by `Breadcrumbs.tsx`, so every inner page has one without per-page code. Crumbs without an address (section headings such as "Media Center") are skipped; the current page comes last, without an address.
+- **News stories:** `NewsArticle`: headline, summary, dates, lead photo, with the Commission as author and publisher.
+- **Events:** `Event`: dates, venue as the location (in person), and the Commission as organiser.
+- **Documents:** `DigitalDocument`: title, reference (`identifier`), publication date, version, status as `creativeWorkStatus` ("Published", "Superseded", "Revoked", as the page shows it), and the file as a `MediaObject` with its type. Not `Legislation`: guidelines, standards and consultation papers are not legislation, and one type keeps it simple.
+- **Addresses** are absolute, from `SITE_URL` (`absoluteUrl`), like the sitemap.
+- **Safety:** the JSON is serialised with `<` escaped (Next.js's JSON-LD guide), so a CMS value such as `</script>` cannot end the element; this is the only reason `dangerouslySetInnerHTML` is acceptable there. A `type="application/ld+json"` block is data, never run, so step 12's strict Content Security Policy does not need to allow it.
+- **No new dependency** (`schema-dts` would only add types).
+
+**Tested:** `tests/unit/structured-data.spec.ts` (escaping, breadcrumbs skipping crumbs without an address, empty settings left out, story, event without an end time, document status and file); `tests/e2e/seo.spec.ts` checks that every sitemap page's structured data parses, uses only this site's addresses, and (except the homepage) has a breadcrumb trail starting at Home, and that the homepage, a news story and an order carry the expected types. Check in Google's Rich Results Test after deploying.

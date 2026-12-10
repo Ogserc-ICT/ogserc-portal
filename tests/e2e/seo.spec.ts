@@ -9,6 +9,25 @@ const metaContent = (html: string, attr: 'name' | 'property', key: string) =>
 
 const canonicalOf = (html: string) => html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
 
+type JsonLd = Record<string, unknown>
+
+/** Every structured data block on a page, parsed (D-125). */
+const jsonLdOf = (html: string): JsonLd[] =>
+  [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
+    (m) => JSON.parse(m[1]) as JsonLd,
+  )
+
+const ofType = (blocks: JsonLd[], type: string) => blocks.find((block) => block['@type'] === type)
+
+/** Addresses in structured data that point at this site (keys whose values are our own pages or files). */
+const OWN_URL_KEYS = new Set(['url', 'item', '@id', 'logo', 'image', 'contentUrl', 'mainEntityOfPage'])
+function ownUrls(value: unknown, key = ''): string[] {
+  if (typeof value === 'string') return OWN_URL_KEYS.has(key) ? [value] : []
+  if (Array.isArray(value)) return value.flatMap((v) => ownUrls(v, key))
+  if (value && typeof value === 'object') return Object.entries(value).flatMap(([k, v]) => ownUrls(v, k))
+  return []
+}
+
 const sitemapUrls = async (request: import('@playwright/test').APIRequestContext) => {
   const response = await request.get('/sitemap.xml')
   expect(response.status()).toBe(200)
@@ -52,7 +71,31 @@ test.describe('Search engines', () => {
       expect(metaContent(html, 'name', 'robots') ?? '', path).not.toContain('noindex')
       expect(canonicalOf(html), path).toBe(url)
       expect(metaContent(html, 'property', 'og:url'), path).toBe(url)
+
+      const blocks = jsonLdOf(html)
+      for (const own of ownUrls(blocks)) expect(own, `${path}: structured data address`).toMatch(new RegExp(`^${siteUrl}(/|#|$)`))
+      if (path !== '/') {
+        const trail = ofType(blocks, 'BreadcrumbList')?.itemListElement as JsonLd[] | undefined
+        expect(trail?.[0]?.item, `${path}: breadcrumb structured data starts at Home`).toBe(siteUrl)
+      }
     }
+  })
+
+  test('structured data describes the Commission, news stories and documents', async ({ request }) => {
+    const home = jsonLdOf(await (await request.get('/')).text())
+    expect(ofType(home, 'GovernmentOrganization')).toMatchObject({ name: 'Ogun State Electricity Regulatory Commission', alternateName: 'OGSERC', url: siteUrl })
+
+    const urls = await sitemapUrls(request)
+    const story = urls.find((url) => url.startsWith(`${siteUrl}/media-center/news/`))!
+    const article = ofType(jsonLdOf(await (await request.get(story.slice(siteUrl.length))).text()), 'NewsArticle')
+    expect(article).toMatchObject({ url: story, publisher: { name: 'Ogun State Electricity Regulatory Commission' } })
+    expect(article?.headline).toBeTruthy()
+    expect(article?.datePublished).toBeTruthy()
+
+    const order = urls.find((url) => url.includes('/orders-and-directives/'))!
+    const doc = ofType(jsonLdOf(await (await request.get(order.slice(siteUrl.length))).text()), 'DigitalDocument')
+    expect(doc).toMatchObject({ url: order, encoding: { encodingFormat: 'application/pdf' } })
+    expect(['Published', 'Superseded', 'Revoked']).toContain(doc?.creativeWorkStatus)
   })
 
   test('pages carry a link preview with title, description and image', async ({ request }) => {

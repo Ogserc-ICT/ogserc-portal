@@ -9,6 +9,7 @@ import { PdfPreview } from '@/components/documents/PdfPreview'
 import { StatusBadge } from '@/components/documents/StatusBadge'
 import { StatusNotice } from '@/components/documents/StatusNotice'
 import { PageBand } from '@/components/layout/PageBand'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { buttonClasses } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
@@ -17,6 +18,7 @@ import { consultationDocuments, documentHref, fileSummary } from '@/lib/document
 import type { DocumentLink, RegulatoryDocument } from '@/lib/documents/types'
 import { formatDate } from '@/lib/format-date'
 import { hrefFor, routes } from '@/lib/navigation'
+import { regulatoryDocument } from '@/lib/structured-data'
 
 type Category = { label: string; path: string }
 
@@ -214,6 +216,7 @@ function ConsultationFiles({
 export function DocumentDetail({ doc, category }: { doc: RegulatoryDocument; category: Category }) {
   return (
     <>
+      <JsonLd data={regulatoryDocument(doc, documentHref(doc))} />
       <PageBand
         breadcrumbs={[
           {

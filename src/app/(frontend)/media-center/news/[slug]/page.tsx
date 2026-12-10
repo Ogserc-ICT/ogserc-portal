@@ -10,9 +10,11 @@ import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
 import { RichText } from '@/components/content/RichText'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { findStory, storyPhotos } from '@/lib/cms/content'
 import { formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
+import { newsArticle } from '@/lib/structured-data'
 import type { News } from '@/payload-types'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -41,6 +43,16 @@ export default async function NewsArticlePage({ params }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={newsArticle({
+          title: article.title,
+          summary: article.summary,
+          path: `${routes.news.path}/${article.slug ?? ''}`,
+          publishedDate: article.publishedDate,
+          updatedAt: article.updatedAt,
+          imagePaths: photos.slice(0, 1).map((photo) => photo.full.src),
+        })}
+      />
       <PageBand
         breadcrumbs={[
           { label: 'Media Center' },
@@ -74,7 +86,10 @@ export default async function NewsArticlePage({ params }: Props) {
               />
             ) : null}
 
-            <RichText data={article.body} className="space-y-6 p-5 text-lg leading-relaxed sm:p-8" />
+            <RichText
+              data={article.body}
+              className="space-y-6 p-5 text-lg leading-relaxed sm:p-8"
+            />
 
             {gallery.length > 0 ? (
               <section
