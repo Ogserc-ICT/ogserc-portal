@@ -55,7 +55,7 @@ async function main(): Promise<void> {
     fail(`DATABASE_URL (${describeDatabase(connectingTo)}) is not the test database (${describeDatabase(target)}).`)
   }
 
-  const [{ getPayload }, { default: config }, { connectedDatabase }, { sql }] = await Promise.all([
+  const [{ createLocalReq, getPayload }, { default: config }, { connectedDatabase }, { sql }] = await Promise.all([
     import('payload'),
     import('../../src/payload.config'),
     import('../../src/lib/startup'),
@@ -65,13 +65,17 @@ async function main(): Promise<void> {
   const live = await connectedDatabase(payload)
   if (!sameDatabase(live, target)) fail(`The live connection is ${describeDatabase(live)}. Nothing was read.`)
   const scope = { overrideAccess: true, depth: 0 } as const
+  // Jobs run as on the live server, where deploy/run-jobs.sh starts them through the REST endpoint:
+  // the job's request says REST, which once capped its queries at 10 rows (D-123).
+  const jobReq = await createLocalReq({}, payload)
+  jobReq.payloadAPI = 'REST'
   const result: ProbeResult = { rows: {}, matches: [] }
 
   if (mode === 'rebuild') {
     await payload.delete({ collection: 'search-index', where: { key: { in: [...keys, STALE_KEY] } }, ...scope })
     await payload.create({ collection: 'search-index', data: { key: STALE_KEY, kind: 'news', title: '[Test] gone', path: '/media-center/news/gone' }, ...scope })
     const job = await payload.jobs.queue({ task: 'rebuildSearchIndex', input: {} })
-    const run = await payload.jobs.runByID({ id: job.id })
+    const run = await payload.jobs.runByID({ id: job.id, req: jobReq })
     result.jobSucceeded = (run.jobStatus as Record<string, { status?: string }> | undefined)?.[String(job.id)]?.status === 'success'
     const { totalDocs } = await payload.find({ collection: 'search-index', where: { key: { equals: STALE_KEY } }, limit: 1, ...scope })
     result.staleRemoved = totalDocs === 0
@@ -81,7 +85,7 @@ async function main(): Promise<void> {
     // Parameterised. Straight to the table: through Payload, the upload hook keeps the stored text.
     await payload.db.drizzle.execute(sql`update document_files set text_status = null, search_text = null where id = ${fileId}`)
     const job = await payload.jobs.queue({ task: 'extractFileText', input: {} })
-    const run = await payload.jobs.runByID({ id: job.id })
+    const run = await payload.jobs.runByID({ id: job.id, req: jobReq })
     result.jobSucceeded = (run.jobStatus as Record<string, { status?: string }> | undefined)?.[String(job.id)]?.status === 'success'
     const file = await payload.findByID({ collection: 'document-files', id: fileId, ...scope })
     result.textStatus = file.textStatus ?? null
