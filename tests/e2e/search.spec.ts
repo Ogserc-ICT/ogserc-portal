@@ -74,7 +74,11 @@ test('empty, too short and unmatched searches each say what to do', async ({ pag
 test('search operators and odd characters are only words', async ({ page }) => {
   const response = await page.goto(`/search?q=${encodeURIComponent("consultation:* | !') -- <script>")}`)
   expect(response?.status()).toBe(200)
-  await expect(page.locator('main script')).toHaveCount(0)
+  // Structured data blocks (D-125) are data, never run; any other script would be injected.
+  await expect(page.locator('main script:not([type="application/ld+json"])')).toHaveCount(0)
+  for (const block of await page.locator('script[type="application/ld+json"]').allTextContents()) {
+    expect(block).not.toContain('<')
+  }
 })
 
 test('a search answers within 2 seconds (FR-SRCH-03)', async ({ request }) => {
