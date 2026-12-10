@@ -10,8 +10,9 @@ const SAMPLES = [
   'Consumer Complaint · Licences · Energy Caps · Media Center',
 ]
 
-// Average-width matching cannot be exact for every string: measured lines vary by up to about 4%
-// between Windows and Linux (D-124). An unmatched system font is about 14% wider (D-032).
+// Average-width matching cannot be exact for every string (up to 3.8% on Windows), and headless
+// Chrome on Linux rounds each glyph's advance to whole pixels, adding a little more (D-124).
+// An unmatched system font is about 14% wider (D-032).
 const TOLERANCE = 0.05
 
 type Measurement = { family: string; weight: number; width: number }
