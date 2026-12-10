@@ -42,6 +42,16 @@ async function measureSamples(page: Page): Promise<Measurement[]> {
   )
 }
 
+// Every fallback face with its weight and load status ("error" means the local font is missing).
+async function fallbackFaces(page: Page): Promise<string> {
+  return page.evaluate(() =>
+    [...document.fonts]
+      .filter((f) => f.family.includes('Fallback'))
+      .map((f) => `${f.family.replace(/"/g, '')} ${f.weight} ${f.status}`)
+      .join('; '),
+  )
+}
+
 async function loadedFamilies(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
@@ -66,6 +76,7 @@ test.describe('Font fallback', () => {
     await blocked.goto('/')
     const actual = await measureSamples(blocked)
     const families = await loadedFamilies(blocked)
+    console.log(`[font-fallback] ${await fallbackFaces(blocked)}`)
     await blocked.context().close()
 
     expect(families, 'the web font should be blocked').not.toContain('Public Sans')
