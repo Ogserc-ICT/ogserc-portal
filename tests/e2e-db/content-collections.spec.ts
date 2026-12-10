@@ -688,3 +688,41 @@ test.describe('Resources text pages (D-118)', () => {
     }
   })
 })
+
+test.describe('FAQs page (D-119)', () => {
+  test('published questions show grouped by topic with anchors; drafts and newer draft words never show', async ({ page }) => {
+    test.setTimeout(180_000)
+    const topic = `[Test] topic ${unique()}`
+    const create = async (title: string, order: number, state: 'published' | 'draft') => {
+      const response = await publisher.post(`/api/faqs?depth=0${state === 'draft' ? '&draft=true' : ''}`, {
+        data: { title, answer: text(`[Test] answer to ${title}`), topic, order, _status: state },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return (await response.json()).doc as { id: number; title: string }
+    }
+    const second = await create(`[Test] second question ${unique()}`, 20, 'published')
+    const first = await create(`[Test] first question ${unique()}`, 10, 'published')
+    const draft = await create(`[Test] draft question ${unique()}`, 5, 'draft')
+    const secret = `[Test] unpublished answer words ${unique()}`
+    const edit = await publisher.patch(`/api/faqs/${first.id}?depth=0&draft=true`, { data: { answer: text(secret), _status: 'draft' } })
+    expect(edit.status(), await edit.text()).toBe(200)
+
+    try {
+      const html = await (await visitor.get('/faqs')).text()
+      expect(html).toContain(topic)
+      expect(html.indexOf(first.title)).toBeLessThan(html.indexOf(second.title))
+      expect(html).toContain(`[Test] answer to ${first.title}`)
+      for (const words of [draft.title, secret]) expect(html, words).not.toContain(words)
+
+      const sitemap = await (await visitor.get('/sitemap.xml')).text()
+      expect(sitemap).toContain('/faqs<')
+
+      await page.setExtraHTTPHeaders(visitorAddress())
+      await page.goto(`/faqs#faq-${second.id}`)
+      await expect(page.locator(`#faq-${second.id}`)).toHaveText(second.title)
+      await expect(page.getByRole('heading', { level: 2, name: topic })).toBeVisible()
+    } finally {
+      for (const { id } of [first, second, draft]) await admin.delete(`/api/faqs/${id}`)
+    }
+  })
+})

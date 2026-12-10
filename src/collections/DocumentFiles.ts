@@ -1,9 +1,19 @@
 import path from 'path'
-import { type CollectionBeforeOperationHook, type CollectionConfig, ValidationError } from 'payload'
+import {
+  type CollectionAfterChangeHook,
+  type CollectionBeforeChangeHook,
+  type CollectionBeforeOperationHook,
+  type CollectionConfig,
+  type FieldAccess,
+  ValidationError,
+} from 'payload'
 
-import { allowAll, isEditorOrAbove, isPublisherOrAbove, userCan } from '../access'
+import { allowAll, isEditorOrAbove, isPublisherOrAbove, isStaffUser, userCan } from '../access'
 import { PUBLIC_READ } from '../access/two-factor'
 import { uploadAuditHooks } from '../lib/audit/hooks'
+import { FILE_TEXT_FROM_JOB, TEXT_STATUSES, fileText } from '../lib/search/pdf-text'
+import { MAX_BODY_CHARS } from '../lib/search/entries'
+import { syncItemsUsingFile } from '../lib/search/sync'
 import { DOCUMENT_MIME_TYPES, documentUploadProblem } from '../lib/uploads/document-signature'
 import { MAX_DOCUMENT_BYTES } from '../lib/uploads/limits'
 
@@ -28,6 +38,30 @@ export const acceptOnlyRealDocuments: CollectionBeforeOperationHook = ({ args, o
 }
 
 /**
+ * Reads the text of each newly uploaded file for the site search (FR-SRCH-04, D-122): a PDF's text
+ * layer, or its status when it has none. Runs only when a file arrives, so editing a title costs
+ * nothing.
+ */
+const readUploadedText: CollectionBeforeChangeHook = async ({ context, data, originalDoc, req }) => {
+  if (req.file?.data?.length) {
+    const { status, text } = await fileText(new Uint8Array(req.file.data))
+    return { ...data, textStatus: status, searchText: text }
+  }
+  // The text-reading job sets them for older files; nobody else can, whatever a request sends.
+  if (context[FILE_TEXT_FROM_JOB] === true) return data
+  return { ...data, textStatus: originalDoc?.textStatus ?? null, searchText: originalDoc?.searchText ?? null }
+}
+
+/** When a file's text changes, the published items that use it are searched with the new text. */
+const reindexItemsUsingFile: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
+  if ((doc.searchText ?? null) !== (previousDoc?.searchText ?? null)) await syncItemsUsingFile(req.payload, doc.id, req)
+  return doc
+}
+
+/** Only staff see what was read from a file; visitors download the file itself. */
+const staffOnly: FieldAccess = ({ req }) => isStaffUser(req.user)
+
+/**
  * The files of regulatory documents, reports and other downloads (FR-DOC-02, FR-REP-02). Public from
  * the moment they are uploaded, before the item that uses them is published (owner, D-089): staff
  * must never upload anything confidential. Images go in Media.
@@ -37,7 +71,7 @@ export const DocumentFiles: CollectionConfig = {
   labels: { singular: 'Document file', plural: 'Document files' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'filename', 'filesize', 'updatedAt'],
+    defaultColumns: ['title', 'filename', 'textStatus', 'filesize', 'updatedAt'],
     description:
       'PDF, Word (.docx) and Excel (.xlsx) files, up to 25 MB. Anyone with a file\'s address can open it as soon as it is uploaded, so never upload anything confidential.',
   },
@@ -51,7 +85,8 @@ export const DocumentFiles: CollectionConfig = {
   },
   hooks: {
     beforeOperation: [acceptOnlyRealDocuments],
-    afterChange: [fileAudit.afterChange],
+    beforeChange: [readUploadedText],
+    afterChange: [fileAudit.afterChange, reindexItemsUsingFile],
     afterDelete: [fileAudit.afterDelete],
   },
   fields: [
@@ -65,6 +100,22 @@ export const DocumentFiles: CollectionConfig = {
       required: true,
       admin: { description: 'For staff, to find the file. The public sees the title of the item that uses it.' },
     },
+    {
+      name: 'textStatus',
+      label: 'Searchable text',
+      type: 'select',
+      index: true,
+      options: TEXT_STATUSES.map(({ value, label }) => ({ value, label })),
+      access: { read: staffOnly },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'Read from the file when it is uploaded. "No text: scanned" means the site search cannot read this PDF: replace it with a PDF that has text (for example one saved from Word, not scanned).',
+      },
+    },
+    // The text itself: searched with every published item that uses the file (D-122). Not shown.
+    { name: 'searchText', type: 'textarea', maxLength: MAX_BODY_CHARS, access: { read: staffOnly }, admin: { hidden: true } },
   ],
   upload: {
     // Local folder in development and tests (a subfolder of MEDIA_DIR when that is set, so the

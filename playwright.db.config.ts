@@ -67,6 +67,7 @@ export default defineConfig({
     { name: 'energy-caps', testMatch: 'energy-caps.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'forms-cms', testMatch: 'forms-cms.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'content-collections', testMatch: 'content-collections.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
+    { name: 'search-index', testMatch: 'search-index.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     {
       name: 'document-files',
       testMatch: 'document-files.spec.ts',

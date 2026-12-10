@@ -5,12 +5,15 @@ import { guardPublishedContent } from '../../access/guard-published-content'
 import { PUBLIC_READ, publicOrTwoFactor } from '../../access/two-factor'
 import type { AuditTargetType } from '../../lib/audit/actions'
 import { contentAuditHooks } from '../../lib/audit/content-hooks'
+import { isSearchable } from '../../lib/search/entries'
+import { searchIndexHooks } from '../../lib/search/sync'
 
 // The shared setup for every content collection (Step 4 plan, D-090), so the rules are written once:
 //  - drafts, saved automatically while someone types, so work survives a sign-out (D-089);
 //  - publishing can be scheduled (FR-CMS-04); a scheduled publish runs as the person who set it,
 //    so an editor's schedule is refused like their publish (guardPublishedContent);
 //  - version history (FR-CMS-05), and the audit log;
+//  - the site search's index, for searchable collections: published state only (D-120);
 //  - the public reads only published items; editors save drafts; publishers publish and delete
 //    (FR-CMS-06, SRS Section 10, D-049). Payload never takes overrideAccess from a request.
 
@@ -40,6 +43,7 @@ function topLevelNames(fields: Field[]): string[] {
 
 export function contentCollection({ slug, labels, fields, admin, defaultSort }: ContentCollectionOptions): CollectionConfig {
   const audit = contentAuditHooks(slug, topLevelNames(fields))
+  const search = isSearchable(slug) ? [searchIndexHooks(slug)] : []
   return {
     slug,
     labels,
@@ -64,8 +68,8 @@ export function contentCollection({ slug, labels, fields, admin, defaultSort }: 
     hooks: {
       // The guard first: a refused save must not leave a note behind for the audit hook.
       beforeOperation: [guardPublishedContent, audit.noteSaveKind],
-      afterChange: [audit.afterChange],
-      afterDelete: [audit.afterDelete],
+      afterChange: [audit.afterChange, ...search.map((hooks) => hooks.afterChange)],
+      afterDelete: [audit.afterDelete, ...search.map((hooks) => hooks.afterDelete)],
     },
     fields,
   }

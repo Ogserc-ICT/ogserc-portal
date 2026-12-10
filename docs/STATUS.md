@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -156,8 +156,38 @@ Updated 2026-12-08. Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5
   Each is a Pages entry (`tariff-and-metering`, `consumer-education`, `useful-links`). OGSERC to supply the words.
   **Step 9 complete.**
 - Footer fix (branch `fix/footer-news-link`): the footer's "News & Updates" link went to "being prepared" although News
-  has been live since D-068; it now opens `/media-center/news`.
+  has been live since D-068; it now opens `/media-center/news`. PR #104 merged and deployed 2026-12-08.
+
+## Step 10 notes
+- Plan approved 2026-12-09 (`docs/step-10-plan.md`, PR #105) with the recommended answer to all four questions: PDF text
+  with `unpdf` (scans flagged, no OCR), "Did you mean …?" from Postgres (no `pg_trgm`), `/faqs` first, and the utility
+  bar's Search link opening `/search` plus a homepage search box.
+- Slice 1 (FAQs page, D-119): PR #107 merged with the plan (#105), deployed and checked live 2026-12-09 (`/faqs` empty
+  text, three links on the homepage, sitemap).
+- Slice 2 (search index, D-120): PR #108 merged, backed up, deployed and checked live 2026-12-09: both migrations ran,
+  the rebuild job filled the index (instrument 10, licencee 1, news 7, notice 6, page 5) and removed itself.
+  Earlier notes on the slice: **two migrations, back up before deploying.**
+  `20261124_103352_search_index` (the table, dated before the first data migration, D-103 rule) and
+  `20261209_085200_queue_search_rebuild` (queues the job that fills it; `deploy/run-jobs.sh` runs it within 5 minutes).
+  Nothing visible changes for visitors until slice 3. Locally the full unit run hung once in `media-storage.spec.ts`,
+  which passed alone; CI runs everything.
+- Slice 3 (search page, D-121): PR #109 merged, deployed and checked live 2026-12-09 ("consultation" 6 results in 3
+  groups, "consultaton" offers "Did you mean consultation", about 0.3 seconds on the server).
+- Homepage search box removed at the owner's request (2026-12-09, D-121 amended): PR #110, branch
+  `fix/remove-homepage-search`, CI green. No migration. The utility bar's Search link stays.
+- Slice 4 (PDF text, D-122): branch `feat/step-10-pdf-text`. **Two migrations, back up before deploying:**
+  `20261124_103353_document_file_text` (columns, dated before the first data migration, D-103 rule) and
+  `20261209_160000_queue_file_text` (queues the job that reads the PDFs already uploaded). New dependency `unpdf` 3.0.0
+  (approved). Orders 001 and 002 are scans and will show "No text: scanned" in Document files: ask OGSERC for text PDFs.
+- Slice 4 merged (#111, with #110), backed up and deployed 2026-12-09: both migrations ran. The first PDF text job read only
+  10 of 15 files; a second run read the rest (CP and draft Order: text; Orders 001 and 002: scanned; forms: not a PDF).
+  `/search?q=waterfall` finds the consultation paper.
+- Fix (D-123, branch `fix/trusted-queries-uncapped`): the API page-size cap also capped jobs started by `run-jobs.sh`, so
+  the search index has only 10 of the 15 published documents. After deploying, queue the index rebuild once.
+- PR #100 (complaints plan) used D-121, which slice 3 took: renumber it to D-124 or later before merging.
+- Draft PR #106 holds the Steps 11 and 12 groundwork; not for approval until Step 10 is done.
 
 ## Exact next step
-Merge the footer fix and deploy. Then Step 10: site-wide search including PDF text. Read the SRS search requirements,
-propose a plan (`docs/step-10-plan.md`) and wait for the owner's approval before building.
+Merge the D-123 fix and deploy (no migration), then queue the search index rebuild (RUNBOOK Section 6) and check that
+`SELECT kind, count(*) FROM search_index GROUP BY 1;` shows 15 instruments. Then Step 11 (SEO, analytics, performance and
+accessibility pass, font fallback).

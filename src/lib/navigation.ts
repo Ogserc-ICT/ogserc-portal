@@ -37,8 +37,10 @@ export const routes = {
   licenceVerification: { label: 'Verify a Licence', path: '/licences/verify', ready: true },
   // Licence categories, what each needs and how to apply (step 8 slice 3, D-110).
   licensing: { label: 'Licensing & Registration', path: '/mandate/licensing-and-registration', ready: true },
-  faqs: pending('FAQs', '/faqs'),
-  search: pending('Search', '/search'),
+  // Published questions grouped by topic (step 10 slice 1, D-119).
+  faqs: { label: 'FAQs', path: '/faqs', ready: true },
+  // Site search over published content (step 10 slice 3, D-121).
+  search: { label: 'Search', path: '/search', ready: true },
   // The page itself shows "This section is being prepared" until its CMS text is published (D-101).
   consumerComplaint: { label: 'Consumer Complaint', path: '/consumer-complaint', ready: true },
   // The overview with filters, and every category page (step 6 slice 3, D-104).

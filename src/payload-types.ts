@@ -85,6 +85,7 @@ export interface Config {
     'document-files': DocumentFile;
     'audit-log': AuditLog;
     'rate-limits': RateLimit;
+    'search-index': SearchIndex;
     'totp-attempts': TotpAttempt;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -112,6 +113,7 @@ export interface Config {
     'document-files': DocumentFilesSelect<false> | DocumentFilesSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
     'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
+    'search-index': SearchIndexSelect<false> | SearchIndexSelect<true>;
     'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -138,6 +140,8 @@ export interface Config {
   user: User;
   jobs: {
     tasks: {
+      rebuildSearchIndex: TaskRebuildSearchIndex;
+      extractFileText: TaskExtractFileText;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -339,6 +343,11 @@ export interface DocumentFile {
    * For staff, to find the file. The public sees the title of the item that uses it.
    */
   title: string;
+  /**
+   * Read from the file when it is uploaded. "No text: scanned" means the site search cannot read this PDF: replace it with a PDF that has text (for example one saved from Word, not scanned).
+   */
+  textStatus?: ('text' | 'scanned' | 'unreadable' | 'not-pdf') | null;
+  searchText?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1171,6 +1180,33 @@ export interface RateLimit {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-index".
+ */
+export interface SearchIndex {
+  id: number;
+  key: string;
+  kind:
+    | 'instrument'
+    | 'tariff'
+    | 'licencee'
+    | 'news'
+    | 'notice'
+    | 'report'
+    | 'faq'
+    | 'tender'
+    | 'event'
+    | 'gallery'
+    | 'page';
+  title: string;
+  summary?: string | null;
+  date?: string | null;
+  path: string;
+  body?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "totp-attempts".
  */
 export interface TotpAttempt {
@@ -1247,7 +1283,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'schedulePublish';
+        taskSlug: 'inline' | 'rebuildSearchIndex' | 'extractFileText' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1280,7 +1316,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'rebuildSearchIndex' | 'extractFileText' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1365,6 +1401,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'rate-limits';
         value: number | RateLimit;
+      } | null)
+    | ({
+        relationTo: 'search-index';
+        value: number | SearchIndex;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1845,6 +1885,8 @@ export interface DocumentFilesSelect<T extends boolean = true> {
   _objectKey?: T;
   prefix?: T;
   title?: T;
+  textStatus?: T;
+  searchText?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1882,6 +1924,21 @@ export interface RateLimitsSelect<T extends boolean = true> {
   key?: T;
   count?: T;
   expiresAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-index_select".
+ */
+export interface SearchIndexSelect<T extends boolean = true> {
+  key?: T;
+  kind?: T;
+  title?: T;
+  summary?: T;
+  date?: T;
+  path?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2332,6 +2389,28 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRebuildSearchIndex".
+ */
+export interface TaskRebuildSearchIndex {
+  input?: unknown;
+  output: {
+    indexed: number;
+    removed: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskExtractFileText".
+ */
+export interface TaskExtractFileText {
+  input?: unknown;
+  output: {
+    read: number;
+    failed: number;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
