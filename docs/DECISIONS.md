@@ -2106,3 +2106,36 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 **Image size:** the original upload, with its width and height. With `IMAGE_PROCESSING=off` on the VPS (D-056) no smaller copies exist, and staff already resize images before upload; previews only fetch the image when someone shares the link.
 
 **Tested:** `tests/unit/social.spec.ts`; `tests/e2e/seo.spec.ts` checks that the NERC story and the stakeholders meeting notice preview with their own image (one `og:image`, absolute, with alt text, the same image for X, site name and title format kept) and that `/about` keeps the site image.
+
+## D-127 Performance pass: small brand images in the header, and a cache header for CMS images (2026-12-10)
+
+**Method (Step 11 plan, item 4; owner's answer: measured by hand, no new dependency):** PageSpeed Insights' API refuses requests without an API key (daily quota 0), so the pages were measured with the same engine and D-041's method: Lighthouse 13.5.0 via `npx` (not in `package.json`), default mobile preset (simulated slow 4G, 4× CPU slowdown), Playwright's Chromium, run against the live site from the owner's machine, median of 3 runs.
+
+**Baseline, live site 2026-12-10 (before this change):**
+
+| Page | Perf | A11y | Best practices | SEO | FCP | LCP | TBT | CLS | Weight |
+|---|---|---|---|---|---|---|---|---|---|
+| Homepage | 56 | 100 | 100 | 100 | 1.98 s | 7.84 s | 522 ms | 0 | 1045 KB |
+| About | 90 | 100 | 100 | 100 | 1.91 s | 2.06 s | 258 ms | 0 | 555 KB |
+| News list | 56 | 100 | 100 | 100 | 2.21 s | 7.27 s | 604 ms | 0 | 849 KB |
+| News story (NERC) | 58 | 100 | 100 | 100 | 2.42 s | 7.68 s | 452 ms | 0 | 1183 KB |
+| Regulatory Instruments | 88 | 100 | 100 | 100 | 1.91 s | 2.07 s | 318 ms | 0 | 563 KB |
+| Order 002 | 83 | 100 | 100 | 100 | 2.05 s | 2.40 s | 437 ms | 0 | 574 KB |
+| Meeting notice | 82 | 100 | 100 | 100 | 2.00 s | 2.35 s | 432 ms | 0 | 759 KB |
+| Search | 90 | 100 | 100 | 69 | 2.10 s | 2.35 s | 238 ms | 0 | 555 KB |
+| Contact | 87 | 100 | 100 | 100 | 2.20 s | 2.33 s | 276 ms | 0 | 556 KB |
+| Licences | 88 | 100 | 100 | 100 | 1.97 s | 2.24 s | 250 ms | 0 | 553 KB |
+
+Search's SEO 69 is its deliberate `noindex` (D-121). Homepage JavaScript, D-041's method: 10 scripts, 156.8 KB compressed (498.5 KB decoded), up from 149.2 KB at step 2b. The server builds a page in about 0.3 to 0.4 s (first byte minus connection set-up); HTML is gzip-compressed.
+
+**Findings:**
+- **Every page** loaded the Ogun State crest (324×319 PNG, 183 KB) and the OGSERC wordmark (640×144 PNG, 113 KB) at full size and high priority: about 296 KB of a text page's 555 KB. They are shown at most 64px and 48px tall. The VPS cannot run Next.js's image optimiser (D-056), so nothing shrank them.
+- **Pages that lead with photographs** (homepage, news list, stories) have LCP around 7.5 s: the photos are served as uploaded (for example 154 KB for a 640px card), for the same reason.
+- **CMS images** (`/api/media/file/...`) were sent without `Cache-Control`, so returning visitors could download them again.
+
+**Decision:**
+- **Display copies of the brand images** at twice their largest display size, as 8-bit palette PNGs: crest 130×128 (12.3 KB), wordmark 427×96 (14.8 KB), in `src/assets/brand/`, made by `scripts/brand-display-images.mjs` from the originals in `public/brand/` (which stay, unchanged; the JSON-LD logo and link previews use them). The header, footer and splash import the copies. This is D-056's "option A" (resize the site's own images in advance) and saves about 268 KB on every page. Checked by eye at 2× pixel density, phone and desktop.
+- **CMS images:** `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` through Payload's `modifyResponseHeaders` on Media (honoured by the local and S3 file handlers). Media is public (`read: allowAll`), so a public cache is safe; files carry an ETag, so after a day browsers revalidate cheaply, and a replaced image shows within a day. Document files are not changed: their access rules differ.
+- **Not changed here:** the photographs themselves still need resizing on the server, which needs sharp, and so a host whose CPU supports it (D-056; Truehost ticket open) or a move before launch (step 13). Until then staff resize photos before uploading. The two framework scripts (71 KB and 45 KB compressed) are Next.js and React themselves.
+
+**Tested:** `tests/unit/brand-images.spec.ts` (each copy at its height, under 30 KB, no metadata); `tests/e2e/images.spec.ts` (the header loads copies under 30 KB; a CMS image carries the cache header). Re-measure the live site with the same method after deploying and add the numbers here.

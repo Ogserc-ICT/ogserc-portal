@@ -6,6 +6,9 @@ import { uploadAuditHooks } from '../lib/audit/hooks'
 import { IMAGE_MIME_TYPES, imageUploadProblem } from '../lib/uploads/image-signature'
 import { MAX_IMAGE_BYTES } from '../lib/uploads/limits'
 
+/** How long browsers and shared caches may keep a public image (D-127). */
+export const MEDIA_CACHE_CONTROL = 'public, max-age=86400, stale-while-revalidate=604800'
+
 const mediaAudit = uploadAuditHooks('media')
 
 /**
@@ -67,5 +70,12 @@ export const Media: CollectionConfig = {
     // (IMAGE_PROCESSING=off, D-056) none is made and pages use the original, which staff resize
     // before uploading (D-082's option A).
     imageSizes: [{ name: 'card', width: 640, withoutEnlargement: true }],
+    // Images are public (read: allowAll), so browsers and shared caches may keep them: fresh for a
+    // day, then reused while the ETag is checked in the background, so a replaced image shows
+    // within a day and returning visitors do not download unchanged photos again (D-127).
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', MEDIA_CACHE_CONTROL)
+      return headers
+    },
   },
 }

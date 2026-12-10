@@ -1,6 +1,6 @@
 import Image from 'next/image'
 
-import wordmark from '../../../public/brand/ogserc-wordmark.png'
+import wordmark from '@/assets/brand/ogserc-wordmark-96.png' // twice its largest display size (D-127)
 
 import './splash.css'
 
