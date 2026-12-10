@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-10 (evening). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-10 (night). UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -202,6 +202,17 @@ Updated 2026-12-10 (evening). Plan for Step 11: `docs/step-11-plan.md` (PR #106)
   a key, so Lighthouse via `npx` as in D-041). Small brand images in the header (about 268 KB less per page) and a day's cache
   for CMS images. Photo pages stay slow until the server can resize photos (D-056). Re-measure after deploying.
 
+## UI redesign notes (D-128 to D-133)
+- The owner approved rebuilding the site's look from the designer's Figma file on 2026-12-10, before Step 11 slice 5,
+  in the slices of `docs/redesign-plan.md`. Owner's choices: phones from "Mobile · Bold Energy", desktop from "Archive ·
+  Directions A and C" (homepage: "Bold home (earlier version)" and "Bold home · Light mode"); light and dark themes that
+  follow the device, with a switch; Public Sans kept; rounded buttons; complaint and registration screens information only.
+- Slice 0 (rules: D-128 to D-133, CLAUDE.md, SRS FR-WEB-02, 08, 10 to 15, FR-LICP-06): branch `docs/redesign-rules`.
+- The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
+- PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
+  number before it merges.
+
 ## Exact next step
-Merge slice 4 (performance) and deploy (no migration); re-run Lighthouse on the live site and add the numbers to D-127.
-Then Step 11 slice 5: accessibility pass (manual keyboard and screen-reader walk-through, `docs/accessibility-review.md`).
+Merge slice 4 (performance, PR #116) and deploy if not done; re-run Lighthouse on the live site and add the numbers to D-127.
+Merge redesign slice 0 (rules). Then redesign slice 1: colour tokens for both themes and the theme switch (D-129).
+Step 11 slice 5 (accessibility pass) follows the redesign.
