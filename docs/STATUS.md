@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-10. Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -183,11 +183,15 @@ Updated 2026-12-09. Plan for Step 10: `docs/step-10-plan.md` (PR #105). Plan for
   10 of 15 files; a second run read the rest (CP and draft Order: text; Orders 001 and 002: scanned; forms: not a PDF).
   `/search?q=waterfall` finds the consultation paper.
 - Fix (D-123, branch `fix/trusted-queries-uncapped`): the API page-size cap also capped jobs started by `run-jobs.sh`, so
-  the search index has only 10 of the 15 published documents. After deploying, queue the index rebuild once.
+  the search index had only 10 of the 15 published documents. PR #112 merged and deployed 2026-12-10; the index rebuild
+  was queued and the index shows 15 instruments. **Step 10 complete.**
 - PR #100 (complaints plan) used D-121, which slice 3 took: renumber it to D-124 or later before merging.
-- Draft PR #106 holds the Steps 11 and 12 groundwork; not for approval until Step 10 is done.
+
+## Step 11 notes
+- Plan approved 2026-12-10 (`docs/step-11-plan.md`, PR #106) with the recommended answers: performance measured by hand
+  with PageSpeed Insights (no new dependency); Search Console and Bing at launch (step 13). `docs/step-12-plan.md` in the
+  same PR is still a draft, to be proposed after Step 11.
 
 ## Exact next step
-Merge the D-123 fix and deploy (no migration), then queue the search index rebuild (RUNBOOK Section 6) and check that
-`SELECT kind, count(*) FROM search_index GROUP BY 1;` shows 15 instruments. Then Step 11 (SEO, analytics, performance and
-accessibility pass, font fallback).
+Merge PR #106 (plans, docs only). Step 11 slice 1: metric-matched font fallback for Android and Linux (D-032), branch
+from fresh `main`.
