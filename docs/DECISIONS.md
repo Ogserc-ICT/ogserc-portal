@@ -397,7 +397,7 @@ Update 2026-12-01, an advisory published overnight:
 - **Show the mobile menu up to 1280px:** this would hide the desktop menu from tablets in landscape and from common laptop widths (a 1366px laptop at 125% scaling is about 1093px), and it would still depend on font widths at 1280px.
 - **Smaller text or tighter padding:** this only moves the width at which the bar breaks.
 
-**Deferred to step 11: the font fallback.** next/font's metric-matched fallback for Public Sans is `src: local(Arial)`. Linux and Android do not have Arial, so on those devices text is drawn in the system sans-serif, which is much wider (about 14% on the menu), until Public Sans loads. Slow connections make that period longer, and if the font fails, it lasts the whole visit. The layout now copes. The remaining work is visual: less text reflow when the font swaps in, and a closer match on Linux and Android. Options include a fallback stack with metric-compatible fonts (for example Liberation Sans or Roboto) and `next/font`'s `fallback` and `adjustFontFallback` settings. Listed in CLAUDE.md, build step 11.
+**Deferred to step 11: the font fallback.** next/font's metric-matched fallback for Public Sans is `src: local(Arial)`. Linux and Android do not have Arial, so on those devices text is drawn in the system sans-serif, which is much wider (about 14% on the menu), until Public Sans loads. Slow connections make that period longer, and if the font fails, it lasts the whole visit. The layout now copes. The remaining work is visual: less text reflow when the font swaps in, and a closer match on Linux and Android. Options include a fallback stack with metric-compatible fonts (for example Liberation Sans or Roboto) and `next/font`'s `fallback` and `adjustFontFallback` settings. Listed in CLAUDE.md, build step 11. **Done in step 11: D-124.**
 
 ## D-033 Ink colour `#483A16`, sampled from the full logo lockup (2026-10-13)
 
@@ -2057,3 +2057,19 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 **On the live server:** after deploying, queue "Rebuild the search index" once (RUNBOOK Section 6) so the 5 missing documents are indexed.
 
 **Tested:** `tests/unit/query-limits.spec.ts` (REST and GraphQL capped, whatever limit they ask for; `overrideAccess: true` not capped inside a REST request, and only the value `true` counts; Local API, single reads and writes untouched); `tests/e2e-db/search-index.spec.ts` now runs its jobs with a REST request, as the live server does, and rebuilds 11 published news items.
+
+## D-124 Metric-matched fallback fonts for Android and Linux while Public Sans loads (2026-12-10)
+
+**Problem (D-032, deferred to step 11):** next/font's automatic fallback for Public Sans is one face, `local(Arial)`, resized to Public Sans's average character width. Windows and macOS have Arial, so there text keeps its width while the web font loads. Android and Linux have no Arial: the face fails and text is drawn in the system sans-serif, about 14% wider on the menu, so lines reflow when Public Sans arrives. On a slow connection that lasts longer; if the font never loads, it lasts the whole visit. Most of OGSERC's visitors are on Android.
+
+**Decision:** our own fallback faces in `globals.css`, after Public Sans in `--font-sans`, and `adjustFontFallback: false` on next/font so there is one set of faces:
+
+- **`Public Sans Fallback Arial`:** `local()` Arial, then its metric twins Liberation Sans and Arimo (Linux, and the Linux build of Chrome, which depends on Liberation).
+- **`Public Sans Fallback Roboto`:** Android's system font.
+- **A regular (400) and a bold (700) face for each**, using the local font's real bold, so bold text is not a synthesised bold of the regular face. The site uses 400, 600 and 700; 600 resolves to the bold face.
+- **Values** follow next/font's own method with the metrics it ships (`next/dist/server/capsize-font-metrics.json`): `size-adjust` is Public Sans's average character width over the local font's, and the ascent and descent overrides are Public Sans's, divided by that. Bold faces match the average of Public Sans 600 and 700. Arial regular gets exactly next/font's former numbers (104.87%).
+- **No new dependency**, no downloaded font files: a missing `local()` font just makes the browser try the next family.
+
+**Not covered:** DejaVu Sans (Linux without Liberation): next/font ships no metrics for it, and desktop Linux with Chrome has Liberation. Devices with none of these fonts still fall back to the system font, as before.
+
+**Tested:** `tests/e2e/font-fallback.spec.ts` blocks the web font and compares the widths of three sample lines at 400, 600 and 700 with and without Public Sans: each must be within 5%, and one of our fallback faces must be in use (with the old setup this fails on Linux, where no fallback face loads). Measured width ratios, fallback over Public Sans: Windows (Arial) 1.003 to 1.038 regular, 0.995 to 1.027 bold; Linux in CI (Liberation Sans) 0.986 to 1.031 regular, 0.954 to 0.996 bold. Headless Chrome on Linux rounds each glyph's advance to whole pixels at 16px: nudging the bold `size-adjust` by 1% left the Linux widths unchanged to three decimals while Windows moved by 1%, so the Linux spread is partly rounding and the computed values stand. The CI log line `[font-fallback]` prints the ratios and each fallback face's load status (on Linux both Arial-family faces load; the Roboto faces stay unloaded).

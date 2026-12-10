@@ -39,8 +39,64 @@
   --color-festive: #c8102e;
 }
 
+/*
+ * Metric-matched stand-ins for Public Sans while it loads (D-124), replacing next/font's single
+ * local(Arial) face (adjustFontFallback is off in layout.tsx): Android and Linux lack Arial, and
+ * one face sized for regular text made bold text about 5% too wide. Each face is resized so text
+ * keeps about the same width and line height and does not reflow when Public Sans arrives.
+ * Values follow next/font's method (average character width from its capsize metrics); bold
+ * faces match the average of Public Sans 600 and 700, the weights the site uses.
+ * Arial (Windows, macOS) and its metric twins Liberation Sans and Arimo (Linux) share one family;
+ * Roboto is Android's system font.
+ */
+@font-face {
+  font-family: 'Public Sans Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  font-weight: 400;
+  size-adjust: 105.1%;
+  ascent-override: 90.39%;
+  descent-override: 21.41%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Public Sans Fallback Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 700;
+  size-adjust: 105.44%;
+  ascent-override: 90.1%;
+  descent-override: 21.34%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Public Sans Fallback Arial';
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'),
+    local('Arimo'), local('Arimo Regular'), local('Arimo-Regular');
+  font-weight: 400;
+  size-adjust: 104.87%;
+  ascent-override: 90.59%;
+  descent-override: 21.46%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Public Sans Fallback Arial';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold');
+  font-weight: 700;
+  size-adjust: 99.33%;
+  ascent-override: 95.64%;
+  descent-override: 22.65%;
+  line-gap-override: 0%;
+}
+
 @theme inline {
-  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    var(--font-public-sans), 'Public Sans Fallback Arial', 'Public Sans Fallback Roboto',
+    ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {

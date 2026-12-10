@@ -18,6 +18,8 @@ const publicSans = Public_Sans({
   subsets: ['latin', 'latin-ext', 'vietnamese'],
   display: 'swap',
   variable: '--font-public-sans',
+  // Our own metric-matched fallback faces in globals.css cover Android, Linux and bold text (D-124).
+  adjustFontFallback: false,
 })
 
 const SITE_NAME = 'Ogun State Electricity Regulatory Commission (OGSERC)'
