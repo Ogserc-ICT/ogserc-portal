@@ -10,7 +10,7 @@ import wordmark from '@/assets/brand/ogserc-wordmark-96.png' // twice its larges
  * The OGSERC wordmark beside the commission's full name (SRS 2.4). The name is live text, so it
  * stays sharp at any size. Below lg only the wordmark shows, to keep the mobile header compact;
  * the link's accessible name always includes the full name. In the Christmas season the wordmark's
- * "O" wears a hat (D-114).
+ * "O" wears a hat (D-114, D-134).
  */
 export function Logo() {
   return (

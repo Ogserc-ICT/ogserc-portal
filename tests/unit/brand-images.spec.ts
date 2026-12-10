@@ -10,6 +10,7 @@ import sharp from 'sharp'
 for (const [file, height] of [
   ['src/assets/brand/ogun-state-crest-128.png', 128],
   ['src/assets/brand/ogserc-wordmark-96.png', 96],
+  ['src/assets/brand/santa-hat-66.png', 66],
 ] as const) {
   test(`${file} is ${height}px tall, under 30 KB and has no metadata`, async () => {
     const meta = await sharp(file).metadata()

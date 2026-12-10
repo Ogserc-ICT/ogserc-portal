@@ -15,14 +15,21 @@ import sharp from 'sharp'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-// [original, display copy, height in pixels: twice the largest CSS height]
+// The designer's Santa hat sits on the wordmark mirrored and tilted 8° anticlockwise (D-134).
+// Rotating before resizing keeps the corners transparent and the edges clean.
+const designerHat = async (file) =>
+  sharp(file).flop().rotate(-8, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer()
+
+// [original, display copy, height in pixels: twice the largest CSS height, optional preparation]
 const images = [
   ['public/brand/ogun-state-crest.png', 'src/assets/brand/ogun-state-crest-128.png', 128], // shown at most 64px tall (Crest.tsx)
   ['public/brand/ogserc-wordmark.png', 'src/assets/brand/ogserc-wordmark-96.png', 96], // shown at most 48px tall (Logo.tsx)
+  ['public/brand/santa-hat.png', 'src/assets/brand/santa-hat-66.png', 66, designerHat], // shown at most 33px tall (ChristmasHat.tsx)
 ]
 
-for (const [input, output, height] of images) {
-  await sharp(path.join(root, input))
+for (const [input, output, height, prepare] of images) {
+  const source = prepare ? await prepare(path.join(root, input)) : path.join(root, input)
+  await sharp(source)
     .resize({ height, withoutEnlargement: true })
     .toColorspace('srgb')
     .png({ compressionLevel: 9, palette: true, quality: 90, effort: 10 })
