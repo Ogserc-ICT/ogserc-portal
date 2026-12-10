@@ -2139,3 +2139,91 @@ Search's SEO 69 is its deliberate `noindex` (D-121). Homepage JavaScript, D-041'
 - **Not changed here:** the photographs themselves still need resizing on the server, which needs sharp, and so a host whose CPU supports it (D-056; Truehost ticket open) or a move before launch (step 13). Until then staff resize photos before uploading. The two framework scripts (71 KB and 45 KB compressed) are Next.js and React themselves.
 
 **Tested:** `tests/unit/brand-images.spec.ts` (each copy at its height, under 30 KB, no metadata); `tests/e2e/images.spec.ts` (the header loads copies under 30 KB; a CMS image carries the cache header). Re-measure the live site with the same method after deploying and add the numbers here.
+
+## D-128 The site's look is rebuilt from the designer's Figma file (2026-12-10)
+
+**Decision (owner, 2026-12-10):** The public site is restyled to a designer's Figma redesign, in the slices of `docs/redesign-plan.md`. This supersedes the look set in Step 2 (D-024 to D-031), but not the structure, content model or behaviour, which stay as built.
+
+- **What to build from:** on phones, the Figma page "Mobile · Bold Energy". On desktop, the page "Archive · Directions A and C": its frames "Bold home (earlier version)" (dark) and "Bold home · Light mode" (light) for the homepage, and its page frames for the rest. Not the page "FINAL · Bold Energy website".
+- **Kept from our design:** the Public Sans font and its fallback faces (D-032, D-124). The design's own typeface is not used.
+- **Buttons:** rounded (pill) everywhere. The design's slanted buttons are not used.
+- **The Christmas hat** in the design's screenshots is D-114's, which runs by date. It is not part of the design and is unchanged.
+- **Complaint and registration screens:** the design draws an online complaint form ("Details", "Check and send", "Received") and an operator registration flow ("Choose activity", "Download and pay", "Submit"). Online submission and payment are Phase 2 and 3 (SRS Sections 8 and 9), so in this redesign:
+  - the **Consumer Complaint** page keeps its information-only content (FR-CON-01), in the new style. The design's complaint form screens are the reference look for the guest complaint form when D-121's work on `feat/complaints-intake` (PR #100) is built, under its own launch conditions;
+  - **operator registration** becomes a guide on the Licensing & Registration page (FR-LICP-06): the visitor picks an activity and sees its form, fee and where to pay, with the form to download. It is made of plain links, with no form, no data sent and no payment. Activities, fees and forms come from the CMS; the design's sample fees are never copied into code or seed data.
+- **The Consumer Complaint page** keeps all of FR-CON-01 (billing, disconnection, safety, FAQs), which the designer's version left out to save space.
+- **Motion** follows the design's "Motion spec", within FR-WEB-10 (CSS and one small IntersectionObserver, no animation library, nothing hidden without JavaScript, opacity and transform only):
+  - sections fade up 32px as they come into view, once, with a 70ms stagger in grids; images settle from 106% to 100%; section headings draw a 4px gold underline
+  - cards lift 6px on hover, arrow discs fill gold and move 4px, buttons grow 3%, nav links grow a 2px gold underline
+  - with `prefers-reduced-motion`, all movement becomes a 150ms fade
+  - **not built:** the design's animated page transitions (Figma's Smart Animate between pages). They need client-side work for little benefit.
+- **Focus ring:** the design's 3px gold ring with a 2px offset, plus D-042's green halo where the ring sits on a photograph or on gold.
+
+**Why:** the owner commissioned the redesign and wants the site to match it. Rules that conflicted with it were changed by the owner (D-129 to D-133) rather than the design.
+
+**Trade-off:** pages already reviewed and tested are restyled, and their screenshots and some visual tests change. The work is done before Step 11's accessibility pass, so that pass, Step 12 and Step 13 check the final look once.
+
+## D-129 Light and dark themes, following the device, with a switch (2026-12-10)
+
+**Decision (owner, 2026-12-10):** The site has a light and a dark theme, both drawn in the design.
+
+- **Default:** the visitor's device setting (`prefers-color-scheme`). Without JavaScript the site still follows it, through CSS alone.
+- **Switch:** a button that changes between light and dark, in the utility bar on desktop and in the phone menu. Its name says what it does ("Switch to dark theme" or "Switch to light theme"), it has a 44×44px target, and it shows the D-128 focus ring.
+- **Remembering:** the choice is kept in `localStorage`, wrapped in try/catch. Where storage is unavailable, the switch still works for the current page and the site falls back to the device setting.
+- **No flash:** a tiny inline script in `<head>` sets the theme before the first paint. It joins the splash script (D-038) on the list of inline scripts that the strict Content Security Policy must hash or move out (Step 12, D-011).
+- **Colours:** both themes are sets of theme tokens (CSS variables behind the Tailwind theme), so components name a role such as `surface` or `text-muted`, never a theme. No hex values outside the theme.
+- **Contrast:** WCAG 2.1 AA in both themes, checked by axe in both, and by calculation for text over photographs (D-037's method).
+- **SRS 2.4** changes from "white backgrounds" to light and dark themes (FR-WEB-14).
+
+**Why:** the design draws every screen in both themes, and the owner wants visitors to choose.
+
+**Trade-off:** every page is tested twice for contrast, and one more inline script runs before paint (a few hundred bytes).
+
+## D-130 Hero: a slide strip with progress bars, and 6 seconds a slide (2026-12-10)
+
+**Decision (owner, 2026-12-10):** This supersedes D-042's "no arrows or dots" and its 5-second interval, and FR-WEB-08's matching sentences. The rest of D-037 and D-042 stands.
+
+- **Slide strip:** along the bottom of the hero, one item per slide, as drawn: its number (01, 02, 03), its title and its action link, with a thin gold bar that fills while that slide shows.
+  - Each item's title is a button that shows that slide (`aria-current` on the one showing). Its action link is a separate link, so no link sits inside a button.
+  - On phones the strip scrolls sideways, as the design's cards do, with no horizontal overflow of the page.
+- **Pause/play stays** (WCAG 2.2.2), as D-042 describes, now in the strip's corner, with its 44×44px target and halo focus style.
+- **Interval:** 6 seconds (the design's), still the single constant `HERO_INTERVAL_MS`. The progress bar is a CSS animation of that length, so it stops with the slideshow and never animates for reduced motion.
+- **Unchanged:** no autoplay for `prefers-reduced-motion`; pause on hover; focus entering the hero stops rotation until Play; `aria-live` "off" while playing and "polite" while paused; hidden slides inert; only the first photo loads with the page; slide 1 in full without JavaScript (the strip then shows as plain links); text over photos checked against a pure-white pixel, in both themes.
+- **CLAUDE.md** (Motion and interactivity) and **SRS FR-WEB-08** change to match.
+
+**Why:** the design's strip tells visitors what each slide offers and lets them choose one, which the owner preferred to the pause-only hero.
+
+## D-131 Header, phone menu and footer in the new design (2026-12-10)
+
+**Decision (owner, 2026-12-10):**
+
+- **Header:** a rounded "pill" bar holding the wordmark, the main menu, the gold Consumer Complaint button and the Ogun State crest, under the utility bar. It shrinks from 72px to 60px and gains a blurred background once the page has scrolled 40px. Scrolling is detected with an IntersectionObserver on a marker at the top of the page, not a scroll listener, and the change uses transform and opacity only, so nothing below it moves.
+- **Phone menu:** a full-screen green menu that slides down, replacing D-036's drawer from the left (FR-WEB-11). It stays a native modal `<dialog>` with everything D-036 requires: focus trapped, Escape and the close button close it, page scrolling locked, focus returned to the Menu button, closed if the window grows past 1024px, and instant opening and closing without `@starting-style`. Because it fills the screen, there is no backdrop to click.
+- **Footer:** the design's footer, dark green in both themes. Its decorative pylon outline replaces D-040's grid pattern (FR-WEB-12). It is an inline SVG under the same rules: `aria-hidden`, behind the text, no overflow, and footer text at AA contrast against its lightest part.
+- **Back to top** (D-043) is unchanged, restyled.
+
+**Why:** these are the design's header, menu and footer. The behaviour rules that protect keyboard and screen-reader users are kept.
+
+## D-132 Tenders and Events leave the homepage (2026-12-10)
+
+**Decision (owner, 2026-12-10):** The homepage follows the design: header, hero, search box (D-121), quick services, latest updates, public notices, contact, footer. The Tenders and Events band (D-113, D-115) leaves the homepage; tenders and events stay in the Media Center, in the sitemap and in search. This supersedes those two decisions' homepage sections and changes FR-WEB-02.
+
+- **Quick services:** the design's six tiles, adding Registered Operators to FR-WEB-02's five.
+
+**Why:** the owner chose the design's homepage, which has no tenders or events.
+
+**Revisit when:** OGSERC publishes tenders or events often. Latest updates can carry an important one meanwhile.
+
+## D-133 A registration deadline notice, switched on by staff (2026-12-10)
+
+**Decision (owner, 2026-12-10):** The design's countdown ("24 days left: existing operators must register by …") becomes a notice that staff control in the CMS (Site Settings): on or off, the deadline date, the text and the button's link.
+
+- **When it shows:** only while switched on and before the deadline. After the deadline it disappears by itself.
+- **Open:** after the page has loaded, at most once per browser session: a bottom sheet on phones and a dialog on desktop, as drawn. It is a native modal `<dialog>` with the D-131 menu's behaviour: focus moves into it, Escape, "Not now", the close button and a click outside close it, and focus then goes to the small pill described next.
+- **Closed:** a small pill ("Registration deadline: 24 days left") stays in the corner and reopens it. It never covers the pause/play button, Back to top, footer links or legal links (as FR-WEB-13).
+- **It does not open by itself** for reduced-motion users, without JavaScript, or where storage is unavailable (as the splash, FR-WEB-09). The pill shows instead. Search engines see the page, not the dialog.
+- **Days left** are counted in Lagos time and shown in the HTML, so the number is right without JavaScript.
+
+**Why:** OGSERC needs operators to register before the deadline, and the design draws this notice. Making it a CMS switch lets staff use it for this deadline and later ones, without a developer.
+
+**Trade-off:** a dialog that opens by itself interrupts visitors. The once-per-session limit, the reduced-motion rule and the pill keep the interruption small.
