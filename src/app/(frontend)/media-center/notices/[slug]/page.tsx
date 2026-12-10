@@ -17,6 +17,7 @@ import { altOf, categoryLabel, findNotice, imageOf } from '@/lib/cms/content'
 import { formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
 import { safeHref } from '@/lib/safe-href'
+import { socialMetadata } from '@/lib/social'
 import type { Announcement } from '@/payload-types'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -30,7 +31,18 @@ async function load(params: Props['params']): Promise<Announcement> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const notice = await load(params)
-  return { title: `${categoryLabel(notice.category)}: ${notice.title}`, description: notice.summary }
+  const title = `${categoryLabel(notice.category)}: ${notice.title}`
+  const flyer = imageOf(notice.flyers?.[0])
+  return {
+    title,
+    description: notice.summary,
+    // A notice's first flyer, such as a meeting poster, makes the clearest preview (D-126).
+    ...socialMetadata({
+      title,
+      description: notice.summary,
+      preview: flyer ? { image: flyer, alt: altOf(notice.flyers?.[0]) } : undefined,
+    }),
+  }
 }
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {

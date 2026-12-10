@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/Icon'
 import { formatDate } from '@/lib/format-date'
 import { type GalleryPage, findGallery } from '@/lib/galleries/store'
 import { hrefFor, routes } from '@/lib/navigation'
+import { socialMetadata } from '@/lib/social'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -21,7 +22,16 @@ async function load(params: Props['params']): Promise<GalleryPage> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const gallery = await load(params)
-  return { title: gallery.title, description: gallery.summary }
+  const [first] = gallery.photos
+  return {
+    title: gallery.title,
+    description: gallery.summary,
+    ...socialMetadata({
+      title: gallery.title,
+      description: gallery.summary,
+      preview: first ? { image: first.full, alt: first.alt } : undefined,
+    }),
+  }
 }
 
 /**
