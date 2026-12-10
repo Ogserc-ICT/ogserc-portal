@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
+import { ThemeSwitch } from '@/components/layout/ThemeSwitch'
 import { Badge, documentStatusTone } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, ImagePlaceholder } from '@/components/ui/Card'
 import { Container } from '@/components/ui/Container'
 import { Field, Input, Select, Textarea } from '@/components/ui/form'
+import { Icon } from '@/components/ui/Icon'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { PENDING_PATH } from '@/lib/navigation'
 
@@ -76,6 +78,88 @@ const swatches = [
   },
 ]
 
+// The redesign's theme roles (D-129, D-135). Each role has a light and a dark value; ratios are
+// against the role's usual background in that theme (tests/unit/theme-tokens.spec.ts).
+const roles = [
+  { name: 'page', use: 'Page background' },
+  { name: 'surface', use: 'Cards and tiles' },
+  { name: 'surface-raised', use: 'Highlighted rows, the header bar' },
+  { name: 'surface-tag', use: 'Tags and chips' },
+  { name: 'panel', use: 'Feature panels (contact)' },
+  { name: 'heading', use: 'Headings. Light 14.2:1 on surface; dark 13.4:1' },
+  { name: 'body', use: 'Body text. Light 14.2:1; dark 10.8:1' },
+  { name: 'muted', use: 'Secondary text, dates. Light 5.8:1; dark 6.8:1' },
+  { name: 'accent', use: 'Links, labels. Light 5.9:1; dark 8.0:1' },
+  { name: 'emphasis', use: 'Eyebrows, hero highlight. Light green; dark gold 11.3:1' },
+  { name: 'edge', use: 'Card borders (decorative)' },
+  { name: 'divider', use: 'Rules between rows (decorative)' },
+  { name: 'control', use: 'Form control borders: 3:1 or more in both themes' },
+] as const
+
+const roleBg: Record<(typeof roles)[number]['name'], string> = {
+  page: 'bg-page',
+  surface: 'bg-surface',
+  'surface-raised': 'bg-surface-raised',
+  'surface-tag': 'bg-surface-tag',
+  panel: 'bg-panel',
+  heading: 'bg-heading',
+  body: 'bg-body',
+  muted: 'bg-muted',
+  accent: 'bg-accent',
+  emphasis: 'bg-emphasis',
+  edge: 'bg-edge',
+  divider: 'bg-divider',
+  control: 'bg-control',
+}
+
+/** One theme's roles in use: the same markup, with data-theme deciding every colour. */
+function ThemeSample({ theme }: { theme: 'light' | 'dark' }) {
+  return (
+    <div
+      data-theme={theme}
+      data-testid={`theme-sample-${theme}`}
+      className="space-y-5 rounded-[28px] rounded-br-md bg-page p-5 text-body sm:p-6"
+    >
+      <p className="text-xs font-bold tracking-widest text-emphasis uppercase">
+        {theme === 'light' ? 'Light theme' : 'Dark theme'}
+      </p>
+      <p className="text-2xl font-extrabold text-heading">Section heading</p>
+      <p>Body text in the {theme} theme.</p>
+      <p className="text-sm text-muted">16 November 2026 · secondary text</p>
+      <div className="rounded-3xl rounded-br-md border border-edge bg-surface p-4">
+        <p className="flex items-center gap-3 font-bold text-heading">
+          <span className="inline-flex size-11 items-center justify-center rounded-2xl rounded-br-md bg-mint-400 text-footer">
+            <Icon name="document" />
+          </span>
+          Quick service tile
+        </p>
+        <p className="mt-2 text-sm font-semibold text-accent">View all news →</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface-raised p-4">
+        <span className="text-sm text-muted">2 November 2026</span>
+        <span className="rounded-full bg-surface-tag px-3 py-1 text-xs font-bold text-accent">
+          Regulatory notice
+        </span>
+      </div>
+      <div className="rounded-3xl rounded-br-md bg-panel p-4">
+        <p className="text-xs font-bold tracking-wider text-emphasis uppercase">Phone</p>
+        <p className="text-lg font-bold text-heading">[Sample number, OGSERC to supply]</p>
+      </div>
+      <ul className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+        {roles.map((r) => (
+          <li key={r.name} className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={`size-5 shrink-0 rounded-md border border-edge ${roleBg[r.name]}`}
+            />
+            {r.name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export default function DesignSystemPage() {
   return (
     <Container className="space-y-16 py-8 sm:py-12">
@@ -88,8 +172,33 @@ export default function DesignSystemPage() {
         </p>
       </div>
 
+      <section aria-labelledby="ds-themes">
+        <SectionHeading id="ds-themes" title="Themes (redesign)" />
+        <p className="mb-4 max-w-3xl text-ink-muted">
+          The redesign&rsquo;s colours as roles, each with a light and a dark value (D-129). Pages
+          move onto them slice by slice; dark mode goes live for visitors when every page is done.
+          The two panels show both themes. The switch is the control visitors will use; until then
+          it only changes its own icon and name here.
+        </p>
+        <div className="mb-6 flex items-center gap-3">
+          <ThemeSwitch className="border border-line-strong text-green-900" />
+          <span className="text-sm text-ink-muted">Theme switch (try it, and with Tab)</span>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ThemeSample theme="light" />
+          <ThemeSample theme="dark" />
+        </div>
+        <ul className="mt-6 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+          {roles.map((r) => (
+            <li key={r.name}>
+              <span className="font-semibold text-green-900">{r.name}</span>: {r.use}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section aria-labelledby="ds-colours">
-        <SectionHeading id="ds-colours" title="Colours" />
+        <SectionHeading id="ds-colours" title="Colours (current design)" />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {swatches.map((s) => (
             <li key={s.name} className="overflow-hidden rounded-lg border border-line">

@@ -10,6 +10,7 @@ import { SkipLink } from '@/components/layout/SkipLink'
 import { SPLASH_SCRIPT, Splash } from '@/components/layout/Splash'
 import { siteUrl } from '@/lib/site-url'
 import { SITE_NAME, TITLE_TEMPLATE, siteOpenGraph } from '@/lib/social'
+import { DARK_THEME_LIVE, THEME_SCRIPT } from '@/lib/theme'
 
 import './globals.css'
 
@@ -41,10 +42,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // suppressHydrationWarning: the splash script may add classes to <html> before React hydrates.
-    <html lang="en-NG" className={publicSans.variable} suppressHydrationWarning>
+    // suppressHydrationWarning: the splash and theme scripts may change <html> before React hydrates.
+    // theme-auto: with no saved choice, follow the device's light or dark setting (D-129); only once
+    // dark mode is live (DARK_THEME_LIVE in src/lib/theme.ts).
+    <html
+      lang="en-NG"
+      className={DARK_THEME_LIVE ? `${publicSans.variable} theme-auto` : publicSans.variable}
+      suppressHydrationWarning
+    >
       <head>
-        {/* A fixed string with no user input; see Splash.tsx and D-038 (CSP hash in step 12). */}
+        {/* Fixed strings with no user input; see Splash.tsx, theme.ts, D-038 and D-129 (CSP in step 12). */}
+        {DARK_THEME_LIVE ? <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /> : null}
         <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
         <Analytics />
       </head>

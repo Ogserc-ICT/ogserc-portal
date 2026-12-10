@@ -33,6 +33,7 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
 0. **Rules** (this document, D-128 to D-133, CLAUDE.md, SRS, STATUS). Documents only.
 1. **Colour tokens and the theme switch.** The design's colours for both themes as Tailwind theme tokens, plus corner
    radius, shadows and spacing. Set the theme before the first paint so the page never flashes the wrong one.
+   Done in D-135: dark mode stays off for visitors (`DARK_THEME_LIVE`) until slice 9.
 2. **Components.** Buttons, cards, badges, tags, form fields, tables, breadcrumbs and the document row, shown in both
    themes on `/design-system` (D-031).
 3. **Header and footer.** The pill header that shrinks on scroll, the full-screen phone menu, and the footer with its
@@ -50,7 +51,7 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
    the 404 page. Pages the design does not draw (search results, 404, tenders, events, galleries) follow the same parts,
    with screenshots for the owner.
 9. **Motion and checks.** Scroll reveals, hover and focus effects (D-128), then page weight and JavaScript measured
-   against D-127, and contrast checked in both themes.
+   against D-127, and contrast checked in both themes. Turn dark mode on (`DARK_THEME_LIVE = true`, D-135).
 
 ## Every slice
 - Screenshots of our page beside the Figma frame, at 390px and 1440px, in both themes. The owner reviews them in the PR.
@@ -58,4 +59,5 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
 - Content still comes from the CMS. Text in the design that is not in the CMS yet becomes a CMS field, not code.
 - The design's sample content (for example registration fees) is never copied into code or seed data. Staff enter real
   figures from the published Order.
-- Colours only as theme tokens. No hex values outside the theme.
+- Colours only as theme roles (D-135). No hex values outside the theme. Move each restyled component off the old
+  colour names (`green-900`, `ink`, `white` and so on) and test it in both themes by setting `data-theme`.

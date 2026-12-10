@@ -34,6 +34,119 @@
   --color-line: #c9d8cc; /* decorative borders and dividers */
   --color-line-strong: #7a8c7e; /* form control borders: 3.6:1 on white (non-text 3:1) */
   --color-danger: #b42318; /* error and revoked states */
+
+  /* From the designer's Figma redesign (D-128): the same in both themes. */
+  --color-mint-400: #47db92; /* icon tiles; never text on white (1.8:1) */
+  --color-footer: #0c3123; /* footer background, dark in both themes */
+  --color-footer-text: #e6f2ea; /* 12.3:1 on footer */
+  --color-footer-muted: #bfd6c8; /* 9.2:1 on footer */
+  --color-footer-subtle: #9db8a9; /* small print: 6.7:1 on footer */
+  --color-footer-rule: #1f5a43; /* decorative divider */
+}
+
+/*
+ * Theme roles (D-129, D-135). Components name a role, never a theme's colour, so one class works
+ * in both themes: bg-page, bg-surface, text-heading, text-muted, text-accent, border-edge and so
+ * on. The values are the CSS variables below; tests/unit/theme-tokens.spec.ts checks their
+ * contrast.
+ */
+@theme inline {
+  --color-page: var(--theme-page);
+  --color-surface: var(--theme-surface);
+  --color-surface-raised: var(--theme-surface-raised);
+  --color-surface-tag: var(--theme-surface-tag);
+  --color-panel: var(--theme-panel);
+  --color-heading: var(--theme-heading);
+  --color-body: var(--theme-body);
+  --color-muted: var(--theme-muted);
+  --color-accent: var(--theme-accent);
+  --color-emphasis: var(--theme-emphasis);
+  --color-edge: var(--theme-edge);
+  --color-divider: var(--theme-divider);
+  --color-control: var(--theme-control);
+}
+
+/*
+ * Light is the default. Dark applies where data-theme="dark" is set: on <html> by the theme script
+ * from the visitor's choice, or on one element (as on /design-system). With no choice made, and
+ * without JavaScript, html.theme-auto follows the device setting through the media query below.
+ * The dark values appear twice (attribute and media query); the unit test checks they match.
+ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --theme-page: #f1fbf5;
+  --theme-surface: #ffffff;
+  --theme-surface-raised: #e6f2ea;
+  --theme-surface-tag: #ddefe1;
+  --theme-panel: #e6f2ea;
+  --theme-heading: #0c3123;
+  --theme-body: #0c3123;
+  --theme-muted: #58695f;
+  --theme-accent: #1d7248;
+  --theme-emphasis: #1d7248;
+  --theme-edge: #cfe3d5;
+  --theme-divider: #e1ebe4;
+  --theme-control: #7a8c7e;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --theme-page: #06231a;
+  --theme-surface: #0c3123;
+  --theme-surface-raised: #134732;
+  --theme-surface-tag: #1a5640;
+  --theme-panel: #0e4a33;
+  --theme-heading: #f1fbf5;
+  --theme-body: #cfe6d8;
+  --theme-muted: #9dbbaa;
+  --theme-accent: #47db92;
+  --theme-emphasis: #fed009;
+  --theme-edge: #1b4a38;
+  --theme-divider: #1b4a38;
+  --theme-control: #6f9884;
+}
+
+@media (prefers-color-scheme: dark) {
+  html.theme-auto:not([data-theme='light']) {
+    color-scheme: dark;
+    --theme-page: #06231a;
+    --theme-surface: #0c3123;
+    --theme-surface-raised: #134732;
+    --theme-surface-tag: #1a5640;
+    --theme-panel: #0e4a33;
+    --theme-heading: #f1fbf5;
+    --theme-body: #cfe6d8;
+    --theme-muted: #9dbbaa;
+    --theme-accent: #47db92;
+    --theme-emphasis: #fed009;
+    --theme-edge: #1b4a38;
+    --theme-divider: #1b4a38;
+    --theme-control: #6f9884;
+  }
+}
+
+/* The theme switch shows the action it offers: a moon in light, a sun in dark (ThemeSwitch.tsx). */
+.theme-when-dark {
+  display: none;
+}
+
+[data-theme='dark'] .theme-when-dark {
+  display: inline;
+}
+
+[data-theme='dark'] .theme-when-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html.theme-auto:not([data-theme='light']) .theme-when-dark {
+    display: inline;
+  }
+
+  html.theme-auto:not([data-theme='light']) .theme-when-light {
+    display: none;
+  }
 }
 
 /*
