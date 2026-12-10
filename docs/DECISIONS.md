@@ -2206,7 +2206,7 @@ Search's SEO 69 is its deliberate `noindex` (D-121). Homepage JavaScript, D-041'
 
 ## D-132 Tenders and Events leave the homepage (2026-12-10)
 
-**Decision (owner, 2026-12-10):** The homepage follows the design: header, hero, search box (D-121), quick services, latest updates, public notices, contact, footer. The Tenders and Events band (D-113, D-115) leaves the homepage; tenders and events stay in the Media Center, in the sitemap and in search. This supersedes those two decisions' homepage sections and changes FR-WEB-02.
+**Decision (owner, 2026-12-10):** The homepage follows the design: header, hero, quick services, latest updates, public notices, contact, footer. The Tenders and Events band (D-113, D-115) leaves the homepage; tenders and events stay in the Media Center, in the sitemap and in search. This supersedes those two decisions' homepage sections and changes FR-WEB-02.
 
 - **Quick services:** the design's six tiles, adding Registered Operators to FR-WEB-02's five.
 

@@ -184,7 +184,7 @@ The developer shall complete a one-time audit of the live LASERC site against th
 
 ### 6.1 Public website (FR-WEB)
 - **FR-WEB-01** The site shall provide the navigation and pages described in Section 4.
-- **FR-WEB-02** The homepage shall contain, in order: header and main navigation; hero carousel (FR-WEB-08), with the tagline and introduction on the first slide and one primary action on each slide; a search box; quick services (Consumer Complaint, Licences, Regulatory Instruments, Energy Caps, FAQs, Registered Operators); Latest Updates carousel of news cards; public notices; contact (office, phone, email, map); footer. Tenders and events are in the Media Center, not on the homepage (D-132). On desktop the header shows the utility bar and the seven-item main menu from Section 4; on smaller screens both are in the full-screen menu (FR-WEB-11).
+- **FR-WEB-02** The homepage shall contain, in order: header and main navigation; hero carousel (FR-WEB-08), with the tagline and introduction on the first slide and one primary action on each slide; quick services (Consumer Complaint, Licences, Regulatory Instruments, Energy Caps, FAQs, Registered Operators); Latest Updates carousel of news cards; public notices; contact (office, phone, email, map); footer. Tenders and events are in the Media Center, not on the homepage (D-132). On desktop the header shows the utility bar and the seven-item main menu from Section 4; on smaller screens both are in the full-screen menu (FR-WEB-11).
 - **FR-WEB-03** Every page shall have breadcrumbs, a consistent footer, and a link to search.
 - **FR-WEB-04** Public notices shall be visible from the homepage and sortable by date.
 - **FR-WEB-05** Pages shall be fully responsive, with mobile as the primary design target.
