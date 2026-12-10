@@ -208,7 +208,7 @@ Updated 2026-12-10 (night). UI redesign plan: `docs/redesign-plan.md` (D-128). P
   Directions A and C" (homepage: "Bold home (earlier version)" and "Bold home · Light mode"); light and dark themes that
   follow the device, with a switch; Public Sans kept; rounded buttons; complaint and registration screens information only.
 - Slice 0 (rules: D-128 to D-133, CLAUDE.md, SRS FR-WEB-02, 08, 10 to 15, FR-LICP-06): PR #117, merged.
-- The designer's Santa hat (D-134): PR #118, merged and deployed 2026-12-10. Its source is TO CONFIRM (ASSET-CREDITS).
+- The designer's Santa hat (D-134): PR #118, merged and deployed 2026-12-10. The designer confirmed it is free to use (ASSET-CREDITS).
 - Slice 1 (theme roles, theme script and switch, D-135): branch `feat/redesign-theme`. Dark mode stays off for
   visitors (`DARK_THEME_LIVE`) until slice 9; `/design-system` previews both themes.
 - The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
