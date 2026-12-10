@@ -2241,3 +2241,35 @@ Search's SEO 69 is its deliberate `noindex` (D-121). Homepage JavaScript, D-041'
 **Why:** the owner prefers the designer's hat.
 
 **Tested:** `tests/e2e/christmas-hat.spec.ts` (in season: one hat image, empty alt, `aria-hidden`, no pointer events, loaded, about 20.5% of the wordmark's width, over its left end and above it; out of season: none); `tests/unit/brand-images.spec.ts` (66px tall, under 30 KB, no metadata). Placement compared by eye with the Figma export at 2× on dark and light backgrounds.
+
+## D-135 Theme roles from the design, and dark mode off until the redesign is done (2026-12-10)
+
+**Decision (redesign slice 1, `docs/redesign-plan.md`):** The design's colours become **theme roles** in `globals.css`, each with a light and a dark value taken from the designer's two homepage frames ("Bold home · Light mode" and "Bold home (earlier version)"). Components use the role (`bg-surface`, `text-muted`, `border-edge`), never a theme's colour, so one class works in both themes (D-129).
+
+| Role | Light | Dark | Use |
+|---|---|---|---|
+| `page` | #f1fbf5 | #06231a | Page background |
+| `surface` | #ffffff | #0c3123 | Cards and tiles |
+| `surface-raised` | #e6f2ea | #134732 | Highlighted rows, the header bar |
+| `surface-tag` | #ddefe1 | #1a5640 | Tags and chips |
+| `panel` | #e6f2ea | #0e4a33 | Feature panels (contact) |
+| `heading` | #0c3123 | #f1fbf5 | Headings |
+| `body` | #0c3123 | #cfe6d8 | Body text |
+| `muted` | #58695f | #9dbbaa | Secondary text, dates |
+| `accent` | #1d7248 | #47db92 | Links, labels |
+| `emphasis` | #1d7248 | #fed009 | Eyebrows, the hero's highlighted line, contact labels |
+| `edge` | #cfe3d5 | #1b4a38 | Card borders (decorative) |
+| `divider` | #e1ebe4 | #1b4a38 | Rules between rows (decorative) |
+| `control` | #7a8c7e | #6f9884 | Form control borders |
+
+Fixed in both themes: `mint-400` #47db92 (icon tiles, with dark glyphs 8.0:1; never text on white) and the footer colours (`footer` #0c3123, `footer-text`, `footer-muted`, `footer-subtle`, `footer-rule`), since the design's footer is dark in both. Gold (`gold-400`) and its text (`green-900`, 7.9:1) are unchanged.
+
+- **Two changes from the design:** the dark tag is #1a5640, not #1c5b42, because the design's green text on it was 4.50:1, exactly the limit; it is now 4.8:1. The dark control border #6f9884 is ours: the design has no dark form control, and it needs 3:1 (4.4:1 on surface).
+- **Contrast** (text 4.5:1, control borders 3:1), light / dark: heading on surface 14.2 / 13.4; body on surface 14.2 / 10.8, on panel 12.3 / 7.8; muted on surface 5.8 / 6.8, on raised rows 5.1 / 5.1; accent on surface 5.9 / 8.0, on tags 4.9 / 4.8; emphasis on page 5.6 / 11.3, on panel 5.1 / 7.0; control on surface 3.6 / 4.4. `tests/unit/theme-tokens.spec.ts` recomputes these from `globals.css`, so a changed value that fails is caught.
+- **How a theme applies:** light by default. `data-theme="dark"` on `<html>` (or any element) gives dark. With no saved choice, `html.theme-auto` follows `prefers-color-scheme` through a media query, which also works without JavaScript. The dark values appear twice (attribute and media query); the unit test checks the copies match. `color-scheme` is set with each theme, so form controls and scrollbars follow.
+- **Saved choice:** `THEME_SCRIPT` (`src/lib/theme.ts`) runs in `<head>` before the first paint and applies `localStorage['ogserc-theme']` if it is "light" or "dark", inside try/catch. A fixed string with no input; it joins the splash script on Step 12's CSP list.
+- **The switch** (`ThemeSwitch.tsx`): a 44×44px button whose icon and accessible name ("Switch to dark theme" or "Switch to light theme") come from CSS, so they always match the theme in force, with no flash and nothing to hydrate. It renders only in the browser (it needs JavaScript), with a same-size placeholder so nothing shifts. It is placed in the header in slice 3.
+- **Dark mode is off for visitors until the redesign's last slice** (`DARK_THEME_LIVE = false` in `src/lib/theme.ts`). Today's components are written in light colours, so turning it on now would show visitors with a dark device setting half-dark, unreadable pages. While it is off there is no theme script, no `theme-auto` class and no switch on the site, and a saved choice is ignored. Each slice moves its components onto the roles and tests them in both themes; slice 9 turns it on.
+- **Review:** `/design-system` shows both themes side by side (each panel sets its own `data-theme`) and the working switch.
+
+**Tested:** `tests/unit/theme-tokens.spec.ts` (every role in both themes, the copies match, every role Tailwind uses is defined, 34 contrast pairings, the theme script with a saved choice, an invalid one, none and blocked storage); `tests/e2e/theme.spec.ts` (while not live, a dark device setting and a saved "dark" leave the site light with no theme script; the two preview panels; the switch's names, 44px size, Enter and click, saved choice, blocked storage; axe and no horizontal scrolling at 360 and 1280px).
