@@ -1,7 +1,8 @@
 # Step 11: SEO, analytics, performance and accessibility pass
 
-**Status: draft groundwork, 2026-12-08. Not yet proposed for approval: it follows Step 10 (search), because search adds
-pages and a search box that this pass must cover.** Findings below were measured on the live site the same night.
+**Status: approved by the owner 2026-12-10, with the recommended answer to both questions** (see "Owner's answers").
+Groundwork and the findings below were measured on the live site on 2026-12-08, before Step 10; this pass also covers
+Step 10's `/search` page (noindex, listed in the sitemap) and the FAQs page.
 
 Requirements: CLAUDE.md build order step 11; SRS FR-WEB (SEO, metadata), NFR performance and accessibility (WCAG 2.1
 AA); D-032 (font fallback), D-041 (measure JavaScript before and after), D-077 (analytics), D-078 (sitemap).
@@ -41,3 +42,11 @@ AA); D-032 (font fallback), D-041 (measure JavaScript before and after), D-077 (
    dependency)? Recommendation: by hand now, CI later if scores drift.
 2. **Search Console and Bing:** RUNBOOK Section 8 has the steps (D-078); they need the owner's DNS access. Do them
    with the launch (step 13) or now?
+
+## Owner's answers (2026-12-10)
+1. Measure performance by hand with PageSpeed Insights and record the numbers in DECISIONS; no new dependency. Revisit
+   CI measurement if scores drift.
+2. Search Console and Bing verification happen with the launch (step 13), together with the email DNS records.
+
+Slices, each its own branch and pull request: 1 font fallback, 2 structured data, 3 per-page social images,
+4 performance, 5 accessibility pass.
