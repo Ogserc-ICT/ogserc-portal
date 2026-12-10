@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 
 import { RichText } from '@/components/content/RichText'
 import { PageBand } from '@/components/layout/PageBand'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClasses } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -13,10 +14,11 @@ import { Panel } from '@/components/ui/Panel'
 import { hasRichText } from '@/fields/common'
 import { downloadsOf } from '@/lib/cms/files'
 import { linkOf } from '@/lib/documents/store'
-import { hasEnded, whenText } from '@/lib/events/events'
+import { eventHref, hasEnded, whenText } from '@/lib/events/events'
 import { findEvent } from '@/lib/events/store'
 import { hrefFor, routes } from '@/lib/navigation'
 import { safeHref } from '@/lib/safe-href'
+import { event as eventData } from '@/lib/structured-data'
 import type { Event } from '@/payload-types'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -58,6 +60,7 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd data={eventData({ ...event, path: eventHref(event.slug ?? '') })} />
       <PageBand
         breadcrumbs={[{ label: 'Media Center' }, { label: routes.events.label, href: hrefFor(routes.events) }, { label: event.title }]}
         eyebrow="Event"

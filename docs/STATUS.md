@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-10. Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-10 (evening). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -190,8 +190,11 @@ Updated 2026-12-10. Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10:
 ## Step 11 notes
 - Plan approved 2026-12-10 (`docs/step-11-plan.md`, PR #106) with the recommended answers: performance measured by hand
   with PageSpeed Insights (no new dependency); Search Console and Bing at launch (step 13). `docs/step-12-plan.md` in the
-  same PR is still a draft, to be proposed after Step 11.
+  same PR is still a draft, to be proposed after Step 11. #106 merged 2026-12-10.
+- Slice 1 (font fallback, D-124): PR #113 merged, deployed and checked live 2026-12-10 (the live stylesheet has the Arial and
+  Roboto fallback faces). CSS only. CI on Linux prints `[font-fallback]` with the measured widths.
+- Slice 2 (structured data, D-125): branch `feat/step-11-structured-data`. No migration. After deploying, run a news story,
+  an event (if any), an order and the homepage through Google's Rich Results Test.
 
 ## Exact next step
-Merge PR #106 (plans, docs only). Step 11 slice 1: metric-matched font fallback for Android and Linux (D-032), branch
-from fresh `main`.
+Merge slice 2 (structured data) and deploy (no migration). Then Step 11 slice 3: per-page images for link previews.

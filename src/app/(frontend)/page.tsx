@@ -6,10 +6,12 @@ import { PublicNotices } from '@/components/home/PublicNotices'
 import { QuickServices } from '@/components/home/QuickServices'
 import { Tenders } from '@/components/home/Tenders'
 import { RevealOnScroll } from '@/components/motion/RevealOnScroll'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { Container } from '@/components/ui/Container'
-import { listNews, listNotices } from '@/lib/cms/content'
+import { contactDetails, listNews, listNotices } from '@/lib/cms/content'
 import { groupEvents } from '@/lib/events/events'
 import { listEvents } from '@/lib/events/store'
+import { organisation } from '@/lib/structured-data'
 import { listTenders } from '@/lib/tenders/store'
 import { groupTenders } from '@/lib/tenders/tenders'
 
@@ -21,16 +23,18 @@ import { groupTenders } from '@/lib/tenders/tenders'
 const HOMEPAGE_ITEMS = { news: 6, notices: 5, tenders: 3, events: 3 }
 
 export default async function HomePage() {
-  const [latestUpdates, notices, tenders, events] = await Promise.all([
+  const [latestUpdates, notices, tenders, events, contact] = await Promise.all([
     listNews(HOMEPAGE_ITEMS.news),
     listNotices(HOMEPAGE_ITEMS.notices),
     listTenders(),
     listEvents(),
+    contactDetails(),
   ])
   const openTenders = groupTenders(tenders).open.slice(0, HOMEPAGE_ITEMS.tenders)
   const upcomingEvents = groupEvents(events).upcoming.slice(0, HOMEPAGE_ITEMS.events)
   return (
     <>
+      <JsonLd data={organisation(contact)} />
       <Hero />
       <QuickServices />
       <LatestUpdates items={latestUpdates} />
