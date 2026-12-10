@@ -12,6 +12,7 @@ import { formatDate } from '@/lib/format-date'
 import { hrefFor, routes } from '@/lib/navigation'
 import { reportTypeLabel } from '@/lib/reports/reports'
 import { type ReportPage, findReport } from '@/lib/reports/store'
+import { socialMetadata } from '@/lib/social'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -24,7 +25,11 @@ async function load(params: Props['params']): Promise<ReportPage> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const report = await load(params)
-  return { title: report.title, description: report.summary }
+  return {
+    title: report.title,
+    description: report.summary,
+    ...socialMetadata({ title: report.title, description: report.summary, preview: report.cover }),
+  }
 }
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {

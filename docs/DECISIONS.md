@@ -2090,3 +2090,19 @@ Shared field builders (`src/fields/common.ts`) keep dates, attachments, related 
 - **No new dependency** (`schema-dts` would only add types).
 
 **Tested:** `tests/unit/structured-data.spec.ts` (escaping, breadcrumbs skipping crumbs without an address, empty settings left out, story, event without an end time, document status and file); `tests/e2e/seo.spec.ts` checks that every sitemap page's structured data parses, uses only this site's addresses, and (except the homepage) has a breadcrumb trail starting at Home, and that the homepage, a news story and an order carry the expected types. Check in Google's Rich Results Test after deploying.
+
+## D-126 Link previews use the page's own image where it has one (2026-12-10)
+
+**Decision (Step 11 plan, item 3):** a page shared on WhatsApp, Facebook or X previews with its own image, and falls back to the site image (`opengraph-image.png`, D-078) otherwise:
+
+- **News story:** its lead photo (the featured image, else the first photo).
+- **Public notice:** its first flyer, such as the stakeholders meeting poster.
+- **Photo gallery:** its first photo.
+- **Report:** its cover image.
+- **Events:** no change; events have no image field, and adding one would be a schema change for little gain. They keep the site image.
+
+**How:** `socialMetadata()` in `src/lib/social.ts`. Next.js merges metadata shallowly, so a page that sets `openGraph` replaces the layout's whole object; the helper therefore repeats the site-wide values (site name, locale, `url: './'`), which now live in one place shared with the layout, and the title in the same "Title | OGSERC" form as the layout template. A page's own `openGraph.images` takes precedence over the `opengraph-image` file (Next.js docs). With no image the helper returns nothing, so the page inherits the site image as before.
+
+**Image size:** the original upload, with its width and height. With `IMAGE_PROCESSING=off` on the VPS (D-056) no smaller copies exist, and staff already resize images before upload; previews only fetch the image when someone shares the link.
+
+**Tested:** `tests/unit/social.spec.ts`; `tests/e2e/seo.spec.ts` checks that the NERC story and the stakeholders meeting notice preview with their own image (one `og:image`, absolute, with alt text, the same image for X, site name and title format kept) and that `/about` keeps the site image.

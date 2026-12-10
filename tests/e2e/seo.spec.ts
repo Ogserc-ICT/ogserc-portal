@@ -107,6 +107,22 @@ test.describe('Search engines', () => {
     expect(metaContent(html, 'name', 'twitter:card')).toBe('summary_large_image')
   })
 
+  test('a story or notice with its own image previews with it, keeping the site-wide values (D-126)', async ({ request }) => {
+    for (const path of ['/media-center/news/ogserc-visits-nerc', '/media-center/notices/stakeholders-meeting-16-december-2026']) {
+      const html = await (await request.get(path)).text()
+      const image = metaContent(html, 'property', 'og:image') ?? ''
+      expect(image, path).toMatch(new RegExp(`^${siteUrl}/api/media/file/`))
+      expect(metaContent(html, 'name', 'twitter:image'), path).toBe(image)
+      expect(metaContent(html, 'property', 'og:image:alt'), path).toBeTruthy()
+      expect(metaContent(html, 'property', 'og:site_name'), path).toContain('OGSERC')
+      expect(metaContent(html, 'property', 'og:title'), path).toMatch(/ \| OGSERC$/)
+      expect(metaContent(html, 'property', 'og:url'), path).toBe(`${siteUrl}${path}`)
+      expect(html.match(/<meta property="og:image" /g), `${path}: one preview image`).toHaveLength(1)
+    }
+    // A page without an image of its own keeps the site image.
+    expect(metaContent(await (await request.get('/about')).text(), 'property', 'og:image')).toMatch(/opengraph-image/)
+  })
+
   test('a filtered address still names the plain page as official', async ({ request }) => {
     const html = await (await request.get('/media-center/news?page=2')).text()
     expect(canonicalOf(html)).toBe(`${siteUrl}/media-center/news`)

@@ -14,6 +14,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { findStory, storyPhotos } from '@/lib/cms/content'
 import { formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
+import { socialMetadata } from '@/lib/social'
 import { newsArticle } from '@/lib/structured-data'
 import type { News } from '@/payload-types'
 
@@ -28,7 +29,16 @@ async function load(params: Props['params']): Promise<News> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const story = await load(params)
-  return { title: story.title, description: story.summary }
+  const [lead] = storyPhotos(story)
+  return {
+    title: story.title,
+    description: story.summary,
+    ...socialMetadata({
+      title: story.title,
+      description: story.summary,
+      preview: lead ? { image: lead.full, alt: lead.alt } : undefined,
+    }),
+  }
 }
 
 /**

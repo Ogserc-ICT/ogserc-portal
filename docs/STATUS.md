@@ -193,8 +193,12 @@ Updated 2026-12-10 (evening). Plan for Step 11: `docs/step-11-plan.md` (PR #106)
   same PR is still a draft, to be proposed after Step 11. #106 merged 2026-12-10.
 - Slice 1 (font fallback, D-124): PR #113 merged, deployed and checked live 2026-12-10 (the live stylesheet has the Arial and
   Roboto fallback faces). CSS only. CI on Linux prints `[font-fallback]` with the measured widths.
-- Slice 2 (structured data, D-125): branch `feat/step-11-structured-data`. No migration. After deploying, run a news story,
-  an event (if any), an order and the homepage through Google's Rich Results Test.
+- Slice 2 (structured data, D-125): PR #114 merged and deployed 2026-12-10. Live check: the Schema Markup Validator found
+  GovernmentOrganization (home), NewsArticle and BreadcrumbList (NERC story), DigitalDocument and BreadcrumbList (Order 002),
+  no errors or warnings. Google's Rich Results Test needs a browser: the owner can run it (no events published yet).
+- Slice 3 (link-preview images, D-126): branch `feat/step-11-social-images`. No migration. Stories, notices (first flyer),
+  galleries and reports preview with their own image; events keep the site image (no image field).
 
 ## Exact next step
-Merge slice 2 (structured data) and deploy (no migration). Then Step 11 slice 3: per-page images for link previews.
+Merge slice 3 (link-preview images) and deploy (no migration); check the meeting notice's preview, for example by pasting
+its link into WhatsApp. Then Step 11 slice 4: performance (PageSpeed Insights by hand, D-041 method for JavaScript).
