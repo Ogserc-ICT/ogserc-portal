@@ -211,16 +211,20 @@ Updated 2026-12-11. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 - The designer's Santa hat (D-134): PR #118, merged and deployed 2026-12-10. The designer confirmed it is free to use (ASSET-CREDITS).
 - Slice 1 (theme roles, theme script and switch, D-135): PR #119 merged and deployed 2026-12-10 (`/design-system`
   shows the Themes section and switch live). Dark mode stays off for visitors (`DARK_THEME_LIVE`) until slice 9.
-- Slice 2 (components, D-136): branch `feat/redesign-components`. No migration. Pill buttons, cards and panels with the
+- Slice 2 (components, D-136): PR #121 merged and deployed 2026-12-11 (checked live: `/design-system` panels, document rows
+  with pill buttons, the licence table header). No migration. Pill buttons, cards and panels with the
   design's corner, chips for badges, the design's form fields, a shared table style, breadcrumbs, the document row and a
   note box (`Callout`), all on theme roles; new roles `on-accent`, `error`, `focus`. `/design-system` shows them in both
   themes. These components change on every page when deployed (light values close to today's).
+- Slice 3 (header, phone menu, footer, D-137): branch `feat/redesign-header`. No migration. Sticky header pill that shrinks
+  after 40px of scrolling, full-screen phone menu, footer with the white wordmark and the pylon outline.
 - The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
 - PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
   number before it merges.
 
 ## Exact next step
-Merge redesign slice 2 (components, D-136, branch `feat/redesign-components`) and deploy (no migration, no backup needed);
-check `/design-system` and a document listing live. Then slice 3: header and footer (pill header that shrinks on scroll,
-full-screen phone menu, footer with the pylon watermark, D-131). Step 11 slice 5 (accessibility pass) follows the redesign.
+Merge redesign slice 3 (header and footer, D-137, branch `feat/redesign-header`) and deploy (no migration, no backup
+needed); check the header, the phone menu and the footer live. Then slice 4: the homepage (hero with its slide strip,
+D-130; quick services; latest updates; public notices; contact and map; the registration deadline notice, D-133), and
+stop there for the owner's and OGSERC's review. Step 11 slice 5 (accessibility pass) follows the redesign.
 The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).

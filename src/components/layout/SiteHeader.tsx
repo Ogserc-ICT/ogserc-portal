@@ -1,28 +1,60 @@
 import { Crest } from '@/components/layout/Crest'
+import { HeaderScroll } from '@/components/layout/HeaderScroll'
 import { Logo } from '@/components/layout/Logo'
 import { MainNav } from '@/components/layout/MainNav'
 import { MobileMenu } from '@/components/layout/MobileMenu'
+import { ThemeSwitch } from '@/components/layout/ThemeSwitch'
 import { UtilityBar } from '@/components/layout/UtilityBar'
 import { Container } from '@/components/ui/Container'
+import { contactDetails as readContactDetails, phoneHref } from '@/lib/cms/content'
 import { mainMenu, utilityLinks } from '@/lib/navigation'
+import { DARK_THEME_LIVE } from '@/lib/theme'
 
 /**
- * Desktop (lg and up): utility bar, logo with the commission's name and the crest, then the green
- * six-item menu bar. Below lg: one compact row with the logo, the crest and the Menu button; the
- * menu and the utility links are in the drawer (D-036).
+ * The design's header (D-131, D-137): the utility bar (desktop), then a rounded "pill" holding the
+ * wordmark, the main menu, the gold Consumer Complaint button and the crest. Below lg the pill
+ * holds the crest, the wordmark and the Menu button, which opens the full-screen menu.
+ *
+ * The header sticks to the top; on desktop the utility bar scrolls away first. Once the page has
+ * scrolled 40px the pill's background shrinks from 72px to 60px and turns to glass. Its own box
+ * never changes size, so nothing below it moves (transform and opacity only, in globals.css).
  */
-export function SiteHeader() {
+export async function SiteHeader() {
+  const { phone, email } = await readContactDetails()
   return (
-    <header>
-      <UtilityBar />
-      <Container className="flex items-center justify-between gap-3 py-3 lg:py-4">
-        <Logo />
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <Crest />
-          <MobileMenu entries={mainMenu} utility={utilityLinks} />
-        </div>
-      </Container>
-      <MainNav entries={mainMenu} />
-    </header>
+    <>
+      <div aria-hidden="true" data-scroll-marker className="pointer-events-none absolute top-10 left-0 h-px w-px" />
+      <header data-site-header className="sticky top-0 z-40 lg:-top-9">
+        <HeaderScroll />
+        <UtilityBar />
+        <Container className="pt-4 pb-2 lg:pt-1">
+          <div className="relative isolate flex h-15 items-center gap-2 pr-2 pl-3 sm:gap-3 lg:h-18 lg:pr-3 lg:pl-5">
+            <span aria-hidden="true" className="header-pill absolute inset-0 -z-10">
+              <span className="header-pill-solid absolute inset-0 rounded-full border border-edge bg-surface/95 shadow-sm" />
+              <span className="header-pill-glass absolute inset-0 rounded-full border border-edge bg-surface/75 shadow-md backdrop-blur-md" />
+            </span>
+            <span className="order-first shrink-0 lg:order-last">
+              <Crest />
+            </span>
+            <Logo />
+            <MainNav entries={mainMenu} />
+            {DARK_THEME_LIVE ? <ThemeSwitch className="hidden text-heading lg:inline-flex" /> : null}
+            <div className="ml-auto lg:hidden">
+              <MobileMenu
+                entries={mainMenu}
+                utility={utilityLinks}
+                contact={{ phone, phoneHref: phoneHref(phone), email }}
+                brand={
+                  <span className="flex items-center gap-2">
+                    <Crest />
+                    <Logo priority={false} />
+                  </span>
+                }
+              />
+            </div>
+          </div>
+        </Container>
+      </header>
+    </>
   )
 }

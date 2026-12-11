@@ -16,7 +16,7 @@ export function ChristmasHat() {
       aria-hidden="true"
       loading="eager"
       draggable={false}
-      sizes="(min-width: 640px) 44px, 29px"
+      sizes="(min-width: 1024px) 31px, 24px"
       className="pointer-events-none absolute top-[-37%] left-[-5.7%] h-auto w-[20.5%] max-w-none select-none"
     />
   )

@@ -29,7 +29,7 @@ export function PanelLink({ link, onNavigate }: { link: ResolvedLink; onNavigate
     <Link
       href={link.href}
       onClick={onNavigate}
-      className="flex min-h-11 items-center rounded-md px-3 py-2 hover:bg-green-50 hover:text-green-900"
+      className="flex min-h-11 items-center rounded-xl px-3 py-2 text-body hover:bg-surface-raised hover:text-heading"
     >
       {link.label}
     </Link>

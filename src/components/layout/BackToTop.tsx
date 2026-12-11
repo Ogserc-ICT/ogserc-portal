@@ -12,7 +12,7 @@ import { Icon } from '@/components/ui/Icon'
  * at the top of the page has scrolled out of view, and hides whenever the footer is in view, so it
  * can never cover footer links or contact details (the footer's own link is there instead). While
  * hidden it is `visibility: hidden`, so it is out of the tab order and the accessibility tree.
- * Hidden while the menu drawer is open and when printing (globals.css, `print:hidden`).
+ * Hidden while the phone menu is open and when printing (globals.css, `print:hidden`).
  */
 export function BackToTop() {
   const [visible, setVisible] = useState(false)
@@ -59,7 +59,7 @@ export function BackToTop() {
         type="button"
         aria-label="Back to top"
         onClick={onClick}
-        className={`back-to-top fixed right-[calc(1rem+env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 inline-flex size-11 items-center justify-center rounded-full bg-green-700 text-white shadow-md transition-[opacity,visibility,transform,background-color] duration-200 hover:bg-green-900 focus-visible:shadow-[0_0_0_7px_var(--color-green-900)] focus-visible:outline-gold-400 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none print:hidden ${
+        className={`back-to-top fixed right-[calc(1rem+env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 inline-flex size-11 items-center justify-center rounded-full bg-accent text-on-accent shadow-md transition-[opacity,visibility,transform,background-color] duration-200 hover:bg-heading hover:text-page focus-visible:shadow-[0_0_0_7px_var(--color-green-900)] focus-visible:outline-gold-400 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none print:hidden ${
           visible ? 'visible opacity-100' : 'invisible opacity-0'
         }`}
       >

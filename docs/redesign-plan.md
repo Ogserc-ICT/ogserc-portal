@@ -39,6 +39,7 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
    Done in D-136: new roles `on-accent`, `error` and `focus`; the focus outline follows the theme.
 3. **Header and footer.** The pill header that shrinks on scroll, the full-screen phone menu, and the footer with its
    pylon watermark (D-131).
+   Done in D-137: the header is sticky, the commission's name moves out of the header, and the theme switch waits for slice 9.
 4. **Homepage.** Hero with its slide strip (D-130), quick services, latest updates, public notices, contact and map, and
    the registration deadline notice (D-133). No search box on the homepage (owner, 2026-12-09, D-121); search stays in
    the utility bar and menu. **Stop here for the

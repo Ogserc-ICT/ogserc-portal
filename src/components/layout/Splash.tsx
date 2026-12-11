@@ -25,7 +25,7 @@ export function Splash() {
         alt=""
         loading="eager"
         fetchPriority="high"
-        sizes="(min-width: 640px) 214px, 142px"
+        sizes="(min-width: 1024px) 151px, 116px"
         className="h-12 w-auto"
       />
     </div>

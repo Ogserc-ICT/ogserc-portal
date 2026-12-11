@@ -24,6 +24,7 @@ const designerHat = async (file) =>
 const images = [
   ['public/brand/ogun-state-crest.png', 'src/assets/brand/ogun-state-crest-128.png', 128], // shown at most 64px tall (Crest.tsx)
   ['public/brand/ogserc-wordmark.png', 'src/assets/brand/ogserc-wordmark-96.png', 96], // shown at most 48px tall (Logo.tsx)
+  ['public/brand/ogserc-wordmark-white.png', 'src/assets/brand/ogserc-wordmark-white-64.png', 64], // the designer's white version on the dark footer, shown 32px tall (SiteFooter.tsx, D-137)
   ['public/brand/santa-hat.png', 'src/assets/brand/santa-hat-66.png', 66, designerHat], // shown at most 33px tall (ChristmasHat.tsx)
 ]
 

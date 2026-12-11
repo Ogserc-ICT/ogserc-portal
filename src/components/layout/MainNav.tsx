@@ -12,20 +12,27 @@ import type { MenuEntry } from '@/lib/navigation'
  *
  * Dropdowns open on click, Enter or Space, and also on mouse hover where the device supports it
  * (D-035). Hover is never the only way. WCAG 1.4.13: the panel is hoverable (it sits inside the
- * item, with no gap), persistent (no timeout while the pointer is over it) and dismissible (Escape
+ * item; a strip bridges the small gap above it), persistent (no timeout while the pointer is over it) and dismissible (Escape
  * closes it, and hover does not reopen it until the pointer has left).
- * Below lg the menu is in the drawer (MobileMenu.tsx).
+ * Below lg the menu is in the full-screen menu (MobileMenu.tsx).
+ *
+ * In the design's header pill (D-137): the five sections as text, then Consumer Complaint as the
+ * gold button. Colours are theme roles.
  */
 export function MainNav({ entries }: { entries: MenuEntry[] }) {
   return (
-    <nav aria-label="Main" className="on-dark hidden bg-green-700 text-white lg:block">
+    <nav aria-label="Main" className="hidden min-w-0 flex-1 lg:block">
       <DesktopMenu entries={entries} />
     </nav>
   )
 }
 
 const barItem =
-  'inline-flex min-h-12 items-center gap-1 px-2 text-center leading-tight font-semibold hover:bg-green-900 xl:px-4'
+  'inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-center text-[0.9375rem] leading-tight font-semibold text-heading hover:bg-surface-raised xl:px-3 xl:whitespace-nowrap'
+
+// The one plain link in the menu, Consumer Complaint, is the design's gold button.
+const ctaItem =
+  'inline-flex min-h-11 items-center rounded-full border border-gold-500 bg-gold-400 px-4 text-center text-sm leading-tight font-extrabold text-green-900 transition hover:bg-gold-500 hover:shadow-md xl:px-5 xl:whitespace-nowrap'
 
 // How long a hover-opened dropdown stays open after the pointer leaves, so a pointer that slips
 // off the edge for a moment does not snap it shut.
@@ -99,11 +106,11 @@ function DesktopMenu({ entries }: { entries: MenuEntry[] }) {
   }
 
   return (
-    <ul ref={listRef} className="mx-auto flex max-w-7xl items-stretch justify-between px-2 xl:px-6">
+    <ul ref={listRef} className="flex items-center gap-0.5 pl-2 xl:gap-1 xl:pl-6">
       {entries.map((entry, index) =>
         entry.kind === 'link' ? (
-          <li key={entry.id} className="min-w-0">
-            <Link href={entry.href} className={barItem}>
+          <li key={entry.id} className="ml-auto min-w-0 pl-2">
+            <Link href={entry.href} className={ctaItem}>
               {entry.label}
             </Link>
           </li>
@@ -164,14 +171,14 @@ function DesktopGroup({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className={`${barItem} ${open ? 'bg-green-900' : ''}`}
+        className={`${barItem} ${open ? 'bg-surface-raised' : ''}`}
       >
         <LabelWithChevron label={entry.label} open={open} />
       </button>
       <ul
         id={panelId}
         hidden={!open}
-        className={`on-light absolute top-full z-40 rounded-b-lg border-t-4 border-gold-400 bg-white p-2 text-ink shadow-lg ${
+        className={`absolute top-[calc(100%+0.5rem)] z-40 rounded-3xl rounded-br-md border border-edge bg-surface p-2 text-body shadow-lg before:absolute before:inset-x-0 before:-top-2 before:h-2 ${
           alignRight ? 'right-0' : 'left-0'
         } ${wide ? 'grid w-md grid-flow-col grid-rows-6 gap-x-2' : 'w-64'}`}
       >

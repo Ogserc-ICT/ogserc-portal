@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// D-036: below lg, a compact header (logo, crest, Menu button) and a menu drawer from the left.
+// D-036, D-131: below lg, a compact header pill (crest, logo, Menu button) and a full-screen menu
+// that slides down from the top. It keeps D-036's dialog behaviour (focus trap, Escape, scroll lock).
 
 const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true })
 const drawer = (page: Page) => page.getByRole('dialog', { name: 'Menu' })
@@ -37,18 +38,28 @@ test.describe('Mobile header and drawer', () => {
     await expect(drawer(page)).toBeVisible()
     await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true')
     await expect(closeButton(page)).toBeFocused()
-    // It slides in from the left edge.
-    await expect.poll(async () => (await drawer(page).boundingBox())?.x).toBe(0)
+    // It fills the screen once it has slid down.
+    await expect.poll(async () => (await drawer(page).boundingBox())?.y).toBe(0)
+    const box = (await drawer(page).boundingBox())!
+    expect(box.x).toBe(0)
+    expect(box.width).toBe(page.viewportSize()!.width)
   })
 
   test('traps focus: Tab and Shift+Tab wrap inside the drawer', async ({ page }) => {
     await menuButton(page).click()
     await expect(closeButton(page)).toBeFocused()
 
+    // The menu's own header pill starts with the home link; the last control is the email
+    // address at the foot of the menu (D-137). Shift+Tab from the first wraps to the last.
+    const home = drawer(page).getByRole('link', { name: /OGSERC.*home/ })
+    const email = drawer(page).getByRole('link', { name: /@/ })
     await page.keyboard.press('Shift+Tab')
-    const search = drawer(page).getByRole('link', { name: 'Search' })
-    await expect(search).toBeFocused()
+    await expect(home).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(email).toBeFocused()
 
+    await page.keyboard.press('Tab')
+    await expect(home).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(closeButton(page)).toBeFocused()
 
@@ -69,7 +80,9 @@ test.describe('Mobile header and drawer', () => {
     await expect(menuButton(page)).toBeFocused()
   })
 
-  test('the close button and a backdrop click close it', async ({ page }) => {
+  test('the close button and Escape close it, returning focus to the Menu button', async ({
+    page,
+  }) => {
     await menuButton(page).click()
     await closeButton(page).click()
     await expect(drawer(page)).toBeHidden()
@@ -77,9 +90,18 @@ test.describe('Mobile header and drawer', () => {
 
     await menuButton(page).click()
     await expect(drawer(page)).toBeVisible()
-    await page.mouse.click(350, 400) // right of the drawer, on the dimmed backdrop
+    await page.keyboard.press('Escape')
     await expect(drawer(page)).toBeHidden()
     await expect(menuButton(page)).toBeFocused()
+  })
+
+  test('shows the phone number and email address from the contact details', async ({ page }) => {
+    await menuButton(page).click()
+    await expect(drawer(page).getByRole('link', { name: /^\+?[\d\s]+$/ })).toHaveAttribute(
+      'href',
+      /^tel:\+?\d+$/,
+    )
+    await expect(drawer(page).getByRole('link', { name: /@/ })).toHaveAttribute('href', /^mailto:/)
   })
 
   test('locks page scrolling while open and restores it on close', async ({ page }) => {
@@ -110,14 +132,15 @@ test.describe('Mobile header and drawer', () => {
   }) => {
     // A browser without @starting-style or `transition-behavior: allow-discrete` runs no
     // transition at all (an unknown keyword drops the whole declaration). Removing the
-    // transitions reproduces that: the drawer must be fully open, then fully gone, at once.
+    // transitions reproduces that: the menu must be fully open, then fully gone, at once.
     await page.addStyleTag({
-      content: '.drawer, .drawer::backdrop { transition: none !important; }',
+      content: '.menu-sheet, .menu-sheet::backdrop { transition: none !important; }',
     })
     await menuButton(page).click()
     const box = await drawer(page).boundingBox()
     expect(box?.x).toBe(0)
-    expect(box?.width).toBeGreaterThan(250)
+    expect(box?.y).toBe(0)
+    expect(box?.width).toBe(page.viewportSize()!.width)
     await expect(closeButton(page)).toBeFocused()
 
     await page.keyboard.press('Escape')
