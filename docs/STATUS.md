@@ -216,15 +216,22 @@ Updated 2026-12-11. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   design's corner, chips for badges, the design's form fields, a shared table style, breadcrumbs, the document row and a
   note box (`Callout`), all on theme roles; new roles `on-accent`, `error`, `focus`. `/design-system` shows them in both
   themes. These components change on every page when deployed (light values close to today's).
-- Slice 3 (header, phone menu, footer, D-137): branch `feat/redesign-header`. No migration. Sticky header pill that shrinks
-  after 40px of scrolling, full-screen phone menu, footer with the white wordmark and the pylon outline.
+- Slice 3 (header, phone menu, footer, D-137): PR #122 merged and deployed 2026-12-11 (checked live: axe clean at the top
+  and scrolled on the homepage, contact and licences pages at 1440 and 390, the header shrinks, the phone menu opens and
+  closes, every footer quick link goes to its page). CI's first run failed one axe check (the utility bar over a dark
+  banner once scrolled); fixed by giving the bar the page colour.
+- Slice 4 (homepage, D-138): branch `feat/redesign-homepage`. **Two migrations: back up first.** The design's light
+  hero with the slide strip and a "Highlighted ending" field, the six service tiles, latest updates (one large, two
+  beside, three headlines), notice rows, the contact card and map, and the registration deadline notice (Site settings >
+  Registration deadline; off until staff switch it on). A page loading bar on every page (the owner's slow-network report).
+  **Stops here for the owner's and OGSERC's review** (SRS 2.5).
 - The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
 - PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
   number before it merges.
 
 ## Exact next step
-Merge redesign slice 3 (header and footer, D-137, branch `feat/redesign-header`) and deploy (no migration, no backup
-needed); check the header, the phone menu and the footer live. Then slice 4: the homepage (hero with its slide strip,
-D-130; quick services; latest updates; public notices; contact and map; the registration deadline notice, D-133), and
-stop there for the owner's and OGSERC's review. Step 11 slice 5 (accessibility pass) follows the redesign.
+The owner and OGSERC review the homepage (slice 4, D-138, branch `feat/redesign-homepage`): the PR's screenshots, then
+the live preview once merged and deployed (two migrations: back up first). After their review, slice 5: the document
+pages (all eleven Regulatory Instruments categories, status badges, superseded versions). Step 11 slice 5 (accessibility
+pass) follows the redesign.
 The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).

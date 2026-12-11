@@ -2,11 +2,11 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import sharp from 'sharp'
 
-// FR-WEB-08 / D-037 / D-042: hero carousel with one pause/play control, a 5-second interval,
-// and autoplay rules (reduced motion, hover, focus, pause).
+// FR-WEB-08 / D-037 / D-130 / D-138: hero carousel with a slide strip and a pause/play button, a
+// 6-second interval, and autoplay rules (reduced motion, hover, focus, pause).
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
-const INTERVAL = 5000 // HERO_INTERVAL_MS in HeroCarousel.tsx
+const INTERVAL = 6000 // HERO_INTERVAL_MS in HeroCarousel.tsx
 // The slides the migrations put in: the stakeholders meeting (20261208_085100) first, then the three
 // photographs (20261124_103400). The meeting slide's image is the first one the page loads, held or not.
 const SLIDES = 4
@@ -20,6 +20,7 @@ const playButton = (page: Page) => hero(page).getByRole('button', { name: 'Play 
 const activeSlide = (page: Page) =>
   hero(page).locator('[aria-roledescription="slide"]:not([inert])')
 const slidesRegion = (page: Page) => hero(page).locator('[aria-live]')
+const strip = (page: Page) => hero(page).getByRole('list', { name: 'Slides' })
 
 /** The visible slide's label, for example "2 of 4". */
 const activeLabel = (page: Page) => activeSlide(page).getAttribute('aria-label')
@@ -51,11 +52,14 @@ test.describe('Hero carousel', () => {
     test.skip(slides < 2, 'The homepage holds one slide (D-112); run in the e2e-db hero-rotation project')
   })
 
-  test('has one control: a pause/play button with a 44px target and a visible focus ring', async ({
+  test('has a strip button for each slide and a pause/play button with a 44px target and a visible focus ring', async ({
     page,
   }) => {
     await page.goto('/')
-    await expect(hero(page).getByRole('button')).toHaveCount(1)
+    await expect(strip(page).getByRole('button')).toHaveCount(SLIDES)
+    await expect(strip(page).getByRole('link')).toHaveCount(SLIDES)
+    await expect(hero(page).getByRole('button')).toHaveCount(SLIDES + 1)
+    await expect(strip(page).getByRole('button').first()).toHaveAttribute('aria-current', 'true')
     await expect(pauseButton(page)).toBeVisible()
 
     const box = await pauseButton(page).boundingBox()
@@ -69,7 +73,7 @@ test.describe('Hero carousel', () => {
     await expect(pauseButton(page)).toHaveCSS('outline-width', '3px')
   })
 
-  test('advances every 5 seconds, wrapping round', async ({ page }) => {
+  test('advances every 6 seconds, wrapping round', async ({ page }) => {
     await page.clock.install()
     await page.goto('/')
     await pointerAway(page)
@@ -102,6 +106,22 @@ test.describe('Hero carousel', () => {
     for (let n = 1; n < SLIDES; n++) expect(changes[n].at - changes[n - 1].at).toBe(INTERVAL)
     // Back on slide 1, the others are inert, so their links cannot be focused or clicked.
     for (let n = 2; n <= SLIDES; n++) await expect(slide(page, n)).toHaveAttribute('inert', '')
+  })
+
+  test('choosing a slide in the strip shows it and stops the rotation', async ({ page }) => {
+    await page.clock.install()
+    await page.goto('/')
+    await expect(pauseButton(page)).toBeVisible()
+    const third = strip(page).getByRole('button').nth(2)
+    await third.click()
+    expect(await activeLabel(page)).toBe(`3 of ${SLIDES}`)
+    await expect(third).toHaveAttribute('aria-current', 'true')
+    await expect(strip(page).locator('[aria-current]')).toHaveCount(1)
+    // The click put focus in the carousel, so it stays on the chosen slide until Play.
+    await expect(playButton(page)).toBeVisible()
+    await pointerAway(page)
+    await page.clock.fastForward(INTERVAL * 3)
+    expect(await activeLabel(page)).toBe(`3 of ${SLIDES}`)
   })
 
   test('Pause stops the slides until Play is pressed; aria-live follows', async ({ page }) => {
@@ -167,12 +187,13 @@ test.describe('Hero carousel', () => {
     expect(await activeLabel(page)).toBe(`1 of ${SLIDES}`)
   })
 
-  test('without JavaScript, slide 1 shows in full and there is no button', async ({ browser }) => {
+  test('without JavaScript, slide 1 shows in full, the strip is plain links, and there is no button', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto('/')
     await expect(activeSlide(page)).toHaveAttribute('aria-label', `1 of ${SLIDES}`)
     await expect(activeSlide(page).getByRole('link')).toBeVisible()
+    await expect(strip(page).getByRole('link')).toHaveCount(SLIDES)
     await expect(hero(page).getByRole('button')).toHaveCount(0)
     await context.close()
   })

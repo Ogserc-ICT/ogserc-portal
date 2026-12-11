@@ -99,11 +99,13 @@ export default defineConfig({
       dependencies: ['hero-unhold'],
       use: { ...devices['Desktop Chrome'] },
     },
+    // Switches the registration deadline notice on for its own tests, then off again (D-133, D-138).
+    { name: 'registration-notice', testMatch: 'registration-notice.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     // Must run last: it demotes the run's administrator, leaving one administrator the others don't know.
     {
       name: 'last-admin',
       testMatch: 'last-admin.spec.ts',
-      dependencies: ['first-user', 'media', 'users', 'drafts', 'password-policy', 'rate-limits', 'audit-log', 'two-factor', 'two-factor-reset', 'hero-unhold'],
+      dependencies: ['first-user', 'media', 'users', 'drafts', 'password-policy', 'rate-limits', 'audit-log', 'two-factor', 'two-factor-reset', 'hero-unhold', 'registration-notice'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],

@@ -2085,6 +2085,10 @@ export interface SiteSetting {
     | {
         image: number | Media;
         headline: string;
+        /**
+         * Optional: the last words of the headline, copied exactly, to show on their own line in green (gold in dark mode). For example "in Ogun State".
+         */
+        headlineHighlight?: string | null;
         text?: string | null;
         actionLabel: string;
         /**
@@ -2095,6 +2099,26 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * A notice on the homepage counting down to a deadline (D-133). It opens once per visit and then stays as a small button in the corner. It disappears by itself after the deadline.
+   */
+  registrationNotice?: {
+    enabled?: boolean | null;
+    /**
+     * The last day, in Lagos time. The notice shows up to and including this day.
+     */
+    deadline?: string | null;
+    /**
+     * The notice’s small heading, also on the corner button.
+     */
+    label?: string | null;
+    /**
+     * For example who must register, by when, and what happens after.
+     */
+    text?: string | null;
+    actionLabel?: string | null;
+    actionLink?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2275,11 +2299,22 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         image?: T;
         headline?: T;
+        headlineHighlight?: T;
         text?: T;
         actionLabel?: T;
         actionContext?: T;
         actionLink?: T;
         id?: T;
+      };
+  registrationNotice?:
+    | T
+    | {
+        enabled?: T;
+        deadline?: T;
+        label?: T;
+        text?: T;
+        actionLabel?: T;
+        actionLink?: T;
       };
   updatedAt?: T;
   createdAt?: T;

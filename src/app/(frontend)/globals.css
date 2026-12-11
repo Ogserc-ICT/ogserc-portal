@@ -68,6 +68,7 @@
   --color-on-accent: var(--theme-on-accent);
   --color-error: var(--theme-error);
   --color-focus: var(--theme-focus);
+  --color-kicker: var(--theme-kicker);
 }
 
 /*
@@ -95,6 +96,7 @@
   --theme-on-accent: #ffffff;
   --theme-error: #b42318;
   --theme-focus: #0d4126;
+  --theme-kicker: #0c3123;
 }
 
 [data-theme='dark'] {
@@ -115,6 +117,7 @@
   --theme-on-accent: #06231a;
   --theme-error: #ff9d8f;
   --theme-focus: #fed009;
+  --theme-kicker: #fed009;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -136,6 +139,7 @@
     --theme-on-accent: #06231a;
     --theme-error: #ff9d8f;
     --theme-focus: #fed009;
+    --theme-kicker: #fed009;
   }
 }
 
@@ -375,6 +379,199 @@
   .menu-sheet {
     transition: none !important;
   }
+}
+
+/*
+ * Homepage hero (HeroCarousel.tsx, D-138): the photograph under a veil of the page colour. Hero
+ * text sits where the veil is at least --hero-veil-min opaque; the unit test checks that text
+ * against the darkest and the lightest possible pixel, in both themes. On wide screens the veil
+ * thins beyond the text column, so the photograph shows on the right.
+ */
+.hero-veil {
+  --hero-veil-min: 80%;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-page) 88%, transparent),
+    color-mix(in srgb, var(--color-page) var(--hero-veil-min), transparent) 55%,
+    color-mix(in srgb, var(--color-page) 90%, transparent)
+  );
+}
+
+@media (min-width: 64rem) {
+  .hero-veil {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-page) 90%, transparent),
+      color-mix(in srgb, var(--color-page) var(--hero-veil-min), transparent) 80%,
+      color-mix(in srgb, var(--color-page) 45%, transparent)
+    );
+  }
+}
+
+@media (min-width: 80rem) {
+  .hero-veil {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-page) 90%, transparent),
+      color-mix(in srgb, var(--color-page) var(--hero-veil-min), transparent) 65%,
+      color-mix(in srgb, var(--color-page) 40%, transparent)
+    );
+  }
+}
+
+.hero-glow {
+  opacity: 0.35;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold-400) 32%, transparent), transparent);
+}
+
+/* The strip's gold bar fills while its slide shows; still (full) when paused or without JavaScript. */
+.hero-progress {
+  transform-origin: left center;
+}
+
+.hero-progress.is-running {
+  animation: hero-progress linear both;
+}
+
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-progress.is-running {
+    animation: none;
+  }
+}
+
+/*
+ * Page loading bar (NavProgress.tsx, D-138): grows towards 90% while the next page loads, then
+ * fills and fades. Transform and opacity only. With reduced motion it shows still, at full width.
+ */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  background: var(--color-gold-400);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-green-900) 25%, transparent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-progress[data-state='loading'] {
+  opacity: 1;
+  animation: nav-progress 8s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
+}
+
+.nav-progress[data-state='done'] {
+  transform: scaleX(1);
+  opacity: 0;
+  transition:
+    transform 150ms ease-out,
+    opacity 250ms ease-in 150ms;
+}
+
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress[data-state='loading'] {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  .nav-progress[data-state='done'] {
+    transition: none;
+  }
+}
+
+/*
+ * The registration deadline notice (RegistrationNotice.tsx, D-133): a bottom sheet on phones that
+ * slides up, a centred dialog from 640px that fades in. Without @starting-style and allow-discrete
+ * it opens and closes instantly. Unlayered, so it beats the browser's dialog styles.
+ */
+.deadline-sheet {
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 2rem 2rem 0 0;
+  background: var(--color-surface);
+  color: var(--color-body);
+  transform: translateY(100%);
+  transition:
+    transform 300ms ease-out,
+    overlay 300ms allow-discrete,
+    display 300ms allow-discrete;
+}
+
+.deadline-sheet[open] {
+  transform: none;
+}
+
+@starting-style {
+  .deadline-sheet[open] {
+    transform: translateY(100%);
+  }
+}
+
+.deadline-sheet::backdrop {
+  background: color-mix(in srgb, var(--color-green-900) 55%, transparent);
+}
+
+@media (min-width: 40rem) {
+  .deadline-sheet {
+    margin: auto;
+    width: min(30rem, calc(100% - 2rem));
+    border-radius: 2rem 2rem 0.375rem 2rem;
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 250ms ease-out,
+      transform 250ms ease-out,
+      overlay 250ms allow-discrete,
+      display 250ms allow-discrete;
+  }
+
+  .deadline-sheet[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .deadline-sheet[open] {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deadline-sheet {
+    transition: none !important;
+  }
+}
+
+/* The deadline pill steps aside while the phone menu is open, as Back to top does. */
+html:has(#mobile-menu[open]) .deadline-pill {
+  display: none;
 }
 
 /*

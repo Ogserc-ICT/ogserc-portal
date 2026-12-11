@@ -14197,6 +14197,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "headline_highlight": {
+          "name": "headline_highlight",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "text": {
           "name": "text",
           "type": "varchar",
@@ -14361,6 +14367,45 @@
           "primaryKey": false,
           "notNull": false,
           "default": false
+        },
+        "registration_notice_enabled": {
+          "name": "registration_notice_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "registration_notice_deadline": {
+          "name": "registration_notice_deadline",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "registration_notice_label": {
+          "name": "registration_notice_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Registration deadline'"
+        },
+        "registration_notice_text": {
+          "name": "registration_notice_text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "registration_notice_action_label": {
+          "name": "registration_notice_action_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Register now'"
+        },
+        "registration_notice_action_link": {
+          "name": "registration_notice_action_link",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -14794,6 +14839,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "headline_highlight": {
+          "name": "headline_highlight",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "text": {
           "name": "text",
           "type": "varchar",
@@ -14964,6 +15015,45 @@
           "primaryKey": false,
           "notNull": false,
           "default": false
+        },
+        "version_registration_notice_enabled": {
+          "name": "version_registration_notice_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "version_registration_notice_deadline": {
+          "name": "version_registration_notice_deadline",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_registration_notice_label": {
+          "name": "version_registration_notice_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Registration deadline'"
+        },
+        "version_registration_notice_text": {
+          "name": "version_registration_notice_text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_registration_notice_action_label": {
+          "name": "version_registration_notice_action_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Register now'"
+        },
+        "version_registration_notice_action_link": {
+          "name": "version_registration_notice_action_link",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "version_updated_at": {
           "name": "version_updated_at",

@@ -79,6 +79,8 @@ const pairs: [string, string, number][] = [
   ['focus', 'page', 3],
   ['focus', 'surface', 3],
   ['focus', 'surface-raised', 3],
+  // D-138: the hero's small heading (the commission's name).
+  ['kicker', 'page', 4.5],
 ]
 
 for (const [name, values] of [
@@ -89,6 +91,42 @@ for (const [name, values] of [
     test(`${name}: ${fg} on ${bg} is at least ${min}:1`, () => {
       expect(contrast(values[fg], values[bg])).toBeGreaterThanOrEqual(min)
     })
+  }
+}
+
+// D-138: the hero's text sits on the photograph under a veil of the page colour, at least
+// --hero-veil-min opaque. Check it against the darkest and the lightest pixel a photograph can
+// have, in both themes: 4.5:1 for normal text, 3:1 for the headline's large highlighted line.
+const veilMatch = css.match(/--hero-veil-min:\s*(\d+)%;/)
+
+/** The page colour at `alpha` over a pure black or white pixel. */
+function veiled(page: string, alpha: number, pixel: 0 | 255): string {
+  const channel = (i: number) => Math.round(alpha * parseInt(page.slice(i, i + 2), 16) + (1 - alpha) * pixel)
+  return `#${[1, 3, 5].map((i) => channel(i).toString(16).padStart(2, '0')).join('')}`
+}
+
+const heroText: [string, number][] = [
+  ['heading', 4.5],
+  ['body', 4.5],
+  ['kicker', 4.5],
+  ['emphasis', 3],
+]
+
+test('the hero veil has a minimum opacity', () => {
+  expect(veilMatch, '--hero-veil-min in globals.css').not.toBeNull()
+})
+
+for (const [name, values] of [
+  ['light', light],
+  ['dark', dark],
+] as const) {
+  for (const pixel of [0, 255] as const) {
+    for (const [role, min] of heroText) {
+      test(`${name}: hero ${role} over a ${pixel ? 'white' : 'black'} pixel is at least ${min}:1`, () => {
+        const alpha = Number(veilMatch?.[1]) / 100
+        expect(contrast(values[role], veiled(values.page, alpha, pixel))).toBeGreaterThanOrEqual(min)
+      })
+    }
   }
 }
 

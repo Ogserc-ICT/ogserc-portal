@@ -44,6 +44,8 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
    the registration deadline notice (D-133). No search box on the homepage (owner, 2026-12-09, D-121); search stays in
    the utility bar and menu. **Stop here for the
    owner's and OGSERC's review** before any other page (SRS 2.5).
+   Done in D-138: a "Highlighted ending" field for slide headlines, the deadline notice's Site settings tab, the
+   homepage on the page colour, and a page loading bar on every page.
 5. **Document pages.** The listing and single-document templates for all eleven Regulatory Instruments categories,
    including status badges and superseded versions.
 6. **About and Licensing.** About pages, Licensing & Registration, the operator registration guide (D-128), the licence
