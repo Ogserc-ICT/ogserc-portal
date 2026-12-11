@@ -383,7 +383,7 @@ test.describe('licencees and their authorisations (D-108)', () => {
 })
 
 test.describe('tenders (D-113)', () => {
-  test('open, closed and draft tenders: lists, pages, the homepage and the sitemap', async () => {
+  test('open, closed and draft tenders: lists, pages, not the homepage, and the sitemap', async () => {
     test.setTimeout(180_000)
     const day = 24 * 60 * 60 * 1000
     const create = async (title: string, closesAt: Date, state: 'published' | 'draft') => {
@@ -428,9 +428,9 @@ test.describe('tenders (D-113)', () => {
     expect((await visitor.get(`/media-center/tenders/${closed.slug}`)).status()).toBe(200)
     expect((await visitor.get(`/media-center/tenders/${draft.slug}`)).status()).toBe(404)
 
+    // Tenders left the homepage with the redesign (D-132): none shows there, open or not.
     const home = await (await visitor.get('/')).text()
-    expect(home).toContain(open.title)
-    for (const words of [closed.title, draft.title]) expect(home, words).not.toContain(words)
+    for (const words of [open.title, closed.title, draft.title]) expect(home, words).not.toContain(words)
 
     const sitemap = await (await visitor.get('/sitemap.xml')).text()
     for (const slug of [open.slug, closed.slug]) expect(sitemap).toContain(`/media-center/tenders/${slug}<`)
@@ -439,7 +439,7 @@ test.describe('tenders (D-113)', () => {
 })
 
 test.describe('events (D-115)', () => {
-  test('upcoming, past and draft events: lists, pages, the homepage and the sitemap', async () => {
+  test('upcoming, past and draft events: lists, pages, not the homepage, and the sitemap', async () => {
     test.setTimeout(180_000)
     const day = 24 * 60 * 60 * 1000
     const create = async (title: string, startsAt: Date, state: 'published' | 'draft') => {
@@ -459,7 +459,7 @@ test.describe('events (D-115)', () => {
       expect(response.status(), await response.text()).toBe(201)
       return (await response.json()).doc as { id: number; slug: string; title: string }
     }
-    // Starts in an hour, so it is the soonest upcoming event and leads the homepage list.
+    // Starts in an hour, so it is the soonest upcoming event and leads the Events page.
     const upcoming = await create(`[Test] upcoming event ${unique()}`, new Date(Date.now() + 60 * 60 * 1000), 'published')
     const past = await create(`[Test] past event ${unique()}`, new Date(Date.now() - 3 * day), 'published')
     const draft = await create(`[Test] draft event ${unique()}`, new Date(Date.now() + 2 * day), 'draft')
@@ -490,9 +490,9 @@ test.describe('events (D-115)', () => {
     expect(pastHtml).not.toContain('https://example.com/register')
     expect((await visitor.get(`/media-center/events/${draft.slug}`)).status()).toBe(404)
 
+    // Events left the homepage with the redesign (D-132): none shows there, upcoming or not.
     const home = await (await visitor.get('/')).text()
-    expect(home).toContain(upcoming.title)
-    for (const words of [past.title, draft.title]) expect(home, words).not.toContain(words)
+    for (const words of [upcoming.title, past.title, draft.title]) expect(home, words).not.toContain(words)
 
     const sitemap = await (await visitor.get('/sitemap.xml')).text()
     for (const slug of [upcoming.slug, past.slug]) expect(sitemap).toContain(`/media-center/events/${slug}<`)

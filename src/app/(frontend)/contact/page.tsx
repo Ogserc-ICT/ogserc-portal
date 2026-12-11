@@ -140,7 +140,7 @@ export default async function ContactPage() {
 
         <Container className="mt-12">
           <h2 className="mb-4 text-2xl font-bold text-green-900">Find us</h2>
-          <OfficeMap {...contactDetails.map} className="h-80 sm:h-96" />
+          <OfficeMap {...contactDetails.map} className="min-h-80 sm:min-h-96" />
         </Container>
       </div>
     </>

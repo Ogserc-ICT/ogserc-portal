@@ -5,7 +5,8 @@ import { waitForSettledPage } from './support/settle'
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 
-// FR-WEB-02 order, after the hero (which holds the page's only h1, and one h2 per slide).
+// The design's order (FR-WEB-02, D-132), after the hero (which holds the page's only h1, and one h2
+// per slide). The registration deadline notice's heading is in a dialog, not a section (D-133).
 const SECTION_HEADINGS = ['Quick services', 'Latest updates', 'Public notices', 'Contact us']
 
 const NOTICE_PATH = '/media-center/notices/commencement-of-operations-and-mandatory-registration'
@@ -25,7 +26,7 @@ test.describe('Homepage', () => {
 
     const main = page.getByRole('main')
     await expect(main.getByRole('heading', { level: 1 })).toHaveCount(1)
-    const sectionHeadings = main.locator('h2:not([aria-roledescription="carousel"] h2)')
+    const sectionHeadings = main.locator('h2:not([aria-roledescription="carousel"] h2):not(dialog h2)')
     await expect(sectionHeadings).toHaveText(SECTION_HEADINGS)
   })
 
@@ -154,15 +155,21 @@ test.describe('Homepage', () => {
     // Six at most: Order 001 is on the News page only.
   })
 
-  test('latest updates scroll with the keyboard on phones (no JavaScript carousel)', async ({
+  test('latest updates: the newest large with its photo, then two cards with photos, then headlines', async ({
     page,
-  }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile', 'Two cards fit side by side on wider screens')
-    const region = page.getByRole('region', { name: /Latest updates, scroll sideways/ })
-    await expect(region).toHaveAttribute('tabindex', '0')
-    await region.focus()
-    await page.keyboard.press('ArrowRight')
-    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  }) => {
+    // The design's layout (D-138). On phones they stack in the same order, within the screen's width.
+    const section = page.locator('section[aria-labelledby="latest-updates-heading"]')
+    const cards = section.getByRole('article')
+    for (const n of [0, 1, 2]) await expect(cards.nth(n).locator('img')).toHaveCount(1)
+    for (const n of [3, 4, 5]) await expect(cards.nth(n).locator('img')).toHaveCount(0)
+    const lead = await cards.nth(0).boundingBox()
+    const beside = await cards.nth(1).boundingBox()
+    expect(lead!.height).toBeGreaterThan(beside!.height)
+    const width = page.viewportSize()!.width
+    for (const box of await cards.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right))) {
+      expect(box).toBeLessThanOrEqual(width)
+    }
   })
 
   test('the hero fills most of a phone screen', async ({ page }, testInfo) => {

@@ -2,7 +2,7 @@ import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
 import { allowAll, isPublisherOrAbove } from '../access'
 import { PUBLIC_READ } from '../access/two-factor'
-import { validateHttpsUrl, validateSiteLink } from '../fields/common'
+import { dayField, validateHttpsUrl, validateSiteLink } from '../fields/common'
 import { changedFields, recordAudit, requestActor } from '../lib/audit/record'
 
 // Site-wide settings (FR-CMS-01, D-093): the text and links that appear on many pages, so staff can
@@ -28,7 +28,7 @@ const SOCIAL_NETWORKS = [
   { value: 'youtube', label: 'YouTube' },
 ]
 
-const SETTINGS_FIELDS = ['contact', 'officeHours', 'departments', 'socialLinks', 'footerSummary', 'heroSlides']
+const SETTINGS_FIELDS = ['contact', 'officeHours', 'departments', 'socialLinks', 'footerSummary', 'heroSlides', 'registrationNotice']
 
 const auditSettings: GlobalAfterChangeHook = async ({ doc, previousDoc, req }) => {
   const fields = changedFields(SETTINGS_FIELDS, previousDoc, doc)
@@ -161,6 +161,17 @@ export const SiteSettings: GlobalConfig = {
               fields: [
                 { name: 'image', type: 'upload', relationTo: 'media', required: true },
                 { name: 'headline', type: 'text', required: true, maxLength: 90 },
+                {
+                  name: 'headlineHighlight',
+                  label: 'Highlighted ending',
+                  type: 'text',
+                  maxLength: 60,
+                  validate: validateHeadlineHighlight,
+                  admin: {
+                    description:
+                      'Optional: the last words of the headline, copied exactly, to show on their own line in green (gold in dark mode). For example "in Ogun State".',
+                  },
+                },
                 { name: 'text', type: 'textarea', maxLength: 200 },
                 {
                   type: 'row',
@@ -180,7 +191,84 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
+        {
+          label: 'Registration deadline',
+          fields: [
+            {
+              name: 'registrationNotice',
+              type: 'group',
+              admin: {
+                description:
+                  'A notice on the homepage counting down to a deadline (D-133). It opens once per visit and then stays as a small button in the corner. It disappears by itself after the deadline.',
+              },
+              fields: [
+                { name: 'enabled', label: 'Show the notice', type: 'checkbox', defaultValue: false },
+                dayField('deadline', {
+                  admin: { description: 'The last day, in Lagos time. The notice shows up to and including this day.' },
+                  validate: requiredWhenEnabled('Enter the deadline.'),
+                }),
+                {
+                  name: 'label',
+                  type: 'text',
+                  maxLength: 40,
+                  defaultValue: 'Registration deadline',
+                  admin: { description: 'The notice’s small heading, also on the corner button.' },
+                  validate: requiredWhenEnabled('Enter the heading.'),
+                },
+                {
+                  name: 'text',
+                  type: 'textarea',
+                  maxLength: 300,
+                  admin: { description: 'For example who must register, by when, and what happens after.' },
+                  validate: requiredWhenEnabled('Enter the text.'),
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'actionLabel',
+                      label: 'Button text',
+                      type: 'text',
+                      maxLength: 40,
+                      defaultValue: 'Register now',
+                      validate: requiredWhenEnabled('Enter the button text.'),
+                    },
+                    {
+                      name: 'actionLink',
+                      label: 'Button link',
+                      type: 'text',
+                      validate: (value: unknown, options: { siblingData: unknown }) => {
+                        const required = requiredWhenEnabled('Enter the button link.')(value, options)
+                        if (required !== true) return required
+                        return value === undefined || value === null || value === '' ? true : validateSiteLink(value)
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],
+}
+
+/** The highlighted ending must be the headline's last words, or the headline would show twice. */
+export function validateHeadlineHighlight(value: unknown, { siblingData }: { siblingData: unknown }): string | true {
+  if (value === undefined || value === null || value === '') return true
+  const headline = (siblingData as { headline?: unknown } | undefined)?.headline
+  if (typeof value !== 'string' || typeof headline !== 'string') return true
+  const ending = value.trim()
+  return headline.trim().endsWith(ending) && ending.length < headline.trim().length
+    ? true
+    : 'Copy the last words of the headline exactly, not the whole headline.'
+}
+
+/** A registration notice field that must be filled in while the notice is switched on. */
+function requiredWhenEnabled(message: string) {
+  return (value: unknown, { siblingData }: { siblingData: unknown }): string | true => {
+    const enabled = (siblingData as { enabled?: unknown } | undefined)?.enabled === true
+    return !enabled || (typeof value === 'string' ? value.trim() !== '' : value !== undefined && value !== null) ? true : message
+  }
 }

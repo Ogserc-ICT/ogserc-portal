@@ -7,6 +7,7 @@ import { PanelLink } from '@/components/layout/menu-parts'
 import { Pylon } from '@/components/layout/Pylon'
 import { ThemeSwitch } from '@/components/layout/ThemeSwitch'
 import { Icon } from '@/components/ui/Icon'
+import { trapTab } from '@/components/ui/trap-tab'
 import type { MenuEntry, ResolvedLink } from '@/lib/navigation'
 import { DARK_THEME_LIVE } from '@/lib/theme'
 
@@ -168,23 +169,6 @@ export function MobileMenu({
       </dialog>
     </>
   )
-}
-
-/** Keeps Tab and Shift+Tab inside the menu, wrapping at either end. */
-function trapTab(event: KeyboardEvent<HTMLDialogElement>) {
-  const focusable = Array.from(
-    event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
-  ).filter((el) => el.getClientRects().length > 0) // skip links in collapsed sections
-  const first = focusable[0]
-  const last = focusable[focusable.length - 1]
-  if (!first || !last) return
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault()
-    first.focus()
-  }
 }
 
 type MenuGroupProps = {

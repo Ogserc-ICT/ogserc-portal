@@ -17,6 +17,10 @@ export const dateParts = (iso: string) => {
   return { day: dayOfMonth.format(date), month: shortMonth.format(date) }
 }
 
+/** Calendar days from one YYYY-MM-DD date to another: 1 from a day to the next, negative backwards. */
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+
 export const byNewestFirst = <T extends { date: string }>(items: T[]): T[] =>
   [...items].sort((a, b) => b.date.localeCompare(a.date))
 

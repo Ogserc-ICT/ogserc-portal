@@ -4,6 +4,8 @@ import { connection } from 'next/server'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
+import { todayInLagos } from '@/lib/documents/consultation'
+import { daysBetween } from '@/lib/format-date'
 import { mediaPath } from '@/lib/media-path'
 import { routes } from '@/lib/navigation'
 import type { AboutOgserc, Announcement, Media, News, Page, SiteSetting } from '@/payload-types'
@@ -34,6 +36,8 @@ export type NewsPhoto = { full: ImageSource; thumb: ImageSource; alt: string; ca
 export type HeroSlide = {
   id: string
   headline: string
+  /** The headline's last words, shown on their own line in the accent colour (D-138). */
+  highlight?: string
   text?: string
   action: { label: string; context?: string; href: string }
   image?: ImageSource
@@ -179,10 +183,43 @@ export async function heroSlides(): Promise<HeroSlide[]> {
   return (settings.heroFirstSlideOnly ? slides.slice(0, 1) : slides).map((slide, n) => ({
     id: slide.id ?? `slide-${n + 1}`,
     headline: slide.headline,
+    highlight: highlightOf(slide.headline, slide.headlineHighlight),
     text: slide.text ?? undefined,
     action: { label: slide.actionLabel, context: slide.actionContext ?? undefined, href: slide.actionLink },
     image: imageOf(slide.image),
   }))
+}
+
+/** A highlighted ending only if it really ends the headline (the admin checks it; old data may not). */
+function highlightOf(headline: string, highlight: string | null | undefined): string | undefined {
+  const ending = highlight?.trim()
+  return ending && headline.trim().endsWith(ending) && ending.length < headline.trim().length ? ending : undefined
+}
+
+/** The registration deadline notice (D-133), while switched on and up to its last day. */
+export type RegistrationNotice = {
+  label: string
+  text: string
+  action: { label: string; href: string }
+  /** The last day, YYYY-MM-DD. */
+  deadline: string
+  /** Whole days from today (Lagos) to the deadline: 0 on the last day. */
+  daysLeft: number
+}
+
+export async function registrationNotice(today: string = todayInLagos()): Promise<RegistrationNotice | null> {
+  const notice = (await siteSettings()).registrationNotice
+  if (!notice?.enabled || !notice.deadline || !notice.text || !notice.actionLink) return null
+  const deadline = isoDay(notice.deadline)
+  const daysLeft = daysBetween(today, deadline)
+  if (daysLeft < 0) return null
+  return {
+    label: notice.label || 'Registration deadline',
+    text: notice.text,
+    action: { label: notice.actionLabel || 'Register now', href: notice.actionLink },
+    deadline,
+    daysLeft,
+  }
 }
 
 /** The phone number as a tel: link (digits and the leading +). */

@@ -1,6 +1,7 @@
 'use client'
 
 import Image, { type StaticImageData } from 'next/image'
+import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore, type FocusEvent } from 'react'
 
 import { ButtonLink } from '@/components/ui/Button'
@@ -11,31 +12,37 @@ import type { HeroSlide } from '@/lib/cms/content'
 type Slide = HeroSlide & { image: StaticImageData }
 
 /** How long each slide shows before the next one fades in. Change it here only. */
-export const HERO_INTERVAL_MS = 5000
+export const HERO_INTERVAL_MS = 6000
 
 /**
- * Homepage hero carousel (FR-WEB-08, D-037, D-042), following the WAI-ARIA carousel pattern.
+ * Homepage hero carousel (FR-WEB-08, D-037, D-130, D-138), following the WAI-ARIA carousel pattern.
  *
- * - The only control is a small pause/play button in the corner (WCAG 2.2.2). There are no
- *   previous/next arrows or slide dots, by the owner's choice (D-042).
- * - The server-rendered HTML shows slide 1 in full, so the page works without JavaScript.
+ * - The design's light hero: the photograph under a veil of the page colour, so text is dark in
+ *   the light theme and light in the dark one. It runs up behind the header pill.
+ * - A slide strip along the bottom lists every slide: its number, its title (a button that shows
+ *   it) and its action link, with a gold bar that fills while it shows. Plus the pause/play button
+ *   (WCAG 2.2.2). With one slide there is nothing to choose or rotate: no strip, no button (D-112).
+ * - The server-rendered HTML shows slide 1 in full, and the strip's titles as plain text, so the
+ *   page works without JavaScript.
  * - Only slide 1's photo loads with the page (preloaded, as the likely LCP image). The others are
  *   added after the page's load event.
  * - Autoplay is off for users who prefer reduced motion. It pauses while the pointer is over the
  *   carousel, and stops when keyboard focus enters it, until the user presses Play.
- * - All slides share one grid cell, so the hero's height never changes between slides.
+ * - An interval advances the slides; the gold bar is only a picture of it, restarted with it.
  */
 export function HeroCarousel({ slides }: { slides: Slide[] }) {
   const [active, setActive] = useState(0)
   const [loadAll, setLoadAll] = useState(false)
   const [hovering, setHovering] = useState(false)
+  // Counts the visitor's choices in the strip, to restart the interval.
+  const [chosen, setChosen] = useState(0)
   // null until the user presses Pause/Play (or focus enters); then their choice wins.
   const [userPaused, setUserPaused] = useState<boolean | null>(null)
   const hydrated = useHydrated()
   const reducedMotion = usePrefersReducedMotion()
-  // One slide has nothing to rotate to: no timer and no Pause button (D-112).
   const rotates = slides.length > 1
   const playing = rotates && (userPaused === null ? !reducedMotion : !userPaused)
+  const running = hydrated && playing && !hovering
 
   // Fetch the other photos once the page has finished loading, so they never compete with it.
   useEffect(() => {
@@ -48,18 +55,26 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
     return () => window.removeEventListener('load', load)
   }, [])
 
+  // A steady interval; choosing a slide (`chosen`) or leaving the hero starts it again, so the
+  // slide showing always gets a full interval, as its progress bar shows.
   useEffect(() => {
-    if (!hydrated || !playing || hovering) return
+    if (!running) return
     const id = setInterval(() => {
       setLoadAll(true)
       setActive((i) => (i + 1) % slides.length)
     }, HERO_INTERVAL_MS)
     return () => clearInterval(id)
-  }, [hydrated, playing, hovering, slides.length])
+  }, [running, chosen, slides.length])
 
   // Keyboard focus entering the carousel stops rotation (except on the Pause/Play button itself).
   const onFocus = (event: FocusEvent<HTMLElement>) => {
     if (!(event.target as HTMLElement).closest('[data-rotation-control]')) setUserPaused(true)
+  }
+
+  const show = (i: number) => {
+    setLoadAll(true)
+    setActive(i)
+    setChosen((n) => n + 1)
   }
 
   return (
@@ -68,46 +83,20 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
       aria-label="Highlights"
       // Set once the carousel runs in the browser; tests wait for it (it has no Pause button when held).
       data-hydrated={hydrated || undefined}
-      className="on-dark relative isolate flex min-h-[70svh] flex-col justify-center overflow-hidden bg-green-900 text-white sm:min-h-0"
+      // Pulled up behind the header pill (84px tall with its padding, at every width: D-138).
+      className="relative isolate -mt-21 flex min-h-[70svh] flex-col overflow-hidden bg-page text-heading sm:min-h-0"
       onPointerEnter={(event) => event.pointerType === 'mouse' && setHovering(true)}
       onPointerLeave={() => setHovering(false)}
       onFocus={onFocus}
     >
-      {/* First in the carousel's tab order, as the WAI-ARIA pattern recommends; drawn in a corner. */}
-      {hydrated && rotates ? (
-        <RotationButton playing={playing} onToggle={() => setUserPaused(playing)} />
-      ) : null}
+      <HeroBackground slides={slides} active={active} loadAll={loadAll} />
 
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
-        {slides.map((slide, i) =>
-          i === 0 || loadAll ? (
-            <Image
-              key={slide.id}
-              src={slide.image}
-              alt=""
-              fill
-              sizes="100vw"
-              quality={60}
-              preload={i === 0}
-              className={`object-cover transition-opacity duration-700 motion-reduce:transition-none ${
-                i === active ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
-          ) : null,
-        )}
-        {/*
-          Overlay for text contrast, checked against a pure-white pixel (the worst case):
-          80% green-900 gives white text 6.4:1. On desktop it lightens only beyond the text column.
-        */}
-        <div className="absolute inset-0 bg-green-900/80 lg:bg-transparent lg:bg-linear-to-r lg:from-green-900/85 lg:via-green-900/80 lg:via-65% lg:to-green-900/40" />
-      </div>
-
-      <Container className="pt-12 pb-16 sm:pt-16 sm:pb-20 lg:py-24">
-        <h1 className="text-sm font-semibold tracking-wide text-green-50 uppercase">
+      <Container className="flex flex-1 flex-col pt-32 pb-6 sm:pt-36 lg:pt-40 lg:pb-12">
+        <h1 className="text-xs font-bold tracking-[0.12em] text-kicker uppercase sm:text-[0.8125rem]">
           Ogun State Electricity Regulatory Commission
         </h1>
 
-        <div className="mt-3 grid" aria-live={playing ? 'off' : 'polite'}>
+        <div className="mt-5 grid lg:mt-7" aria-live={playing ? 'off' : 'polite'}>
           {slides.map((slide, i) => (
             <div
               key={slide.id}
@@ -115,31 +104,181 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${slides.length}`}
               inert={i !== active}
-              className={`col-start-1 row-start-1 max-w-xl transition-opacity duration-700 motion-reduce:transition-none ${
-                i === active ? 'opacity-100' : 'opacity-0'
-              }`}
+              className={`col-start-1 row-start-1 transition-opacity duration-700 motion-reduce:transition-none ${
+                isLong(slide) ? 'max-w-4xl' : 'max-w-3xl'
+              } ${i === active ? 'opacity-100' : 'opacity-0'}`}
             >
-              <h2 className="text-3xl leading-tight font-bold sm:text-5xl">{slide.headline}</h2>
-              {slide.text ? <p className="mt-4 text-lg text-green-50">{slide.text}</p> : null}
-              <ButtonLink href={slide.action.href} className="mt-8">
+              <h2
+                className={`text-[2.75rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:leading-none lg:tracking-[-0.04em] ${
+                  isLong(slide) ? 'lg:text-[5rem]' : 'lg:text-[6.5rem]'
+                }`}
+              >
+                <Headline slide={slide} />
+              </h2>
+              {slide.text ? (
+                <p className="mt-5 max-w-xl text-lg text-body lg:mt-7 lg:text-[1.3125rem] lg:leading-8">{slide.text}</p>
+              ) : null}
+              <ButtonLink href={slide.action.href} className="mt-7 min-h-14 px-6 text-[0.9375rem] font-bold lg:mt-8">
                 {slide.action.label}
-                {slide.action.context ? (
-                  <span className="sr-only"> {slide.action.context}</span>
-                ) : null}
+                {slide.action.context ? <span className="sr-only"> {slide.action.context}</span> : null}
                 <Icon name="arrowRight" className="size-5" />
               </ButtonLink>
             </div>
           ))}
         </div>
+
+        {rotates ? (
+          <SlideStrip
+            slides={slides}
+            active={active}
+            hydrated={hydrated}
+            running={running}
+            playing={playing}
+            onShow={show}
+            onToggle={() => setUserPaused(playing)}
+          />
+        ) : null}
       </Container>
     </section>
   )
 }
 
 /**
- * The pause/play control (WCAG 2.2.2). The target is 44x44px; the visible disc is smaller so it
- * stays unobtrusive. Its icon is at least 6.8:1 against the disc even over the lightest part of
- * the overlay. The focus ring is gold with a dark green halo, so it stays visible over any photo.
+ * Headlines up to the design's length ("Electricity for all in Ogun State") show at its 104px on
+ * desktop; longer ones at 80px, so the slide strip stays on the first screen.
+ */
+const isLong = (slide: Slide) => slide.headline.length > 34
+
+/** The headline, with its highlighted ending on its own line in the accent colour (D-138). */
+function Headline({ slide }: { slide: Slide }) {
+  if (!slide.highlight) return slide.headline
+  const start = slide.headline.trimEnd().length - slide.highlight.length
+  return (
+    <>
+      {slide.headline.slice(0, start).trimEnd()}{' '}
+      <span className="block text-emphasis">{slide.highlight}</span>
+    </>
+  )
+}
+
+/**
+ * The photographs, the veil that keeps text readable over them, and the design's gold glow and
+ * bolt outline. Decorative: the headlines carry the meaning.
+ */
+function HeroBackground({ slides, active, loadAll }: { slides: Slide[]; active: number; loadAll: boolean }) {
+  return (
+    <div aria-hidden="true" className="absolute inset-0 -z-10">
+      {slides.map((slide, i) =>
+        i === 0 || loadAll ? (
+          <Image
+            key={slide.id}
+            src={slide.image}
+            alt=""
+            fill
+            sizes="100vw"
+            quality={60}
+            preload={i === 0}
+            className={`object-cover transition-opacity duration-700 motion-reduce:transition-none ${
+              i === active ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ) : null,
+      )}
+      <div className="hero-veil absolute inset-0" />
+      <div className="hero-glow absolute top-16 right-[-15%] hidden h-[50rem] w-[56rem] lg:block" />
+      <svg
+        viewBox="0 0 520 520"
+        fill="none"
+        className="absolute top-36 right-[max(1rem,calc(50%-45rem))] hidden size-[32.5rem] text-gold-400 opacity-50 lg:block"
+      >
+        <path
+          d="M281.667 43.3333L86.6667 303.333H238.333L216.667 476.667L411.667 216.667H260L281.667 43.3333Z"
+          stroke="currentColor"
+          strokeWidth="0.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  )
+}
+
+type SlideStripProps = {
+  slides: Slide[]
+  active: number
+  hydrated: boolean
+  running: boolean
+  playing: boolean
+  onShow: (i: number) => void
+  onToggle: () => void
+}
+
+/**
+ * The slide strip (D-130). On phones its items are cards that scroll sideways; from 1024px they
+ * sit in one panel. Each title is a button (once the page runs; plain text before), and each
+ * action is a separate link, so no link sits inside a button.
+ */
+function SlideStrip({ slides, active, hydrated, running, playing, onShow, onToggle }: SlideStripProps) {
+  return (
+    <div className="relative mt-auto pt-14 lg:pt-16">
+      <ul
+        aria-label="Slides"
+        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-0 lg:overflow-visible lg:rounded-[2rem] lg:rounded-br-md lg:border lg:border-edge lg:bg-surface/95 lg:px-0 lg:pr-16 lg:pb-0 lg:backdrop-blur-md"
+      >
+        {slides.map((slide, i) => {
+          const current = i === active
+          return (
+            <li
+              key={slide.id}
+              className="relative flex w-[78%] max-w-80 shrink-0 snap-start flex-col rounded-3xl rounded-br-md border border-edge bg-surface/95 px-6 py-5 backdrop-blur-md sm:w-[45%] lg:w-auto lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:px-8 lg:pt-6 lg:backdrop-blur-none lg:[&+&]:before:absolute lg:[&+&]:before:top-6 lg:[&+&]:before:bottom-6 lg:[&+&]:before:left-0 lg:[&+&]:before:w-px lg:[&+&]:before:bg-divider"
+            >
+              {current ? (
+                <span
+                  aria-hidden="true"
+                  // Keyed by slide and state, so the bar starts again whenever the timer does.
+                  key={`${active}-${running}`}
+                  className={`hero-progress absolute top-0 left-6 h-[3px] w-[calc(100%-3rem)] max-w-56 rounded-full bg-gold-400 lg:left-8 ${running ? 'is-running' : ''}`}
+                  style={{ animationDuration: `${HERO_INTERVAL_MS}ms` }}
+                />
+              ) : null}
+              <span aria-hidden="true" className="text-[0.8125rem] font-bold tracking-[0.06em] text-accent">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              {hydrated ? (
+                <button
+                  type="button"
+                  aria-current={current ? 'true' : undefined}
+                  onClick={() => onShow(i)}
+                  className="mt-1.5 min-h-11 text-left text-[1.0625rem] leading-[1.35] font-bold text-heading underline-offset-4 hover:underline"
+                >
+                  {slide.headline}
+                </button>
+              ) : (
+                <span className="mt-1.5 min-h-11 text-[1.0625rem] leading-[1.35] font-bold text-heading">
+                  {slide.headline}
+                </span>
+              )}
+              <Link
+                href={slide.action.href}
+                className={`mt-auto inline-flex min-h-8 items-center gap-1.5 self-start pt-1 text-[0.8125rem] font-bold underline-offset-4 hover:underline ${current ? 'text-accent' : 'text-muted'}`}
+              >
+                {slide.action.label}
+                {slide.action.context ? <span className="sr-only"> {slide.action.context}</span> : null}
+                <Icon name="arrowRight" className="size-3.5" />
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+      {hydrated ? <RotationButton playing={playing} onToggle={onToggle} /> : null}
+    </div>
+  )
+}
+
+/**
+ * The pause/play control (WCAG 2.2.2), above the strip on phones and in its corner from 1024px.
+ * The target is 44x44px; the visible disc is smaller so it stays unobtrusive. The focus ring has a
+ * halo of the page colour, so it shows over any photo.
  */
 function RotationButton({ playing, onToggle }: { playing: boolean; onToggle: () => void }) {
   return (
@@ -148,9 +287,9 @@ function RotationButton({ playing, onToggle }: { playing: boolean; onToggle: () 
       data-rotation-control
       onClick={onToggle}
       aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
-      className="group absolute right-2 bottom-2 z-10 inline-flex size-11 items-center justify-center rounded-full focus-visible:shadow-[0_0_0_7px_var(--color-green-900)] sm:right-4 sm:bottom-4"
+      className="group absolute top-2 right-0 z-10 inline-flex size-11 items-center justify-center rounded-full focus-visible:shadow-[0_0_0_7px_var(--color-page)] lg:top-auto lg:right-3 lg:bottom-11"
     >
-      <span className="inline-flex size-8 items-center justify-center rounded-full bg-green-900/70 text-white transition-colors group-hover:bg-green-900">
+      <span className="inline-flex size-9 items-center justify-center rounded-full bg-accent text-on-accent transition-colors group-hover:bg-heading group-hover:text-page">
         <Icon name={playing ? 'pause' : 'play'} className="size-4" />
       </span>
     </button>
