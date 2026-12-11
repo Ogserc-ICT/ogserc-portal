@@ -194,6 +194,10 @@ test.describe('Back to top', () => {
 
   // Runs at 360px (mobile project) and 1280px (desktop project), on a fully settled page.
   test('has no WCAG 2.1 AA violations while showing', async ({ page }) => {
+    // Stop the slideshow, where it rotates, so the check never lands mid-crossfade on a half-faded
+    // slide (the hero's own axe test covers the slides).
+    const pause = page.getByRole('button', { name: 'Pause slideshow' })
+    if (await pause.count()) await pause.click()
     await scrollPastFirstScreen(page)
     await waitForSettledPage(page)
     await expect(button(page)).toBeVisible()
