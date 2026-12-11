@@ -1,39 +1,30 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
 
+import { Pylon } from '@/components/layout/Pylon'
 import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { footerQuickLinks, legalLinks } from '@/lib/navigation'
 import { contactDetails as readContactDetails, phoneHref } from '@/lib/cms/content'
 
-import wordmark from '@/assets/brand/ogserc-wordmark-96.png' // twice its largest display size (D-127)
-import './footer-grid.css'
+import wordmark from '@/assets/brand/ogserc-wordmark-white-64.png' // the designer's white version, twice its display size (D-127, D-137)
 
-const footerLink = 'underline-offset-4 hover:underline'
+const footerLink = 'underline-offset-4 hover:text-white hover:underline'
 
-// Gold accent squares, as grid cells (column, row). `wide` ones show from 1024px only.
-const accents = [
-  { col: 3, row: 4 },
-  { col: 9, row: 9 },
-  { col: 21, row: 2, wide: true },
-  { col: 28, row: 6, wide: true },
-]
-
-/** SRS Section 4 footer, with the FR-WEB-06 legal links. */
+/**
+ * SRS Section 4 footer, with the FR-WEB-06 legal links, in the design's form (D-131, D-137): dark
+ * green in both themes, the white wordmark, and a faint pylon outline behind the contact column.
+ */
 export async function SiteFooter() {
   const contactDetails = await readContactDetails()
   const { footerSummary, socialLinks } = contactDetails
   return (
-    <footer className="on-dark relative isolate overflow-hidden bg-green-900 text-green-50">
-      <FooterPattern />
-      <Container className="grid gap-10 py-12 md:grid-cols-3">
+    <footer className="on-dark relative isolate overflow-hidden bg-footer text-footer-text">
+      <Pylon className="top-8 right-[4%] hidden size-72 text-white opacity-[0.05] md:block" />
+      <Container className="grid gap-10 py-14 md:grid-cols-3">
         <div>
-          {/* The green wordmark sits on a white panel: on the dark green it would barely show. */}
-          <div className="inline-block rounded-md bg-white px-4 py-3">
-            <Image src={wordmark} alt="OGSERC" sizes="142px" className="h-8 w-auto" />
-          </div>
-          <p className="mt-4 text-lg font-bold text-white">
+          <Image src={wordmark} alt="OGSERC" sizes="142px" className="h-8 w-auto" />
+          <p className="mt-6 text-lg leading-snug font-bold text-white">
             Ogun State Electricity Regulatory Commission
           </p>
           <p className="mt-3">{footerSummary}</p>
@@ -46,7 +37,7 @@ export async function SiteFooter() {
                 <a
                   href={link.href}
                   aria-label={`OGSERC on ${link.label}`}
-                  className="flex size-11 items-center justify-center rounded-full bg-green-700 text-white hover:bg-green-500"
+                  className="flex size-11 items-center justify-center rounded-full bg-green-700 text-white hover:bg-green-500 hover:text-footer"
                 >
                   <Icon name={link.network} className="size-5" />
                 </a>
@@ -102,7 +93,7 @@ export async function SiteFooter() {
         </div>
       </Container>
 
-      <div className="border-t border-green-700">
+      <div className="border-t border-footer-rule">
         <Container className="flex flex-col gap-4 py-6 text-sm lg:flex-row lg:items-center lg:justify-between">
           <p>
             © {new Date().getFullYear()} Ogun State Electricity Regulatory Commission. All rights
@@ -125,7 +116,7 @@ export async function SiteFooter() {
           {/* Works without JavaScript: #top is the <body>. The floating button enhances it (D-043). */}
           <a
             href="#top"
-            className={`inline-flex min-h-10 items-center gap-2 self-start font-semibold lg:self-auto text-white print:hidden ${footerLink}`}
+            className={`inline-flex min-h-10 items-center gap-2 self-start font-semibold text-white lg:self-auto print:hidden ${footerLink}`}
           >
             <Icon name="arrowUp" className="size-4 text-gold-400" />
             Back to top
@@ -133,21 +124,5 @@ export async function SiteFooter() {
         </Container>
       </div>
     </footer>
-  )
-}
-
-/** Decorative grid-of-boxes background (FR-WEB-12, D-040): behind all text, ignores the pointer. */
-function FooterPattern() {
-  return (
-    <div aria-hidden="true" className="footer-grid">
-      {accents.map(({ col, row, wide }) => (
-        <span
-          key={`${col}-${row}`}
-          className="footer-grid-accent"
-          data-wide={wide ? '' : undefined}
-          style={{ '--col': col, '--row': row } as CSSProperties}
-        />
-      ))}
-    </div>
   )
 }

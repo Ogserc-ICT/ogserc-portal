@@ -226,6 +226,8 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    /* The sticky header (D-137) is about 84px tall: in-page links and the skip link stop below it. */
+    scroll-padding-top: 6rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -292,7 +294,91 @@
 }
 
 /*
- * The floating "Back to top" button (BackToTop.tsx, D-043) is hidden while the menu drawer is open.
+ * The header pill (SiteHeader.tsx, D-131, D-137). Once the page has scrolled 40px (HeaderScroll.tsx
+ * sets data-scrolled), the pill's background shrinks from 72px to 60px on desktop and turns to
+ * glass. Transform and opacity only: the header's own box never changes, so nothing below moves.
+ */
+.header-pill {
+  transition: transform 200ms ease-out;
+}
+
+.header-pill-glass {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+[data-scrolled] .header-pill-glass {
+  opacity: 1;
+}
+
+.header-pill-solid {
+  transition: opacity 200ms ease-out;
+}
+
+[data-scrolled] .header-pill-solid {
+  opacity: 0;
+}
+
+@media (min-width: 64rem) {
+  [data-scrolled] .header-pill {
+    transform: scaleY(0.8333); /* 60px of 72px */
+  }
+}
+
+/*
+ * The full-screen phone menu (MobileMenu.tsx, D-131), replacing D-036's drawer. It slides down
+ * from the top with @starting-style and `transition-behavior: allow-discrete`. Without them it
+ * still opens and closes, just at once: the open state uses only long-supported CSS, the
+ * off-screen transform applies only while the dialog is closed (display: none), and a browser
+ * that does not understand `allow-discrete` drops the whole transition declaration.
+ * Unlayered, so it beats the browser's centred-dialog styles.
+ */
+.menu-sheet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-page);
+  color: var(--color-body);
+  transform: translateY(-100%);
+  transition:
+    transform 300ms ease-out,
+    overlay 300ms allow-discrete,
+    display 300ms allow-discrete;
+}
+
+.menu-sheet[open] {
+  transform: none;
+}
+
+@starting-style {
+  .menu-sheet[open] {
+    transform: translateY(-100%);
+  }
+}
+
+.menu-sheet::backdrop {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-pill,
+  .header-pill-glass,
+  .header-pill-solid,
+  .menu-sheet {
+    transition: none !important;
+  }
+}
+
+/*
+ * The floating "Back to top" button (BackToTop.tsx, D-043) is hidden while the phone menu is open.
  * Unlayered, so it beats the button's `inline-flex` utility.
  */
 html:has(#mobile-menu[open]) .back-to-top {
