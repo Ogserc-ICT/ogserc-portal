@@ -36,6 +36,7 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
    Done in D-135: dark mode stays off for visitors (`DARK_THEME_LIVE`) until slice 9.
 2. **Components.** Buttons, cards, badges, tags, form fields, tables, breadcrumbs and the document row, shown in both
    themes on `/design-system` (D-031).
+   Done in D-136: new roles `on-accent`, `error` and `focus`; the focus outline follows the theme.
 3. **Header and footer.** The pill header that shrinks on scroll, the full-screen phone menu, and the footer with its
    pylon watermark (D-131).
 4. **Homepage.** Hero with its slide strip (D-130), quick services, latest updates, public notices, contact and map, and

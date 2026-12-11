@@ -70,6 +70,15 @@ const pairs: [string, string, number][] = [
   ['emphasis', 'panel', 4.5],
   ['control', 'surface', 3],
   ['control', 'page', 3],
+  // D-136: secondary buttons, error text and borders, and the focus outline (non-text, 3:1).
+  ['on-accent', 'accent', 4.5],
+  ['heading', 'surface-raised', 4.5],
+  ['error', 'page', 4.5],
+  ['error', 'surface', 4.5],
+  ['error', 'surface-raised', 4.5],
+  ['focus', 'page', 3],
+  ['focus', 'surface', 3],
+  ['focus', 'surface-raised', 3],
 ]
 
 for (const [name, values] of [

@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-10 (night). UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-11. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -209,14 +209,18 @@ Updated 2026-12-10 (night). UI redesign plan: `docs/redesign-plan.md` (D-128). P
   follow the device, with a switch; Public Sans kept; rounded buttons; complaint and registration screens information only.
 - Slice 0 (rules: D-128 to D-133, CLAUDE.md, SRS FR-WEB-02, 08, 10 to 15, FR-LICP-06): PR #117, merged.
 - The designer's Santa hat (D-134): PR #118, merged and deployed 2026-12-10. The designer confirmed it is free to use (ASSET-CREDITS).
-- Slice 1 (theme roles, theme script and switch, D-135): branch `feat/redesign-theme`. Dark mode stays off for
-  visitors (`DARK_THEME_LIVE`) until slice 9; `/design-system` previews both themes.
+- Slice 1 (theme roles, theme script and switch, D-135): PR #119 merged and deployed 2026-12-10 (`/design-system`
+  shows the Themes section and switch live). Dark mode stays off for visitors (`DARK_THEME_LIVE`) until slice 9.
+- Slice 2 (components, D-136): branch `feat/redesign-components`. No migration. Pill buttons, cards and panels with the
+  design's corner, chips for badges, the design's form fields, a shared table style, breadcrumbs, the document row and a
+  note box (`Callout`), all on theme roles; new roles `on-accent`, `error`, `focus`. `/design-system` shows them in both
+  themes. These components change on every page when deployed (light values close to today's).
 - The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
 - PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
   number before it merges.
 
 ## Exact next step
-Merge slice 4 (performance, PR #116) and deploy if not done; re-run Lighthouse on the live site and add the numbers to D-127.
-Merge redesign slice 1 (theme roles and switch, D-135, branch `feat/redesign-theme`). Then slice 2: components
-(buttons, cards, badges, tags, form fields) on the theme roles, in both themes, on `/design-system`.
-Step 11 slice 5 (accessibility pass) follows the redesign.
+Merge redesign slice 2 (components, D-136, branch `feat/redesign-components`) and deploy (no migration, no backup needed);
+check `/design-system` and a document listing live. Then slice 3: header and footer (pill header that shrinks on scroll,
+full-screen phone menu, footer with the pylon watermark, D-131). Step 11 slice 5 (accessibility pass) follows the redesign.
+The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).

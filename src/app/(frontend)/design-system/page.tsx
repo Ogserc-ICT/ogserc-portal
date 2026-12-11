@@ -1,15 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { DocumentCard } from '@/components/documents/DocumentCard'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { ThemeSwitch } from '@/components/layout/ThemeSwitch'
 import { Badge, documentStatusTone } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { Callout } from '@/components/ui/Callout'
 import { Card, ImagePlaceholder } from '@/components/ui/Card'
 import { Container } from '@/components/ui/Container'
 import { Field, Input, Select, Textarea } from '@/components/ui/form'
 import { Icon } from '@/components/ui/Icon'
+import { Panel } from '@/components/ui/Panel'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { tableClasses as tc } from '@/components/ui/table'
+import type { RegulatoryDocument } from '@/lib/documents/types'
 import { PENDING_PATH } from '@/lib/navigation'
 
 // Review page for OGSERC's design-system approval (SRS 2.5). Not linked from the site and not
@@ -160,6 +165,145 @@ function ThemeSample({ theme }: { theme: 'light' | 'dark' }) {
   )
 }
 
+// A sample document for the document row. Placeholder text only; the file link goes nowhere real.
+const sampleDocument: RegulatoryDocument = {
+  slug: 'sample',
+  title: '[Sample document title, OGSERC to supply]',
+  categoryPath: PENDING_PATH,
+  typeLabel: 'Order',
+  reference: '[Sample reference]',
+  publicationDate: '2026-11-16',
+  description: '[Sample summary, OGSERC to supply]',
+  status: 'published',
+  file: {
+    href: PENDING_PATH,
+    kind: 'PDF',
+    downloadName: 'sample.pdf',
+    sizeBytes: 1_300_000,
+    pages: 63,
+    description: '',
+  },
+  replaces: [],
+  related: [],
+  tags: [],
+}
+
+/** Every restyled component in one theme (D-136). Ids carry the theme, so both panels can show. */
+function ComponentSample({ theme }: { theme: 'light' | 'dark' }) {
+  const id = (name: string) => `ds-${theme}-${name}`
+  return (
+    <div
+      data-theme={theme}
+      data-testid={`components-${theme}`}
+      className="min-w-0 space-y-6 rounded-[28px] rounded-br-md bg-page p-5 text-body sm:p-6"
+    >
+      <p className="text-xs font-bold tracking-widest text-emphasis uppercase">
+        {theme === 'light' ? 'Light theme' : 'Dark theme'}
+      </p>
+      <Breadcrumbs
+        items={[{ label: 'Regulatory Instruments', href: PENDING_PATH }, { label: 'Sample page' }]}
+      />
+      <div className="flex flex-wrap gap-3">
+        <Button>Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="outline">Outline</Button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {Object.entries(documentStatusTone).map(([status, tone]) => (
+          <Badge key={status} tone={tone}>
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </Badge>
+        ))}
+        <Badge tone="gold">Open for comments</Badge>
+        <Badge tone="neutral">Closed for comments</Badge>
+      </div>
+      <Callout>
+        [Sample note, OGSERC to supply]. A short note beside a listing, with the gold bar.
+      </Callout>
+      <DocumentCard doc={sampleDocument} headingLevel={3} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Card
+          title="[Sample card title, OGSERC to supply]"
+          href={PENDING_PATH}
+          headingLevel="h3"
+          media={<ImagePlaceholder />}
+          meta="9 October 2026"
+        >
+          [Sample summary, OGSERC to supply]
+        </Card>
+        <Panel id={id('panel')} title="Panel title">
+          <p>[Sample panel text, OGSERC to supply]</p>
+        </Panel>
+      </div>
+      <div className="grid gap-4">
+        <Field id={id('name')} label="Name or number" required>
+          {(c) => <Input id={c.id} name="name" aria-describedby={c.describedBy} />}
+        </Field>
+        <Field
+          id={id('email')}
+          label="Email address"
+          hint="We will only use this to reply to you."
+          error="Enter an email address in the correct format, like name@example.com"
+        >
+          {(c) => (
+            <Input
+              id={c.id}
+              type="email"
+              name="email"
+              aria-describedby={c.describedBy}
+              aria-invalid={c.invalid}
+            />
+          )}
+        </Field>
+        <Field id={id('status')} label="Status">
+          {(c) => (
+            <Select id={c.id} name="status" aria-describedby={c.describedBy}>
+              <option>All statuses</option>
+            </Select>
+          )}
+        </Field>
+        <Field id={id('message')} label="Message">
+          {(c) => <Textarea id={c.id} name="message" aria-describedby={c.describedBy} />}
+        </Field>
+      </div>
+      <div
+        role="region"
+        aria-label={`Sample table, ${theme} theme`}
+        tabIndex={0}
+        className={`overflow-x-auto ${tc.frame}`}
+      >
+        <table className={`min-w-[28rem] ${tc.table}`}>
+          <caption className="sr-only">Sample register</caption>
+          <thead className={tc.head}>
+            <tr>
+              {['Licencee', 'Number', 'Status'].map((heading) => (
+                <th key={heading} scope="col" className={tc.headCell}>
+                  {heading}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {['current', 'revoked'].map((status) => (
+              <tr key={status} className={tc.row}>
+                <th scope="row" className={`${tc.cell} font-semibold`}>
+                  [Sample licencee]
+                </th>
+                <td className={tc.cell}>[Sample number]</td>
+                <td className={tc.cell}>
+                  <Badge tone={status === 'current' ? 'green' : 'danger'}>
+                    {status === 'current' ? 'Current' : 'Revoked'}
+                  </Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 export default function DesignSystemPage() {
   return (
     <Container className="space-y-16 py-8 sm:py-12">
@@ -167,8 +311,8 @@ export default function DesignSystemPage() {
         <Breadcrumbs items={[{ label: 'Design system (review)' }]} />
         <h1 className="mt-8 text-3xl font-bold text-green-900 sm:text-4xl">Design system</h1>
         <p className="mt-3 max-w-2xl text-lg">
-          For OGSERC review. Colours, type, buttons, cards, badges and form controls used across the
-          site.
+          For OGSERC review. Colours, type, buttons, cards, badges, form controls and tables used
+          across the site.
         </p>
       </div>
 
@@ -233,100 +377,20 @@ export default function DesignSystemPage() {
         </div>
       </section>
 
-      <section aria-labelledby="ds-buttons">
-        <SectionHeading id="ds-buttons" title="Buttons" />
-        <div className="flex flex-wrap gap-3">
-          <Button>Primary action</Button>
-          <Button variant="secondary">Secondary action</Button>
-          <Button variant="outline">Outline action</Button>
-        </div>
-        <div className="on-dark mt-4 flex flex-wrap gap-3 rounded-lg bg-green-900 p-6">
-          <Button>Primary on dark</Button>
-          <Button variant="outline-on-dark">Outline on dark</Button>
-        </div>
-        <p className="mt-3 text-sm text-ink-muted">
-          Press Tab to see focus outlines: darkest green on light backgrounds, gold on dark ones.
+      <section aria-labelledby="ds-components">
+        <SectionHeading id="ds-components" title="Components (redesign)" />
+        <p className="mb-6 max-w-3xl text-ink-muted">
+          Buttons, badges, cards, the document row, form fields, the data table, breadcrumbs and the
+          note box, the same markup in both themes (D-136). Press Tab to see focus outlines: darkest
+          green in the light theme, gold in the dark theme.
         </p>
-      </section>
-
-      <section aria-labelledby="ds-badges">
-        <SectionHeading id="ds-badges" title="Badges and document status" />
-        <div className="flex flex-wrap gap-3">
-          {Object.entries(documentStatusTone).map(([status, tone]) => (
-            <Badge key={status} tone={tone}>
-              {status.charAt(0).toUpperCase() + status.slice(1)}
-            </Badge>
-          ))}
-          <Badge>Public notice</Badge>
+        <div className="grid gap-6 xl:grid-cols-2">
+          <ComponentSample theme="light" />
+          <ComponentSample theme="dark" />
         </div>
-      </section>
-
-      <section aria-labelledby="ds-cards">
-        <SectionHeading
-          id="ds-cards"
-          title="Cards"
-          action={{ label: 'Section link', href: PENDING_PATH }}
-        />
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <li>
-            <Card
-              title="[Sample card title, OGSERC to supply]"
-              href={PENDING_PATH}
-              media={<ImagePlaceholder />}
-              meta="9 October 2026"
-            >
-              [Sample summary, OGSERC to supply]
-            </Card>
-          </li>
-          <li>
-            <Card
-              title="[Sample card without image, OGSERC to supply]"
-              href={PENDING_PATH}
-              meta="[Sample reference]"
-            >
-              [Sample summary, OGSERC to supply]
-            </Card>
-          </li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="ds-forms">
-        <SectionHeading id="ds-forms" title="Form controls" />
-        <p className="mb-6 text-ink-muted">
-          Display only. Real forms validate on the server (build step 5).
-        </p>
-        <div className="grid max-w-xl gap-6">
-          <Field id="ds-name" label="Full name" required>
-            {(c) => (
-              <Input id={c.id} name="name" autoComplete="name" aria-describedby={c.describedBy} />
-            )}
-          </Field>
-          <Field
-            id="ds-email"
-            label="Email address"
-            hint="We will only use this to reply to you."
-            error="Enter an email address in the correct format, like name@example.com"
-          >
-            {(c) => (
-              <Input
-                id={c.id}
-                type="email"
-                name="email"
-                aria-describedby={c.describedBy}
-                aria-invalid={c.invalid}
-              />
-            )}
-          </Field>
-          <Field id="ds-topic" label="Topic">
-            {(c) => (
-              <Select id={c.id} name="topic" aria-describedby={c.describedBy}>
-                <option>[Sample option, OGSERC to supply]</option>
-              </Select>
-            )}
-          </Field>
-          <Field id="ds-message" label="Message">
-            {(c) => <Textarea id={c.id} name="message" aria-describedby={c.describedBy} />}
-          </Field>
+        <div className="on-dark mt-6 flex flex-wrap gap-3 rounded-3xl rounded-br-md bg-green-900 p-6">
+          <Button>Primary on a dark band</Button>
+          <Button variant="outline-on-dark">Outline on a dark band</Button>
         </div>
       </section>
     </Container>

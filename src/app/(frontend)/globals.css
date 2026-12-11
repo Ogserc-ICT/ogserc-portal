@@ -33,7 +33,7 @@
   /* Derived functional colours. */
   --color-line: #c9d8cc; /* decorative borders and dividers */
   --color-line-strong: #7a8c7e; /* form control borders: 3.6:1 on white (non-text 3:1) */
-  --color-danger: #b42318; /* error and revoked states */
+  --color-danger: #b42318; /* fills behind white text (6.6:1); text and borders use the error role */
 
   /* From the designer's Figma redesign (D-128): the same in both themes. */
   --color-mint-400: #47db92; /* icon tiles; never text on white (1.8:1) */
@@ -42,6 +42,7 @@
   --color-footer-muted: #bfd6c8; /* 9.2:1 on footer */
   --color-footer-subtle: #9db8a9; /* small print: 6.7:1 on footer */
   --color-footer-rule: #1f5a43; /* decorative divider */
+  --color-table-head: #134732; /* table header rows in both themes: white text 10.6:1 (D-136) */
 }
 
 /*
@@ -64,6 +65,9 @@
   --color-edge: var(--theme-edge);
   --color-divider: var(--theme-divider);
   --color-control: var(--theme-control);
+  --color-on-accent: var(--theme-on-accent);
+  --color-error: var(--theme-error);
+  --color-focus: var(--theme-focus);
 }
 
 /*
@@ -88,6 +92,9 @@
   --theme-edge: #cfe3d5;
   --theme-divider: #e1ebe4;
   --theme-control: #7a8c7e;
+  --theme-on-accent: #ffffff;
+  --theme-error: #b42318;
+  --theme-focus: #0d4126;
 }
 
 [data-theme='dark'] {
@@ -105,6 +112,9 @@
   --theme-edge: #1b4a38;
   --theme-divider: #1b4a38;
   --theme-control: #6f9884;
+  --theme-on-accent: #06231a;
+  --theme-error: #ff9d8f;
+  --theme-focus: #fed009;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -123,6 +133,9 @@
     --theme-edge: #1b4a38;
     --theme-divider: #1b4a38;
     --theme-control: #6f9884;
+    --theme-on-accent: #06231a;
+    --theme-error: #ff9d8f;
+    --theme-focus: #fed009;
   }
 }
 
@@ -234,9 +247,9 @@
     @apply bg-white font-sans text-ink antialiased;
   }
 
-  /* Visible focus everywhere: darkest green on light backgrounds, gold inside .on-dark areas. */
+  /* Visible focus everywhere: the focus role (darkest green in light, gold in dark), gold inside .on-dark areas. */
   :focus-visible {
-    outline: 3px solid var(--color-green-900);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 
