@@ -41,9 +41,12 @@ export function QuickServices() {
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-[1.125rem] rounded-br-[0.3125rem] bg-mint-400 text-green-900 lg:size-14">
                   <Icon name={service.icon} className="size-6 lg:size-7" />
                 </span>
-                <span className="flex items-end justify-between gap-2 lg:flex-1 lg:items-center">
-                  <span className="leading-snug">{service.label}</span>
-                  <ArrowDisc size="h-9 w-11 lg:h-11 lg:w-14" />
+                {/* On the narrowest phones a long word leaves no room beside the arrow: it then wraps below. */}
+                <span className="flex flex-wrap items-end justify-between gap-2 lg:flex-1 lg:flex-nowrap lg:items-center">
+                  <span className="min-w-0 leading-snug [overflow-wrap:anywhere]">
+                    {service.label}
+                  </span>
+                  <ArrowDisc className="ml-auto" size="h-9 w-11 lg:h-11 lg:w-14" />
                 </span>
               </Link>
             </li>
