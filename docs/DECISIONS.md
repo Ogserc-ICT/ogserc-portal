@@ -2273,3 +2273,24 @@ Fixed in both themes: `mint-400` #47db92 (icon tiles, with dark glyphs 8.0:1; ne
 - **Review:** `/design-system` shows both themes side by side (each panel sets its own `data-theme`) and the working switch.
 
 **Tested:** `tests/unit/theme-tokens.spec.ts` (every role in both themes, the copies match, every role Tailwind uses is defined, 34 contrast pairings, the theme script with a saved choice, an invalid one, none and blocked storage); `tests/e2e/theme.spec.ts` (while not live, a dark device setting and a saved "dark" leave the site light with no theme script; the two preview panels; the switch's names, 44px size, Enter and click, saved choice, blocked storage; axe and no horizontal scrolling at 360 and 1280px).
+
+## D-136 Components from the design, on the theme roles (2026-12-11)
+
+**Decision (redesign slice 2, `docs/redesign-plan.md`):** The shared components take the design's shapes and move onto the theme roles (D-135), so each works in both themes. Measured from the desktop page "Archive · Directions A and C" (light frames such as "Consultation" and "Licence Register", and their dark copies).
+
+| Component | From the design | In the code |
+|---|---|---|
+| Buttons (`Button.tsx`) | Slanted gold "View" and outlined "Download" | Pills, as the owner chose (D-128): primary gold with darkest-green text; outline in the accent role (dark green in light, mint in dark); secondary filled with the accent role and the new `on-accent` text. At least 44px tall |
+| Cards, panels (`Card.tsx`, `Panel.tsx`) | 24px corners with a small bottom-right corner, thin border | `rounded-3xl rounded-br-md`, `border-edge`, `bg-surface`; titles `text-heading`, meta and summaries `text-muted` |
+| Document row (`DocumentCard.tsx`) | "PDF" chip, reference and date in green, title, summary, file details, View and Download | The same order. The status and consultation badges sit on the file-details line, so every document still shows its status (FR-DOC-03). The old icon tile is gone (the chip names the file type) |
+| Badges and tags (`Badge.tsx`) | Chips: raised background, small semibold text | The tone names stay (green, gold, neutral, danger), so no caller changes. Green: accent on the tag colour. Neutral and danger have an outline, so they stay visible on raised rows |
+| Form fields (`form.tsx`) | 44px tall, 14px corners, labels 14px semibold | The same, with the `control` border (3:1 or more in both themes; the design's own borders are 2.6:1 light and 2.9:1 dark, below the 3:1 WCAG asks of control borders). Text stays 16px, so phones do not zoom on focus |
+| Tables (`table.ts`) | Dark green header row with white text, rows on white with a thin rule | Shared class names used by the tariff table and the licence register. The header is a fixed colour, `table-head` #134732, the same in both themes (white on it 10.6:1) |
+| Breadcrumbs | 13px muted trail | 13px `text-muted`; links keep their underline so they differ from the current page. The `onDark` form stays for the old dark page band until slice 5 |
+| Note box (`Callout.tsx`, new) | Raised panel with a gold bar on the left | For notes beside listings, first used by the document pages (slice 5) |
+
+- **New theme roles:** `on-accent` (text on an accent fill: white / #06231a), `error` (error text and borders: #b42318 / #ff9d8f, at least 4.5:1 on page, surface and raised rows) and `focus` (the focus outline: #0d4126 / gold, at least 3:1 on page, surface and raised rows). The focus outline now follows the theme, so it stays visible on dark pages; `.on-dark` areas keep gold. The fixed `danger` colour stays for solid red fills behind white text (the PDF tile on Downloads, the revoked label on document pages).
+- **Seen by visitors now:** the light values are close to today's colours, so these components change on every page as soon as this deploys, before the header, footer and page layouts (slices 3 to 8). Dark mode stays off for visitors (D-135).
+- **Not in this slice:** the rich-text "key points" box (news stories, slice 7), the document page's status notice (slice 5), and page headers.
+
+**Tested:** `tests/unit/theme-tokens.spec.ts` (the three new roles in both themes, 8 new contrast pairings); `/design-system` shows every component in a light and a dark panel, and the axe checks in `tests/e2e/theme.spec.ts` and `tests/e2e/navigation.spec.ts` scan both panels at 360px and desktop; the existing document, consultation, licence, energy caps, forms, contact and search specs cover the restyled components on real pages.

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { Badge, type BadgeTone } from '@/components/ui/Badge'
+import { tableClasses as tc } from '@/components/ui/table'
 import { formatDate } from '@/lib/format-date'
 import { type AuthorisationStatus, issuerLabel, kindLabel, statusLabel } from '@/lib/licences/kinds'
 import { type RegisterEntry, licenceeHref, standingOf } from '@/lib/licences/register'
@@ -27,7 +28,7 @@ export function typeText(entry: RegisterEntry): string {
   return category && category.toLowerCase() !== kind.toLowerCase() ? `${kind}: ${category}` : kind
 }
 
-const linkClass = 'font-semibold text-green-700 underline underline-offset-4 hover:text-green-900'
+const linkClass = 'font-semibold text-accent underline underline-offset-4 hover:text-heading'
 
 /**
  * The register (FR-LIC-01): licencee, type, location, number and status. A table from medium
@@ -37,12 +38,12 @@ const linkClass = 'font-semibold text-green-700 underline underline-offset-4 hov
 export function RegisterResults({ entries, today }: { entries: RegisterEntry[]; today: string }) {
   return (
     <>
-      <table className="hidden w-full rounded-lg border border-line bg-white text-left md:table">
+      <table className={`hidden md:table ${tc.frame} ${tc.table}`}>
         <caption className="sr-only">Licences, permits and registrations</caption>
-        <thead>
-          <tr className="border-b-2 border-green-700">
+        <thead className={tc.head}>
+          <tr>
             {['Licencee', 'Type', 'Location', 'Number', 'Status'].map((heading) => (
-              <th key={heading} scope="col" className="px-4 py-3 font-semibold">
+              <th key={heading} scope="col" className={tc.headCell}>
                 {heading}
               </th>
             ))}
@@ -50,16 +51,16 @@ export function RegisterResults({ entries, today }: { entries: RegisterEntry[]; 
         </thead>
         <tbody>
           {entries.map((entry) => (
-            <tr key={entry.key} className="border-b border-line align-top last:border-b-0">
-              <th scope="row" className="px-4 py-3 font-semibold">
+            <tr key={entry.key} className={tc.row}>
+              <th scope="row" className={`${tc.cell} font-semibold`}>
                 <Link href={licenceeHref(entry.holder.slug)} className={linkClass}>
                   {entry.holder.name}
                 </Link>
               </th>
-              <td className="px-4 py-3">{typeText(entry)}</td>
-              <td className="px-4 py-3">{entry.holder.location ?? ''}</td>
-              <td className="px-4 py-3 break-all lg:break-normal">{entry.number}</td>
-              <td className="px-4 py-3">
+              <td className={tc.cell}>{typeText(entry)}</td>
+              <td className={tc.cell}>{entry.holder.location ?? ''}</td>
+              <td className={`${tc.cell} break-all lg:break-normal`}>{entry.number}</td>
+              <td className={tc.cell}>
                 <StandingBadge standing={standingOf(entry, today)} />
               </td>
             </tr>
@@ -68,8 +69,8 @@ export function RegisterResults({ entries, today }: { entries: RegisterEntry[]; 
       </table>
       <ul className="space-y-4 md:hidden">
         {entries.map((entry) => (
-          <li key={entry.key} className="rounded-lg border border-line bg-white p-5">
-            <h3 className="text-lg font-bold">
+          <li key={entry.key} className="rounded-3xl rounded-br-md border border-edge bg-surface p-5 text-body">
+            <h3 className="text-lg font-bold text-heading">
               <Link href={licenceeHref(entry.holder.slug)} className={linkClass}>
                 {entry.holder.name}
               </Link>
@@ -94,7 +95,7 @@ export function RegisterResults({ entries, today }: { entries: RegisterEntry[]; 
 function Fact({ term, children }: { term: string; children: ReactNode }) {
   return (
     <>
-      <dt className="font-semibold text-ink-muted">{term}</dt>
+      <dt className="font-semibold text-muted">{term}</dt>
       <dd>{children}</dd>
     </>
   )

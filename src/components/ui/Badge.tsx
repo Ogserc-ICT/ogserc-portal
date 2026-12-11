@@ -2,11 +2,13 @@ import type { ReactNode } from 'react'
 
 export type BadgeTone = 'green' | 'gold' | 'neutral' | 'danger'
 
+// The design's chip: a small rounded label (D-136). Theme roles, so each tone reads in both themes;
+// neutral and danger carry an outline so they stay visible on raised rows too.
 const tones: Record<BadgeTone, string> = {
-  green: 'border-green-300 bg-green-50 text-green-900',
-  gold: 'border-gold-500 bg-gold-400 text-ink',
-  neutral: 'border-line-strong bg-white text-ink',
-  danger: 'border-danger bg-white text-danger',
+  green: 'border-transparent bg-surface-tag text-accent',
+  gold: 'border-gold-500 bg-gold-400 text-green-900',
+  neutral: 'border-control bg-surface text-muted',
+  danger: 'border-error bg-surface text-error',
 }
 
 export function Badge({ tone = 'green', children }: { tone?: BadgeTone; children: ReactNode }) {

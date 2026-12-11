@@ -16,7 +16,7 @@ type CardProps = {
 }
 
 /**
- * A content card. The title is the link and its hit area covers the whole card, so each card has
+ * A content card, with the design's corner: rounded, except a small bottom-right corner (D-136). The title is the link and its hit area covers the whole card, so each card has
  * one clear link name instead of repeated "Read more" links.
  */
 export function Card({
@@ -30,12 +30,12 @@ export function Card({
 }: CardProps) {
   return (
     <article
-      className={`relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white shadow-sm transition duration-200 focus-within:shadow-md hover:shadow-md motion-safe:hover:-translate-y-0.5 ${className}`}
+      className={`relative flex h-full flex-col overflow-hidden rounded-3xl rounded-br-md border border-edge bg-surface shadow-sm transition duration-200 focus-within:shadow-md hover:shadow-md motion-safe:hover:-translate-y-0.5 ${className}`}
     >
       {media}
       <div className="flex flex-1 flex-col gap-2 p-5">
-        {meta ? <div className="text-sm text-ink-muted">{meta}</div> : null}
-        <Heading className="text-lg leading-snug font-semibold text-green-900">
+        {meta ? <div className="text-sm text-muted">{meta}</div> : null}
+        <Heading className="text-lg leading-snug font-semibold text-heading">
           <Link
             href={href}
             className="underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline"
@@ -43,7 +43,7 @@ export function Card({
             {title}
           </Link>
         </Heading>
-        {children ? <div className="text-ink-muted">{children}</div> : null}
+        {children ? <div className="text-muted">{children}</div> : null}
       </div>
     </article>
   )
