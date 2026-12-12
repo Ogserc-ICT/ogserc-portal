@@ -40,6 +40,8 @@ import * as migration_20261208_110100_hold_meeting_slide from './20261208_110100
 import * as migration_20261209_085200_queue_search_rebuild from './20261209_085200_queue_search_rebuild';
 import * as migration_20261209_160000_queue_file_text from './20261209_160000_queue_file_text';
 import * as migration_20261211_201200_hero_highlight from './20261211_201200_hero_highlight';
+import * as migration_20261124_103355_media_show_whole from './20261124_103355_media_show_whole';
+import * as migration_20261212_010000_flyers_show_whole from './20261212_010000_flyers_show_whole';
 
 export const migrations = [
   {
@@ -131,6 +133,11 @@ export const migrations = [
     up: migration_20261124_103354_homepage_redesign_fields.up,
     down: migration_20261124_103354_homepage_redesign_fields.down,
     name: '20261124_103354_homepage_redesign_fields',
+  },
+  {
+    up: migration_20261124_103355_media_show_whole.up,
+    down: migration_20261124_103355_media_show_whole.down,
+    name: '20261124_103355_media_show_whole',
   },
   {
     up: migration_20261124_103400_real_content.up,
@@ -251,5 +258,10 @@ export const migrations = [
     up: migration_20261211_201200_hero_highlight.up,
     down: migration_20261211_201200_hero_highlight.down,
     name: '20261211_201200_hero_highlight',
+  },
+  {
+    up: migration_20261212_010000_flyers_show_whole.up,
+    down: migration_20261212_010000_flyers_show_whole.down,
+    name: '20261212_010000_flyers_show_whole',
   },
 ];

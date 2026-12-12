@@ -19,7 +19,7 @@ const mediaAudit = uploadAuditHooks('media')
  * else is left to the access check, which Payload runs after this hook and before it reads the
  * file, and which answers with its generic 403. Trusted server code (overrideAccess) is checked.
  */
-export const acceptOnlyRealImages: CollectionBeforeOperationHook =({ args, operation, req }) => {
+export const acceptOnlyRealImages: CollectionBeforeOperationHook = ({ args, operation, req }) => {
   if ((operation !== 'create' && operation !== 'update') || !req.file) return args
   const mayUpload = userCan(req.user, operation === 'create' ? 'content:edit' : 'content:publish')
   if (!mayUpload && (args as { overrideAccess?: boolean }).overrideAccess !== true) return args
@@ -57,6 +57,17 @@ export const Media: CollectionConfig = {
       name: 'alt',
       type: 'text',
       required: true,
+    },
+    {
+      // D-139: photos are cropped to fill their frames; a flyer cropped that way can lose words.
+      name: 'showWhole',
+      type: 'checkbox',
+      label: 'Show the whole image',
+      defaultValue: false,
+      admin: {
+        description:
+          'Tick for flyers and graphics with text, so nothing is cut off. Leave it unticked for photos, which fill their frames.',
+      },
     },
   ],
   upload: {

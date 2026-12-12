@@ -21,7 +21,11 @@ const services: { label: string; href: string; icon: IconName }[] = [
   { label: 'Registered Operators', href: hrefFor(routes.registeredOperators), icon: 'pylon' },
 ]
 
-/** The design's six service tiles: two columns on phones, three from 1024px. */
+/**
+ * The design's six service tiles: two columns on phones, three from 1024px. On phones each card
+ * stacks icon, label and arrow, with the arrow in the same corner of every card (D-139); from
+ * 1024px they sit in one row.
+ */
 export function QuickServices() {
   return (
     <section
@@ -36,18 +40,16 @@ export function QuickServices() {
             <li key={service.label}>
               <Link
                 href={service.href}
-                className="group flex h-full min-h-32 flex-col justify-between gap-4 rounded-3xl rounded-br-md border border-edge bg-surface p-4 font-bold text-heading shadow-sm transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5 sm:p-5 lg:min-h-[7.25rem] lg:flex-row lg:items-center lg:gap-5 lg:px-6 lg:text-[1.1875rem]"
+                className="group flex h-full flex-col gap-3 rounded-3xl rounded-br-md border border-edge bg-surface p-4 font-bold text-heading shadow-sm transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5 sm:p-5 lg:min-h-[7.25rem] lg:flex-row lg:items-center lg:gap-5 lg:px-6 lg:text-[1.1875rem]"
               >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-[1.125rem] rounded-br-[0.3125rem] bg-mint-400 text-green-900 lg:size-14">
                   <Icon name={service.icon} className="size-6 lg:size-7" />
                 </span>
-                {/* On the narrowest phones a long word leaves no room beside the arrow: it then wraps below. */}
-                <span className="flex flex-wrap items-end justify-between gap-2 lg:flex-1 lg:flex-nowrap lg:items-center">
-                  <span className="min-w-0 leading-snug [overflow-wrap:anywhere]">
-                    {service.label}
-                  </span>
-                  <ArrowDisc className="ml-auto" size="h-9 w-11 lg:h-11 lg:w-14" />
+                {/* Phones: room for two lines in every card, so all cards match and the arrows line up. */}
+                <span className="min-h-[2lh] flex-1 leading-snug [overflow-wrap:anywhere] lg:min-h-0">
+                  {service.label}
                 </span>
+                <ArrowDisc className="self-end lg:self-center" size="h-9 w-11 lg:h-11 lg:w-14" />
               </Link>
             </li>
           ))}

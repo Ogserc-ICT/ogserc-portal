@@ -368,6 +368,10 @@ export interface Media {
   id: number;
   _objectKey?: string | null;
   alt: string;
+  /**
+   * Tick for flyers and graphics with text, so nothing is cut off. Leave it unticked for photos, which fill their frames.
+   */
+  showWhole?: boolean | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1851,6 +1855,7 @@ export interface PagesSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   _objectKey?: T;
   alt?: T;
+  showWhole?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

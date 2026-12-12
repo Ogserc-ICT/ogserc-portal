@@ -220,18 +220,22 @@ Updated 2026-12-11. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   and scrolled on the homepage, contact and licences pages at 1440 and 390, the header shrinks, the phone menu opens and
   closes, every footer quick link goes to its page). CI's first run failed one axe check (the utility bar over a dark
   banner once scrolled); fixed by giving the bar the page colour.
-- Slice 4 (homepage, D-138): branch `feat/redesign-homepage`. **Two migrations: back up first.** The design's light
-  hero with the slide strip and a "Highlighted ending" field, the six service tiles, latest updates (one large, two
-  beside, three headlines), notice rows, the contact card and map, and the registration deadline notice (Site settings >
-  Registration deadline; off until staff switch it on). A page loading bar on every page (the owner's slow-network report).
-  **Stops here for the owner's and OGSERC's review** (SRS 2.5).
+- Slice 4 (homepage, D-138): PR #123 (`191ca31`, `c404f88`, `b170d8d`; merge `3905cf8`) merged, backed up and deployed
+  2026-12-12. The design's light hero with the slide strip and a "Highlighted ending" field, the six service tiles,
+  latest updates (one large, two beside, three headlines), notice rows, the contact card and map, and the registration
+  deadline notice (Site settings > Registration deadline; off until staff switch it on). A page loading bar on every
+  page (the owner's slow-network report). CI found a 5px overflow at 320px on Linux (fixed) and a back-to-top axe check
+  landing mid-crossfade with the new 6-second interval (the test now pauses the slideshow).
+- Owner's homepage review (D-139): branch `feat/homepage-review-fixes`. **Two migrations: back up first.** The crest has
+  no white square; quick-service cards line up on phones; flyers in Latest updates are shown whole (new Media checkbox
+  "Show the whole image"), photographs still fill their frames. OGSERC's review of the homepage still to come.
 - The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
 - PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
   number before it merges.
 
 ## Exact next step
-The owner and OGSERC review the homepage (slice 4, D-138, branch `feat/redesign-homepage`): the PR's screenshots, then
-the live preview once merged and deployed (two migrations: back up first). After their review, slice 5: the document
+The owner reviews the D-139 fixes (branch `feat/homepage-review-fixes`), merges and deploys them (two migrations: back up
+first); OGSERC reviews the homepage. Slice 5 starts only when the owner says so: the document
 pages (all eleven Regulatory Instruments categories, status badges, superseded versions). Step 11 slice 5 (accessibility
 pass) follows the redesign.
 The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).

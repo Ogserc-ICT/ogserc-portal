@@ -2330,3 +2330,31 @@ Fixed in both themes: `mint-400` #47db92 (icon tiles, with dark glyphs 8.0:1; ne
 - **Removed:** the homepage's Tenders and Events components (D-132).
 
 **Tested:** `tests/e2e/hero-carousel.spec.ts` (6-second interval, the strip's buttons and links, choosing a slide, no buttons without JavaScript); `tests/e2e/homepage.spec.ts` (section order, the latest updates' layout within the screen); `tests/e2e/nav-progress.spec.ts` (new); `tests/e2e-db/registration-notice.spec.ts` (new: opens once per visit with focus inside and scrolling locked, Escape, Not now, close and a click outside, focus back to the pill, Tab stays inside, axe open and closed, not for reduced motion, days and link without JavaScript, clear of the footer, gone after the deadline); `tests/e2e-db/content-collections.spec.ts` (no tenders or events on the homepage); `tests/unit/homepage-settings.spec.ts` (new: the highlighted ending's check, counting days); `tests/unit/theme-tokens.spec.ts` (the hero's contrast, the `kicker` role).
+
+## D-139 Homepage changes from the owner's review (2026-12-12)
+
+The owner reviewed the deployed homepage (D-138) and asked for three changes before slice 5.
+
+- **Crest without its white square.** The crest OGSERC supplied is a round seal on an opaque white square, which showed
+  as a white box on the header. `scripts/clear-white-surround.mjs` makes transparent only the white that touches the
+  image's edge (a flood fill from the border), so the white inside the seal stays, and takes the white back out of the
+  rim's blended pixels so no pale fringe shows on dark backgrounds. `public/brand/ogun-state-crest.png` was converted
+  once; `scripts/optimise-images.mjs` applies the same step when it rebuilds the crest from the source file, and
+  `scripts/brand-display-images.mjs` made the 128px display copy from it. A unit test checks both files have
+  transparent corners and an opaque centre. This also removes the slice 9 item about the crest in dark mode.
+- **Quick-service cards on phones.** Each card stacked icon and a label-and-arrow row, so the arrow moved with the
+  label's length and cards did not line up. On phones each card is now icon, label (with room for two lines, so every
+  card is the same height), then the arrow at the bottom right; from 1024px they keep the single row. Tested at 360px
+  and 320px: equal heights and every arrow at the same offset from its card's corner.
+- **Images in Latest updates fill their frames, except flyers.** Photographs were already cropped to fill
+  (`object-cover`), but flyers lost words that way (the consultation cover showed only "…LTATION" and "your"). The owner chose:
+  photographs fill their frames, flyers are shown whole. Only staff know which is which, so the Media library gets a
+  checkbox, **Show the whole image** (`showWhole`, default off). A ticked image is shown whole (`object-contain`) over a
+  blurred, enlarged copy of itself, the same file at the same size, so it matches any flyer and adds no download. The
+  migration `20261212_010000_flyers_show_whole` ticks the two existing flyers (the 16 December meeting card and the
+  consultation cover, matched by file name). The schema migration `20261124_103355_media_show_whole` is dated before
+  `20261124_103400_real_content`, the first data migration that uploads media (the D-103 rule), and the newest snapshot
+  includes the column. Other pages can use the same checkbox when the redesign reaches them (slice 7).
+
+**Tested:** `tests/unit/brand-images.spec.ts` (transparent crest), `tests/e2e/homepage.spec.ts` (card layout on phones;
+flyers `contain`, photographs `cover`, each image exactly in its frame).
