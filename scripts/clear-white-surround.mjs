@@ -21,7 +21,6 @@ export async function clearWhiteSurround(input) {
     .raw()
     .toBuffer({ resolveWithObject: true })
   const { width, height } = info
-  const at = (x, y) => (y * width + x) * 4
   const isSurround = (i) =>
     data[i + 3] === 0 ||
     (data[i] >= WHITE_FROM && data[i + 1] >= WHITE_FROM && data[i + 2] >= WHITE_FROM)
@@ -35,8 +34,14 @@ export async function clearWhiteSurround(input) {
     surround[p] = 1
     queue.push(p)
   }
-  for (let x = 0; x < width; x++) (visit(x, 0), visit(x, height - 1))
-  for (let y = 0; y < height; y++) (visit(0, y), visit(width - 1, y))
+  for (let x = 0; x < width; x++) {
+    visit(x, 0)
+    visit(x, height - 1)
+  }
+  for (let y = 0; y < height; y++) {
+    visit(0, y)
+    visit(width - 1, y)
+  }
   while (queue.length) {
     const p = queue.pop()
     const x = p % width
