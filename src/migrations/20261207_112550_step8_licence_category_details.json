@@ -11175,6 +11175,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "show_whole": {
+          "name": "show_whole",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",

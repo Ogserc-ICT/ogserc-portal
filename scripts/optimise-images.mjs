@@ -18,6 +18,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
+import { clearWhiteSurround } from './clear-white-surround.mjs'
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const source = process.argv[2]
 if (!source) {
@@ -44,10 +46,13 @@ async function hero(input, output) {
 }
 
 async function crest() {
-  return sharp(path.join(source, 'Ogun-State-Crest.png'))
+  const trimmed = await sharp(path.join(source, 'Ogun-State-Crest.png'))
     .trim({ background: WHITE, threshold: 10 })
-    .flatten({ background: WHITE }) // the supplied PNG is fully opaque; drop the unused alpha channel
     .toColorspace('srgb')
+    .png()
+    .toBuffer()
+  // The supplied PNG has a white square behind the round crest; clear it (D-139).
+  return sharp(await clearWhiteSurround(trimmed))
     .png({ compressionLevel: 9 })
     .toFile(path.join(root, 'public/brand/ogun-state-crest.png'))
 }

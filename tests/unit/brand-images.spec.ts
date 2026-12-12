@@ -24,3 +24,22 @@ for (const [file, height] of [
     })
   })
 }
+
+// D-139: the crest has no white square behind it. Its corners are see-through; its centre and the
+// white inside the artwork are not.
+for (const file of [
+  'public/brand/ogun-state-crest.png',
+  'src/assets/brand/ogun-state-crest-128.png',
+]) {
+  test(`${file} has a transparent surround and an opaque crest`, async () => {
+    const { data, info } = await sharp(file)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    const alpha = (x: number, y: number) => data[(y * info.width + x) * 4 + 3]
+    const w = info.width - 1
+    const h = info.height - 1
+    expect([alpha(0, 0), alpha(w, 0), alpha(0, h), alpha(w, h)]).toEqual([0, 0, 0, 0])
+    expect(alpha(Math.round(w / 2), Math.round(h / 2))).toBe(255)
+  })
+}
