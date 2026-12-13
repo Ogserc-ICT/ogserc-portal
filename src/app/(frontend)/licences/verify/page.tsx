@@ -46,11 +46,11 @@ export default async function VerifyPage({ searchParams }: Props) {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
+      <div className="bg-page py-8 text-body sm:py-12">
         <Container>
           <div className="max-w-3xl space-y-6">
-          <form method="get" action={`${PATH}#verify-result`} role="search" aria-labelledby="verify-form-title" className="rounded-lg border border-line bg-white p-5 sm:p-6">
-            <h2 id="verify-form-title" className="text-xl font-bold text-green-900">
+          <form method="get" action={`${PATH}#verify-result`} role="search" aria-labelledby="verify-form-title" className="rounded-3xl rounded-br-md border border-edge bg-surface p-5 sm:p-6">
+            <h2 id="verify-form-title" className="text-xl font-bold text-heading">
               Enter the number
             </h2>
             <div className="mt-4">
@@ -65,7 +65,7 @@ export default async function VerifyPage({ searchParams }: Props) {
                 Verify
               </button>
               {number ? (
-                <Link href={PATH} className="inline-flex min-h-11 items-center px-3 font-semibold text-green-700 underline underline-offset-4">
+                <Link href={PATH} className="inline-flex min-h-11 items-center px-3 font-semibold text-accent underline underline-offset-4">
                   Clear
                 </Link>
               ) : null}
@@ -75,7 +75,7 @@ export default async function VerifyPage({ searchParams }: Props) {
           {result ? <Answer result={result} today={today} /> : null}
 
           <p>
-            <Link href={hrefFor(routes.licences)} className="font-semibold text-green-700 underline underline-offset-4 hover:text-green-900">
+            <Link href={hrefFor(routes.licences)} className="font-semibold text-accent underline underline-offset-4 hover:text-heading">
               Browse the full licence register
             </Link>
           </p>
@@ -90,19 +90,19 @@ function Answer({ result, today }: { result: Verification; today: string }) {
   const checked = `Checked against OGSERC’s published register on ${formatDate(today)}.`
   if (!result.found) {
     return (
-      <section id="verify-result" aria-labelledby="verify-result-title" className="scroll-mt-6 rounded-lg border-2 border-danger bg-white p-5 sm:p-6">
-        <h2 id="verify-result-title" className="text-xl font-bold text-danger">
+      <section id="verify-result" aria-labelledby="verify-result-title" className="scroll-mt-6 rounded-3xl rounded-br-md border-2 border-error bg-surface p-5 sm:p-6">
+        <h2 id="verify-result-title" className="text-xl font-bold text-error">
           No match found
         </h2>
         <p className="mt-2">
           No published licence, permit or registration has the number <strong className="break-all">{result.number}</strong>.
           Check the number and try again. If it is right, the holder may not be authorised: please{' '}
-          <Link href={hrefFor(routes.contact)} className="font-semibold text-green-700 underline underline-offset-4">
+          <Link href={hrefFor(routes.contact)} className="font-semibold text-accent underline underline-offset-4">
             contact OGSERC
           </Link>
           .
         </p>
-        <p className="mt-3 text-sm text-ink-muted">{checked}</p>
+        <p className="mt-3 text-sm text-muted">{checked}</p>
       </section>
     )
   }
@@ -114,14 +114,14 @@ function Answer({ result, today }: { result: Verification; today: string }) {
     <section
       id="verify-result"
       aria-labelledby="verify-result-title"
-      className={`scroll-mt-6 rounded-lg border-2 bg-white p-5 sm:p-6 ${valid ? 'border-green-700' : 'border-danger'}`}
+      className={`scroll-mt-6 rounded-3xl rounded-br-md border-2 bg-surface p-5 sm:p-6 ${valid ? 'border-accent' : 'border-error'}`}
     >
-      <h2 id="verify-result-title" className={`text-xl font-bold ${valid ? 'text-green-900' : 'text-danger'}`}>
+      <h2 id="verify-result-title" className={`text-xl font-bold ${valid ? 'text-heading' : 'text-error'}`}>
         {valid ? 'Valid' : `Not valid: ${statusLabel(standing).toLowerCase()}`}
       </h2>
       <p className="mt-2">
         {valid ? `This ${kind} is current. It is held by ` : `This ${kind} is ${statusLabel(standing).toLowerCase()}. It was issued to `}
-        <Link href={licenceeHref(entry.holder.slug)} className="font-semibold text-green-700 underline underline-offset-4 hover:text-green-900">
+        <Link href={licenceeHref(entry.holder.slug)} className="font-semibold text-accent underline underline-offset-4 hover:text-heading">
           {entry.holder.name}
         </Link>
         .
@@ -132,7 +132,7 @@ function Answer({ result, today }: { result: Verification; today: string }) {
       <div className="mt-4">
         <AuthorisationFacts entry={entry} today={today} />
       </div>
-      <p className="mt-4 text-sm text-ink-muted">{checked}</p>
+      <p className="mt-4 text-sm text-muted">{checked}</p>
     </section>
   )
 }

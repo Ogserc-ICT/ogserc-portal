@@ -2411,3 +2411,35 @@ softer on the right where the veil thins behind the bolt. The homepage hero keep
 keeps the copy at most 1600px wide and under 90 KB. Run the script again if `hero-2.jpg` changes.
 
 **Tested:** `tests/unit/brand-images.spec.ts`; old and new photographs compared under the veil at 1440, both themes.
+
+## D-142 About and Licensing pages, and the operator registration guide, built from the design (2026-12-13)
+
+Redesign slice 6 (`docs/redesign-plan.md`). Phones follow "Mobile · About", "Register 1 · Choose activity" and
+"Register 2 · Your pack"; desktop follows the About, Licensing & Registration, Licence Register, Verify, Licencee and
+Registered Operators frames on the Archive A/C page. The owner chose (2026-12-13): the About page's three feature cards
+are the CMS's existing "What we do" items, restyled, with no new fields; the registration pack shows the bank accounts
+as the registration notice lists them, without working out any split of the fee.
+
+- **Section navigation.** The chips-then-sidebar of D-140 is now the shared `SideNav`, used by the Regulatory
+  Instruments categories, the About OGSERC pages (which lose their row of links under the band) and the licence
+  categories (titled "Licence categories", as in the design). `SectionBody` lays out every such page: the navigation
+  above the content on phones and on the left from 1024px, on the page colour in both themes.
+- **About pages.** "What we do", vision and mission, the PRIDE values, the key dates and the organogram move onto the theme
+  roles, as cards with mint icon tiles. About Us ends with the design's "Need to reach us?" link to the contact page.
+- **Operator registration guide (FR-LICP-06, D-128).** On the Licensing & Registration page and its category pages,
+  after the category's details. "Which best describes you?" lists the registration forms, A to K, each with who it is
+  for and its fee, as links to `?activity=<form>#register`; the guide's own rules follow under "Not sure?", then the
+  registration deadline when the Site settings notice is on (D-133). The chosen activity's pack shows a step bar,
+  "Change", then 1 Download your form, 2 Pay (the fee, and the notice's accounts with a link to the notice), 3 Submit your
+  form (the registry address with office hours, or by email), then the fee and the deadline with the days left, and the
+  contact phone and email. Plain links only: no form, nothing sent, no payment, and it works without JavaScript. An
+  address naming no published form shows the list. Every fee, account and date comes from the CMS: the design's sample
+  fees, the fee split and its "late registration" text (which is not in our content) are not copied.
+- **Licence register, verification, profile, registered operators.** Theme roles and the page colour; the registered
+  operators table takes the design's dark header row (D-136), as the register already did.
+- **Bank account cards** (notices, Forms page, registration pack) move onto the theme roles.
+
+**Tested:** `tests/e2e/licensing.spec.ts` (the guide without JavaScript: eleven activities with their fees, the pack for
+REG-01C, Change, an unknown activity, the category page's own links; axe and no sideways scrolling at 360px and desktop,
+the pack included) and the existing About, licences, registered operators, Regulatory Instruments, Forms and notices
+specs.

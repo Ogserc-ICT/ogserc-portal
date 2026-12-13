@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { PageBand } from '@/components/layout/PageBand'
 import { Container } from '@/components/ui/Container'
+import { tableClasses as tc } from '@/components/ui/table'
 import { hrefFor, routes } from '@/lib/navigation'
 import { registeredOperators } from '@/lib/licences/store'
 
@@ -30,36 +31,37 @@ export default async function RegisteredOperatorsPage() {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
+      <div className="bg-page py-8 text-body sm:py-12">
         <Container>
-          <div className="rounded-lg border border-line bg-white p-5 sm:p-8">
-            <table className="w-full text-left">
-              <caption className="pb-4 text-left text-ink-muted">
+          <p id="operators-count" className="mb-4 text-muted">
                 {operators.length === 1
                   ? '1 registered operator'
                   : `${operators.length} registered operators`}
-              </caption>
-              <thead>
-                <tr className="border-b-2 border-green-700">
-                  <th scope="col" className="w-12 py-3 pr-4 font-semibold">
+          </p>
+          <div className="overflow-hidden rounded-2xl rounded-br-sm">
+            <table aria-describedby="operators-count" className={`${tc.frame} ${tc.table} text-base`}>
+              <caption className="sr-only">Registered operators</caption>
+              <thead className={tc.head}>
+                <tr>
+                  <th scope="col" className={`w-12 ${tc.headCell}`}>
                     No.
                   </th>
-                  <th scope="col" className="py-3 pr-4 font-semibold">
+                  <th scope="col" className={tc.headCell}>
                     Operator
                   </th>
-                  <th scope="col" className="py-3 font-semibold">
+                  <th scope="col" className={tc.headCell}>
                     Registration number
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {operators.map((operator, index) => (
-                  <tr key={operator.registrationNumber} className="border-b border-line align-top">
-                    <td className="py-3 pr-4 font-semibold text-green-900">{index + 1}</td>
-                    <th scope="row" className="py-3 pr-4 font-semibold text-green-900">
+                  <tr key={operator.registrationNumber} className={tc.row}>
+                    <td className={`${tc.cell} font-semibold text-heading`}>{index + 1}</td>
+                    <th scope="row" className={`${tc.cell} font-semibold text-heading`}>
                       {operator.name}
                     </th>
-                    <td className="py-3 break-all sm:break-normal">
+                    <td className={`${tc.cell} break-all sm:break-normal`}>
                       {operator.registrationNumber}
                     </td>
                   </tr>
@@ -69,11 +71,11 @@ export default async function RegisteredOperatorsPage() {
           </div>
           <p className="mt-6">
             {/* Registrations are part of the licence register (D-109). */}
-            <Link href={hrefFor(routes.licenceVerification)} className="font-semibold text-green-700 underline underline-offset-4 hover:text-green-900">
+            <Link href={hrefFor(routes.licenceVerification)} className="font-semibold text-accent underline underline-offset-4 hover:text-heading">
               Verify a registration number
             </Link>
             {' or '}
-            <Link href={hrefFor(routes.licences)} className="font-semibold text-green-700 underline underline-offset-4 hover:text-green-900">
+            <Link href={hrefFor(routes.licences)} className="font-semibold text-accent underline underline-offset-4 hover:text-heading">
               see the full licence register
             </Link>
             .

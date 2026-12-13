@@ -237,11 +237,16 @@ Updated 2026-12-13. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   need CMS fields; owner, 2026-12-13).
 - Small band photograph (D-141): branch `perf/small-band-photo`. No migration. The band's photograph drops from 324 KB
   to 69 KB on every inner page (the VPS serves images unresized, D-056).
+- D-141 merged and deployed (PR #126, `3bcc5a1`), checked live: inner pages load the 69 KB band photograph.
+- Redesign slice 6, About and Licensing (D-142): branch `feat/redesign-about-licensing`. No migration. The About pages,
+  Licensing & Registration with the operator registration guide (plain links, `?activity=`), the licence register,
+  verification, profiles and registered operators, in both themes. The About cards are the CMS's "What we do" items, and
+  the pack shows the notice's accounts with no fee split (owner, 2026-12-13).
 - The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
 - PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
   number before it merges.
 
 ## Exact next step
-The owner merges and deploys D-141 (branch `perf/small-band-photo`, no migration); then slice 6: About and Licensing
-(D-128). OGSERC's review of the homepage is still to come. Step 11 slice 5 (accessibility pass) follows the redesign.
-The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).
+The owner merges and deploys D-142 (branch `feat/redesign-about-licensing`, no migration); then slice 7: Media Center and
+Resources (D-128). OGSERC's review of the homepage is still to come. Step 11 slice 5 (accessibility pass) follows the
+redesign. The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).
