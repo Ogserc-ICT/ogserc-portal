@@ -1,12 +1,13 @@
 // Light and dark themes (D-129, D-135).
 
 /**
- * Off until the redesign has moved every page onto the theme roles (docs/redesign-plan.md). While
- * false, the site is light for everyone: no theme script, no `theme-auto` class, no switch in the
- * header, so a dark device setting cannot show half-converted pages. /design-system still previews
- * both themes and the switch. Turn on in the redesign's last slice.
+ * On since the redesign's last slice (D-145), when every page was on the theme roles: the site
+ * follows the device's light or dark setting, the theme script applies a saved choice before the
+ * first paint, and the switch shows in the header and phone menu. Setting it to false makes the
+ * site light for everyone again (no script, no `theme-auto` class, no switch), a quick way back if
+ * a dark page ever turns out unreadable.
  */
-export const DARK_THEME_LIVE = false
+export const DARK_THEME_LIVE = true
 
 /** The visitor's choice, kept in localStorage: 'light' or 'dark'. No entry means "follow the device". */
 export const THEME_STORAGE_KEY = 'ogserc-theme'

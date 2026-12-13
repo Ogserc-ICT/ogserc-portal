@@ -63,6 +63,8 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
    information page (the frame's form is Phase 2; owner), and every page on the theme roles.
 9. **Motion and checks.** Scroll reveals, hover and focus effects (D-128), then page weight and JavaScript measured
    against D-127, and contrast checked in both themes. Turn dark mode on (`DARK_THEME_LIVE = true`, D-135).
+   Done in D-145: the reveal on every page, the hero rising without a fade (owner), the spec's hover effects, reduced
+   motion kept still (D-039), and dark mode on.
 
 ## Every slice
 - Screenshots of our page beside the Figma frame, at 390px and 1440px, in both themes. The owner reviews them in the PR.

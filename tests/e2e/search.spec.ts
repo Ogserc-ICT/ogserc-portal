@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // Site search (D-121) on the content the migrations put in the test database (the consultation's
 // notice, paper and news). tests/e2e-db/search-index.spec.ts proves drafts never appear.
@@ -14,8 +14,8 @@ for (const width of [360, 1280]) {
       await page.goto(path)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(overflow).toBe(0)
-      const axe = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
-      expect(axe.violations).toEqual([])
+      const scan = await (await axe(page)).withTags(WCAG_21_AA).analyze()
+      expect(scan.violations).toEqual([])
     })
   }
 }

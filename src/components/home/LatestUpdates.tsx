@@ -40,7 +40,7 @@ export function LatestUpdates({ items }: { items: NewsItem[] }) {
           ) : null}
         </div>
         {headlines.length > 0 ? (
-          <ul className="mt-6 grid gap-x-6 sm:grid-cols-2 lg:mt-8 lg:grid-cols-3">
+          <ul data-reveal-children className="mt-6 grid gap-x-6 sm:grid-cols-2 lg:mt-8 lg:grid-cols-3">
             {headlines.map((item) => (
               <li key={item.id}>
                 <article className="relative border-t-2 border-divider pt-4 pb-5">
@@ -59,7 +59,7 @@ export function LatestUpdates({ items }: { items: NewsItem[] }) {
 }
 
 const card =
-  'relative overflow-hidden rounded-[1.75rem] rounded-br-md border border-edge bg-surface p-3 shadow-sm transition duration-200 focus-within:shadow-md hover:shadow-md motion-safe:hover:-translate-y-0.5'
+  'relative overflow-hidden rounded-[1.75rem] rounded-br-md border border-edge bg-surface p-3 shadow-sm transition duration-220 ease-out focus-within:shadow-md hover:shadow-lg motion-safe:hover:-translate-y-1.5'
 
 function LeadStory({ item }: { item: NewsItem }) {
   return (

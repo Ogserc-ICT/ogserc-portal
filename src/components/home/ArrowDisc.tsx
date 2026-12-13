@@ -15,7 +15,7 @@ export function ArrowDisc({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex ${size} shrink-0 items-center justify-center rounded-full border border-gold-500 bg-gold-400 text-green-900 transition duration-200 motion-safe:group-hover:translate-x-0.5 ${className}`}
+      className={`inline-flex ${size} shrink-0 items-center justify-center rounded-full border border-gold-500 bg-gold-400 text-green-900 transition duration-200 motion-safe:group-hover:translate-x-1 ${className}`}
     >
       <Icon name="arrowRight" className="size-5" />
     </span>

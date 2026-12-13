@@ -52,11 +52,11 @@ export default async function EventsPage() {
 
 function EventList({ items }: { items: EventSummary[] }) {
   return (
-    <ul className="mt-4 grid gap-4 md:grid-cols-2">
+    <ul data-reveal-children className="mt-4 grid gap-4 md:grid-cols-2">
       {items.map((event) => {
         const { day, month } = dateParts(lagosDayOf(event.startsAt))
         return (
-          <li key={event.id} className="relative flex gap-4 rounded-3xl rounded-br-md border border-edge bg-surface p-4 shadow-sm transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5 sm:p-5">
+          <li key={event.id} className="relative flex gap-4 rounded-3xl rounded-br-md border border-edge bg-surface p-4 shadow-sm transition duration-220 ease-out hover:shadow-lg motion-safe:hover:-translate-y-1.5 sm:p-5">
             <div aria-hidden="true" className="flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl rounded-br-sm bg-table-head text-white">
               <span className="text-2xl leading-none font-bold">{day}</span>
               <span className="text-sm text-gold-400 uppercase">{month}</span>

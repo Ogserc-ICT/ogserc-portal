@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // D-088: the Registered Operators page, linked from the homepage's quick services.
 
@@ -12,7 +12,7 @@ test.describe(PATH, () => {
   })
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 

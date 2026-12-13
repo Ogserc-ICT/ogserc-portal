@@ -6,7 +6,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'outline-on-da
 // Rounded (pill) buttons on phones and desktop (redesign, D-128, D-136). Colours are theme roles,
 // so one class works in both themes; at least 44px tall.
 const base =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-base font-semibold transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-base font-semibold transition duration-200 hover:shadow-md motion-safe:hover:scale-103 motion-safe:active:scale-100'
 
 // Gold is for buttons and accents only; text on gold is always the darkest green (7.9:1).
 const variants: Record<ButtonVariant, string> = {

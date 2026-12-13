@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// FR-WEB-10 / D-039: scroll-reveal and hover motion that never hides content, never shifts
+// FR-WEB-10 / D-039 / D-145: scroll-reveal and hover motion that never hides content, never shifts
 // layout, and switches off for reduced-motion users.
 
 const revealed = (page: Page) => page.locator('[data-reveal]')
@@ -83,6 +83,46 @@ test.describe('Motion', () => {
       await card.hover()
       await expect(card).toHaveCSS('translate', 'none')
     }
+  })
+
+  test('inner pages reveal their lists too, with no layout shift', async ({ page }) => {
+    await page.goto('/regulatory-instruments')
+    await expect(page.locator('html')).toHaveAttribute('data-reveal-ready', '')
+    expect(await pendingCount(page)).toBeGreaterThan(0)
+    const onScreenHidden = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.reveal-pending')).some(
+        (el) => el.getBoundingClientRect().top < window.innerHeight,
+      ),
+    )
+    expect(onScreenHidden).toBe(false)
+    const cls = await scrollAndMeasureLayoutShift(page)
+    expect(cls, 'cumulative layout shift').toBeLessThan(0.01)
+    await expect.poll(() => pendingCount(page)).toBe(0)
+  })
+
+  test('a page reached by an in-site link is revealed afresh', async ({ page }) => {
+    await page.goto('/regulatory-instruments')
+    await expect(page.locator('html')).toHaveAttribute('data-reveal-ready', '')
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Home' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect.poll(() => pendingCount(page)).toBeGreaterThan(0)
+  })
+
+  test('the hero text rises on load without fading, so it shows from the first frame', async ({ page }) => {
+    await page.goto('/')
+    const headline = page.locator('section[aria-roledescription="carousel"] h2').first()
+    await expect(headline).toHaveCSS('animation-name', 'hero-rise')
+    await expect(headline).toHaveCSS('opacity', '1')
+  })
+
+  test('menu items grow a gold underline on hover', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'The menu bar is for wide screens')
+    await page.goto('/')
+    const item = page.getByRole('navigation', { name: 'Main' }).getByRole('button').first()
+    const underline = () => item.evaluate((el) => getComputedStyle(el, '::after').transform)
+    expect(await underline()).not.toBe('none')
+    await item.hover()
+    await expect.poll(underline).toBe('none')
   })
 
   test('the reveal styles add no extra render-blocking stylesheet', async ({ request }) => {

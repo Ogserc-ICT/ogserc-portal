@@ -93,7 +93,7 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
       <HeroBackground slides={slides} active={active} loadAll={loadAll} />
 
       <Container className="flex flex-1 flex-col pt-32 pb-6 sm:pt-36 lg:pt-40 lg:pb-12">
-        <h1 className="text-xs font-bold tracking-[0.12em] text-kicker uppercase sm:text-[0.8125rem]">
+        <h1 className="hero-rise text-xs font-bold tracking-[0.12em] text-kicker uppercase sm:text-[0.8125rem]">
           Ogun State Electricity Regulatory Commission
         </h1>
 
@@ -110,16 +110,16 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
               } ${i === active ? 'opacity-100' : 'opacity-0'}`}
             >
               <h2
-                className={`text-[2.75rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:leading-none lg:tracking-[-0.04em] ${
+                className={`hero-rise [--rise-delay:80ms] text-[2.75rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:leading-none lg:tracking-[-0.04em] ${
                   isLong(slide) ? 'lg:text-[5rem]' : 'lg:text-[6.5rem]'
                 }`}
               >
                 <Headline slide={slide} />
               </h2>
               {slide.text ? (
-                <p className="mt-5 max-w-xl text-lg text-body lg:mt-7 lg:text-[1.3125rem] lg:leading-8">{slide.text}</p>
+                <p className="hero-rise mt-5 max-w-xl text-lg text-body [--rise-delay:160ms] lg:mt-7 lg:text-[1.3125rem] lg:leading-8">{slide.text}</p>
               ) : null}
-              <ButtonLink href={slide.action.href} className="mt-7 min-h-14 px-6 text-[0.9375rem] font-bold lg:mt-8">
+              <ButtonLink href={slide.action.href} className="hero-rise mt-7 min-h-14 [--rise-delay:240ms] px-6 text-[0.9375rem] font-bold lg:mt-8">
                 {slide.action.label}
                 {slide.action.context ? <span className="sr-only"> {slide.action.context}</span> : null}
                 <Icon name="arrowRight" className="size-5" />
@@ -209,7 +209,7 @@ type SlideStripProps = {
  */
 function SlideStrip({ slides, active, hydrated, running, playing, onShow, onToggle }: SlideStripProps) {
   return (
-    <div className="relative mt-auto pt-14 lg:pt-16">
+    <div className="hero-slide-in relative mt-auto pt-14 lg:pt-16">
       <ul
         aria-label="Slides"
         className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-0 lg:overflow-visible lg:rounded-[2rem] lg:rounded-br-md lg:border lg:border-edge lg:bg-surface/95 lg:px-0 lg:pr-16 lg:pb-0 lg:backdrop-blur-md"

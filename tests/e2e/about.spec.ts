@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from './support/axe'
 
 // SRS Section 4: the About OGSERC pages (D-061, D-064).
 
@@ -29,7 +29,7 @@ for (const { path, title } of ABOUT_PAGES) {
     })
 
     test('has no WCAG 2.1 AA violations', async ({ page }) => {
-      const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+      const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
       expect(results.violations).toEqual([])
     })
 

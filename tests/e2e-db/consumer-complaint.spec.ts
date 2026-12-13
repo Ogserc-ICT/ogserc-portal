@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
-import AxeBuilder from '@axe-core/playwright'
 import { type APIRequestContext, expect, request, test } from '@playwright/test'
+import { axe } from '../e2e/support/axe'
 
 import { createStaff, loadAdminAccount, signIn, visitorAddress } from './support/auth'
 
@@ -100,7 +100,7 @@ for (const width of [360, 1280]) {
     await expect(main.getByRole('heading', { level: 2, name: 'How to complain' })).toBeInViewport()
     await expect(main.locator('.consumer-text > ol > li')).toHaveCount(6)
 
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   })

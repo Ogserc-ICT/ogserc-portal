@@ -85,7 +85,7 @@ function CardList({
   headingLevel?: 2 | 3
 }) {
   return (
-    <ul className="space-y-3">
+    <ul data-reveal-children className="space-y-3">
       {documents.map((doc) => (
         <li key={doc.slug}>
           <DocumentCard doc={doc} headingLevel={headingLevel} />

@@ -35,7 +35,7 @@ export default async function AboutUsPage() {
 
         <section id="what-we-do" aria-labelledby="what-we-do-heading" className="scroll-mt-6">
           <SectionHeading id="what-we-do-heading">What we do</SectionHeading>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul data-reveal-children className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {(aboutUs.whatWeDo ?? []).map((item, n) => (
               <li key={item.id ?? n} className={`${cardClasses} p-5 sm:p-6`}>
                 <div className="flex items-center gap-4">

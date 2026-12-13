@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from './support/axe'
 
 import { waitForSettledPage } from './support/settle'
 
@@ -201,7 +201,7 @@ test.describe('Back to top', () => {
     await scrollPastFirstScreen(page)
     await waitForSettledPage(page)
     await expect(button(page)).toBeVisible()
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 })

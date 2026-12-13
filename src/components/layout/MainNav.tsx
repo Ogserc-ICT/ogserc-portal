@@ -28,7 +28,7 @@ export function MainNav({ entries }: { entries: MenuEntry[] }) {
 }
 
 const barItem =
-  'inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-center text-[0.9375rem] leading-tight font-semibold text-heading hover:bg-surface-raised xl:px-3 xl:whitespace-nowrap'
+  'nav-underline inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-center text-[0.9375rem] leading-tight font-semibold text-heading hover:bg-surface-raised xl:px-3 xl:whitespace-nowrap'
 
 // The one plain link in the menu, Consumer Complaint, is the design's gold button.
 const ctaItem =

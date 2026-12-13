@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from '../e2e/support/axe'
 
 import { todayInLagos } from '../../src/lib/documents/consultation'
 import { loadAdminAccount, signIn } from './support/auth'
@@ -107,12 +107,12 @@ test('has no WCAG 2.1 AA violations, open or closed', async ({ page }) => {
   await expect(dialog(page)).toBeVisible(OPENS_WITHIN)
   await page.waitForTimeout(500) // the opening animation
   expect(
-    (await new AxeBuilder({ page }).include('#deadline-notice').withTags(WCAG_21_AA).analyze())
+    (await (await axe(page)).include('#deadline-notice').withTags(WCAG_21_AA).analyze())
       .violations,
   ).toEqual([])
   await page.keyboard.press('Escape')
   expect(
-    (await new AxeBuilder({ page }).include('.deadline-pill').withTags(WCAG_21_AA).analyze())
+    (await (await axe(page)).include('.deadline-pill').withTags(WCAG_21_AA).analyze())
       .violations,
   ).toEqual([])
 })

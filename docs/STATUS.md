@@ -252,11 +252,17 @@ Updated 2026-12-13. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   and links, inside the header and footer), Contact with the details beside its seven-field form, Consumer Complaint kept
   as an information page (the frame's form is Phase 2), legal, search, FAQs and "being prepared" on the theme roles
   (owner, 2026-12-13).
+- D-144 merged and deployed (PR #129, `46fe53f`), checked live 2026-12-14: axe clean and no sideways scrolling at 1440 and
+  360 on 9 pages including two 404s; unknown addresses return 404 with `noindex`; Contact's order on phones as chosen.
+- Redesign slice 9, motion and dark mode (D-145): branch `feat/redesign-motion`. No migration. The scroll reveal on every
+  page, the hero rising on load without a fade, the Motion spec's hover effects, and dark mode on (following the device,
+  with the switch in the header and phone menu). Owner's choices 2026-12-14.
 - The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
 - PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
   number before it merges.
 
 ## Exact next step
-The owner merges and deploys D-144 (branch `feat/redesign-remaining`, no migration); then slice 9: motion and checks
-(D-128): scroll reveals, hover and focus effects, page weight against D-127, contrast in both themes, and dark mode on. OGSERC's review of the homepage
+The owner merges and deploys D-145 (branch `feat/redesign-motion`, no migration). Then: measure page weight live and add
+the "after" numbers to D-145, the owner runs PageSpeed Insights on the homepage, About and News and the scores go into
+D-127 and D-145. That ends the redesign; next is Step 11's slice 5, the accessibility pass (`docs/step-11-plan.md`). OGSERC's review of the homepage
 is still to come. The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).

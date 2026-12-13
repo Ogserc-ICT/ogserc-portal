@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from './support/axe'
 
 import { checkFormToken, issueFormToken } from '@/lib/contact/form-token'
 
@@ -49,7 +49,7 @@ test.describe('Contact page', () => {
   })
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 
@@ -64,7 +64,7 @@ test.describe('Contact page', () => {
     ])
     await expect(page.getByLabel('Full name')).toHaveAttribute('aria-invalid', 'true')
     await expect(page.getByLabel('Phone number')).not.toHaveAttribute('aria-invalid', 'true')
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 

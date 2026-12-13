@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from './support/axe'
 
 // D-065: Media Center > Public Notices, and the registration notice of 26 October 2026.
 
@@ -20,7 +20,7 @@ for (const path of [LIST_PATH, NOTICE_PATH, MEETING_PATH]) {
     })
 
     test('has no WCAG 2.1 AA violations', async ({ page }) => {
-      const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+      const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
       expect(results.violations).toEqual([])
     })
 

@@ -105,7 +105,7 @@ function Organogram({ office, divisions }: { office: Division; divisions: Divisi
           aria-hidden="true"
           className="absolute top-0 right-[calc(12.5%_-_0.375rem)] left-[calc(12.5%_-_0.375rem)] hidden h-0.5 bg-accent lg:block"
         />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-reveal-children className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {divisions.map((division) => (
             <li key={division.name} className="relative flex">
               <span

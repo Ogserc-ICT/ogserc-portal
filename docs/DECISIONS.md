@@ -2505,3 +2505,48 @@ Also in this slice:
 **Tested:** `tests/e2e/not-found.spec.ts` (an unknown address, a deep unknown address and a missing story return 404 with
 the header, footer, `noindex`, search box and links; axe in both themes) and the existing Contact, legal, complaint,
 FAQs, search, navigation and SEO specs at 360px and desktop with axe.
+
+## D-145 Motion from the design, and dark mode on (2026-12-14)
+
+Redesign slice 9, the last (`docs/redesign-plan.md`). It follows the design's "Motion spec" frame within FR-WEB-10 and
+D-128, and turns on dark mode (D-129, D-135). The owner chose (2026-12-14): the scroll reveal on every page; the hero's
+page-load intro rises without fading; page weight measured here, Lighthouse scores run by the owner after deploy.
+
+- **Dark mode is live** (`DARK_THEME_LIVE = true`). The site follows the device's setting, a saved choice wins, the
+  theme script sets it before the first paint, and the switch shows in the header (from 1024px) and the phone menu.
+  Setting the flag back to false makes the site light for everyone again, the quick way back if a dark page ever turns
+  out unreadable. Every page has been on the theme roles since slice 8.
+- **Scroll reveal on every page.** `RevealOnScroll` moves from the homepage into the site layout and runs again after
+  each in-site navigation. Targets are `data-reveal` elements and the children of `data-reveal-children` (card grids,
+  document and notice lists, FAQ and search lists, and the sections of every inner page through `SectionBody`). A
+  target that holds other targets stays still, so cards reveal one by one rather than inside a moving section. As in
+  the spec: fade up 32px over 700ms with the spec's ease-out, items arriving together 70ms apart, photographs settling
+  from 106% (only inside a clipped box, so nothing spills sideways), and section headings' gold rules drawing from the
+  left. It triggers when an element's top comes 15% up the screen, the spec's "15% visible" in a form that always fires
+  for elements taller than the screen. Only content that starts below the screen is hidden; without JavaScript
+  everything shows.
+- **Hero intro** (CSS only): the eyebrow, headline, text and button rise 36px, 80ms apart, over 1.1s, and the slide
+  strip comes in 60px from the right. Nothing fades, because the headline is the homepage's largest text and fading it
+  in would delay the largest paint (owner).
+- **Hover:** cards lift 6px with a deeper shadow (220ms), arrow pills move 4px, buttons grow 3%, menu bar items grow a
+  2px gold underline from the left (also while their menu is open), and document rows tint to the raised surface.
+  Hover effects apply only where `(hover: hover)` matches. The 3px gold focus ring and the header shrink were already
+  built (D-136, D-137).
+- **Reduced motion: still, not faded.** The spec replaces movement with a 150ms fade. D-039's safety net already makes
+  every animation and transition instant for these visitors, so a fade would be cut to a blink. Instead nothing is
+  hidden and nothing moves: the reveal does not run, the hero does not rise and hovers change instantly. This keeps
+  D-039 and is the stricter reading of WCAG 2.3.3.
+- **Tests and axe.** Axe skips content at opacity 0, so scans straight after load would no longer check the contrast of
+  content below the screen. Every spec now scans through `tests/e2e/support/axe.ts`, which waits for the reveal to run
+  (it sets `data-reveal-ready` on `<html>`), shows anything still waiting and lets animations finish. No test switch is
+  added to the site's code.
+- **Page weight before** (live site, 2026-12-14, D-041's method: a 360px Chromium page, median of 3): homepage 10 scripts,
+  161.0 KB of JavaScript (511.8 KB decoded), 723 KB in all; About 155.7 KB, 357 KB; News 155.7 KB, 756 KB; Contact 159.3 KB,
+  355 KB; Regulatory Instruments 155.7 KB, 370 KB. "After" numbers and the owner's PageSpeed scores are added here after
+  deploy.
+
+**Tested:** `tests/e2e/motion.spec.ts` (homepage and inner pages reveal with no layout shift and nothing on screen
+hidden; a page reached by an in-site link is revealed again; the hero rises without fading; menu items' underline on
+hover; reduced motion hides and moves nothing; no JavaScript shows everything); `tests/e2e/theme.spec.ts` (a dark device
+setting gives dark before first paint, a light one light, a saved choice wins, the header switch remembers across pages,
+the phone menu's switch, and 15 pages of every kind pass axe in dark with no sideways scrolling).

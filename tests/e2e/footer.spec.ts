@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from './support/axe'
 
 // FR-WEB-12 / D-131, D-137: the footer's decorative pylon outline (it replaced D-040's grid
 // pattern). Text contrast over its lightest part is checked by calculation in D-137. These tests
@@ -44,7 +44,7 @@ test.describe('Footer pylon', () => {
 
   test('the footer has no WCAG 2.1 AA violations', async ({ page }) => {
     await page.goto('/')
-    const results = await new AxeBuilder({ page }).include('footer').withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).include('footer').withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 })

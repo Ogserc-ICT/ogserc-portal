@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 import { isOpenForComments } from '../../src/lib/documents/consultation'
 
@@ -54,7 +54,7 @@ test.describe('Consultation listing', () => {
   })
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 })
@@ -169,7 +169,7 @@ test.describe('Consultation documents', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow, path).toBe(0)
-      const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+      const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
       expect(results.violations, path).toEqual([])
     }
   })

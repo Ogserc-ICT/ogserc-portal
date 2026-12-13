@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // Resources > Reports & Publications and Statistics (D-117). The public test database has no
 // reports, so this checks the empty pages; tests/e2e-db/content-collections.spec.ts checks
@@ -16,7 +16,7 @@ for (const path of [REPORTS, STATISTICS]) {
       await page.goto(path)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(overflow).toBe(0)
-      const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+      const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
       expect(results.violations).toEqual([])
     })
   }

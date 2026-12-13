@@ -60,7 +60,7 @@ export default async function VisionMissionValuesPage() {
 
         <section id="values" aria-labelledby="values-heading" className="scroll-mt-6">
           <SectionHeading id="values-heading">Our values: PRIDE</SectionHeading>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul data-reveal-children className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {(values ?? []).map((value, n) => (
               <li key={value.id ?? n} className={`${cardClasses} p-6`}>
                 {/* The initials spell PRIDE down the list; the heading carries the word. */}

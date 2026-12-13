@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from './support/axe'
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 
@@ -189,7 +189,7 @@ test.describe('Utility bar, footer, and placeholder pages', () => {
   for (const path of ['/being-prepared', '/design-system']) {
     test(`${path} has no WCAG 2.1 AA violations`, async ({ page }) => {
       await page.goto(path)
-      const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+      const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
       expect(results.violations).toEqual([])
     })
   }
@@ -274,7 +274,7 @@ test.describe('Main menu on desktop', () => {
 
   test('has no WCAG 2.1 AA violations with a dropdown open', async ({ page }) => {
     await mainNav(page).getByRole('button', { name: 'Regulatory Instruments' }).click()
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 })
@@ -313,7 +313,7 @@ test.describe('Main menu on mobile (360px)', () => {
       .getByRole('dialog', { name: 'Menu' })
       .getByRole('button', { name: 'About OGSERC' })
       .click()
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 })

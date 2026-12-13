@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // D-144: unknown addresses and missing items show the site's own 404 page, with the header, footer,
 // a search box and useful links, and the 404 status.
@@ -29,7 +29,7 @@ test('the 404 page passes axe in both themes', async ({ page }) => {
   await page.goto('/no-such-page')
   for (const theme of ['light', 'dark']) {
     await page.evaluate((value) => document.documentElement.setAttribute('data-theme', value), theme)
-    const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    const scan = await (await axe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     expect(scan.violations, theme).toEqual([])
   }
 })

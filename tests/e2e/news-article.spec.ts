@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // D-069: a news story's page, with its photographs in a grid that opens a viewer.
 
@@ -67,14 +67,14 @@ test.describe('News story', () => {
   })
 
   test('has no WCAG 2.1 AA violations, with the viewer closed or open', async ({ page }) => {
-    const closed = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const closed = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(closed.violations).toEqual([])
     await page.getByRole('region', { name: 'Photos' }).getByRole('link').first().click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
     // The viewer fades in over 200ms; mid-fade, axe measures its text against the white page.
     await expect(dialog).toHaveCSS('opacity', '1')
-    const open = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const open = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(open.violations).toEqual([])
   })
 
