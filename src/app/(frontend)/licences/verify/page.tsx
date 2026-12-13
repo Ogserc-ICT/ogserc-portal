@@ -41,7 +41,7 @@ export default async function VerifyPage({ searchParams }: Props) {
         titleId="verify-title"
         title={routes.licenceVerification.label}
       >
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           Check a licence, permit or registration number against OGSERC’s published register.
         </p>
       </PageBand>

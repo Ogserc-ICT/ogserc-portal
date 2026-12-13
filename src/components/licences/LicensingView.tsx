@@ -33,7 +33,7 @@ export function LicensingView({ categories, current, page }: Props) {
   return (
     <>
       <PageBand breadcrumbs={breadcrumbs} eyebrow="Mandate" titleId="page-title" title={PAGE.label}>
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           {page?.summary || 'The licences, permits and registrations OGSERC issues, what each requires, and how to apply.'}
         </p>
       </PageBand>

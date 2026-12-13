@@ -419,6 +419,27 @@
   }
 }
 
+/*
+ * Inner-page band (PageBand.tsx, D-140): the same photograph under a veil of the page colour, at
+ * least --band-veil-min opaque wherever text sits. The band's muted breadcrumbs need more veil than
+ * the hero's headings; the unit test checks every band text role against the darkest and lightest
+ * pixel. On wide screens the veil thins only beyond the text column, behind the bolt.
+ */
+.band-veil {
+  --band-veil-min: 92%;
+  background: color-mix(in srgb, var(--color-page) var(--band-veil-min), transparent);
+}
+
+@media (min-width: 64rem) {
+  .band-veil {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-page) var(--band-veil-min), transparent) 60%,
+      color-mix(in srgb, var(--color-page) 70%, transparent)
+    );
+  }
+}
+
 .hero-glow {
   opacity: 0.35;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold-400) 32%, transparent), transparent);

@@ -48,14 +48,14 @@ export function PdfPreview({
   }
 
   return (
-    <div className="border-t border-line">
+    <div className="border-t border-edge">
       <div className="flex justify-end px-4 py-2">
         <button
           type="button"
           aria-expanded={shown}
           aria-controls={id}
           onClick={toggle}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-green-700 hover:bg-green-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-accent hover:bg-surface-raised"
         >
           <Icon name="eye" className="size-4" />
           {shown ? 'Hide preview' : 'Show preview'}
@@ -68,7 +68,7 @@ export function PdfPreview({
         src={loaded ? href : undefined}
         title={`Preview: ${title}`}
         hidden={!shown}
-        className="block h-[48rem] w-full border-t border-line bg-green-50"
+        className="block h-[48rem] w-full border-t border-edge bg-surface-raised"
       />
     </div>
   )

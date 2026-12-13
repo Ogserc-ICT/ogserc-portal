@@ -37,7 +37,7 @@ export default async function LicencesPage({ searchParams }: Props) {
   return (
     <>
       <PageBand breadcrumbs={[{ label: routes.licences.label }]} eyebrow="Licensing" titleId="licences-title" title="Licence Register">
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           Licences, permits and registrations for electricity activities in Ogun State, issued by OGSERC or by NERC before the
           transfer of regulation to the State.
         </p>

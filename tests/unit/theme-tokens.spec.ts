@@ -101,7 +101,8 @@ const veilMatch = css.match(/--hero-veil-min:\s*(\d+)%;/)
 
 /** The page colour at `alpha` over a pure black or white pixel. */
 function veiled(page: string, alpha: number, pixel: 0 | 255): string {
-  const channel = (i: number) => Math.round(alpha * parseInt(page.slice(i, i + 2), 16) + (1 - alpha) * pixel)
+  const channel = (i: number) =>
+    Math.round(alpha * parseInt(page.slice(i, i + 2), 16) + (1 - alpha) * pixel)
   return `#${[1, 3, 5].map((i) => channel(i).toString(16).padStart(2, '0')).join('')}`
 }
 
@@ -124,7 +125,34 @@ for (const [name, values] of [
     for (const [role, min] of heroText) {
       test(`${name}: hero ${role} over a ${pixel ? 'white' : 'black'} pixel is at least ${min}:1`, () => {
         const alpha = Number(veilMatch?.[1]) / 100
-        expect(contrast(values[role], veiled(values.page, alpha, pixel))).toBeGreaterThanOrEqual(min)
+        expect(contrast(values[role], veiled(values.page, alpha, pixel))).toBeGreaterThanOrEqual(
+          min,
+        )
+      })
+    }
+  }
+}
+
+// D-140: the inner-page band's text (breadcrumbs, label, title, intro) sits on the same photograph
+// under --band-veil-min of the page colour. All of it is normal-size text, so 4.5:1 throughout.
+const bandVeilMatch = css.match(/--band-veil-min:\s*(\d+)%;/)
+const bandText = ['heading', 'body', 'muted', 'emphasis', 'accent']
+
+test('the band veil has a minimum opacity', () => {
+  expect(bandVeilMatch, '--band-veil-min in globals.css').not.toBeNull()
+})
+
+for (const [name, values] of [
+  ['light', light],
+  ['dark', dark],
+] as const) {
+  for (const pixel of [0, 255] as const) {
+    for (const role of bandText) {
+      test(`${name}: band ${role} over a ${pixel ? 'white' : 'black'} pixel is at least 4.5:1`, () => {
+        const alpha = Number(bandVeilMatch?.[1]) / 100
+        expect(contrast(values[role], veiled(values.page, alpha, pixel))).toBeGreaterThanOrEqual(
+          4.5,
+        )
       })
     }
   }

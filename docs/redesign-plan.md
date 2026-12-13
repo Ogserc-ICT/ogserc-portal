@@ -48,6 +48,8 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
    homepage on the page colour, and a page loading bar on every page.
 5. **Document pages.** The listing and single-document templates for all eleven Regulatory Instruments categories,
    including status badges and superseded versions.
+   Done in D-140: the light page band on every inner page, a list search box, category chips on phones, and the document
+   page's details card and download button. Key points and the register box wait for CMS fields (owner).
 6. **About and Licensing.** About pages, Licensing & Registration, the operator registration guide (D-128), the licence
    register, licence verification and licencee profiles.
 7. **Media Center and Resources.** News, public notices, tenders, events, galleries, downloads and reports.

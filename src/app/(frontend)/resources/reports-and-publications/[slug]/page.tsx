@@ -58,7 +58,7 @@ export default async function ReportView({ params }: Props) {
         title={report.title}
         long
       >
-        <p className="mt-4 max-w-3xl text-lg text-green-50">{report.summary}</p>
+        <p className="mt-4 max-w-3xl text-lg text-body">{report.summary}</p>
       </PageBand>
 
       <div className="bg-green-50 py-10 sm:py-14">

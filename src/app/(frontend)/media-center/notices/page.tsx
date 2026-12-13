@@ -31,7 +31,7 @@ export default async function NoticesPage() {
         titleId="page-title"
         title={page.label}
       >
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           Notices issued by OGSERC to operators, consumers and the public.
         </p>
       </PageBand>

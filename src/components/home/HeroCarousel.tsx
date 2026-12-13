@@ -4,6 +4,7 @@ import Image, { type StaticImageData } from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore, type FocusEvent } from 'react'
 
+import { BoltOutline } from '@/components/layout/BoltOutline'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
@@ -186,19 +187,7 @@ function HeroBackground({ slides, active, loadAll }: { slides: Slide[]; active: 
       )}
       <div className="hero-veil absolute inset-0" />
       <div className="hero-glow absolute top-16 right-[-15%] hidden h-[50rem] w-[56rem] lg:block" />
-      <svg
-        viewBox="0 0 520 520"
-        fill="none"
-        className="absolute top-36 right-[max(1rem,calc(50%-45rem))] hidden size-[32.5rem] text-gold-400 opacity-50 lg:block"
-      >
-        <path
-          d="M281.667 43.3333L86.6667 303.333H238.333L216.667 476.667L411.667 216.667H260L281.667 43.3333Z"
-          stroke="currentColor"
-          strokeWidth="0.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <BoltOutline className="absolute top-36 right-[max(1rem,calc(50%-45rem))] hidden size-[32.5rem] text-gold-400 opacity-50 lg:block" />
     </div>
   )
 }

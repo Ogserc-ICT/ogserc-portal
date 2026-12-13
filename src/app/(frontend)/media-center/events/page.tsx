@@ -20,7 +20,7 @@ export default async function EventsPage() {
   return (
     <>
       <PageBand breadcrumbs={[{ label: 'Media Center' }, { label: routes.events.label }]} eyebrow="Media Center" titleId="page-title" title={routes.events.label}>
-        <p className="mt-4 max-w-2xl text-lg text-green-50">OGSERC’s meetings, hearings and other events, with where and when they take place.</p>
+        <p className="mt-4 max-w-2xl text-lg text-body">OGSERC’s meetings, hearings and other events, with where and when they take place.</p>
       </PageBand>
 
       <div className="bg-green-50 py-10 sm:py-14">

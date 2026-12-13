@@ -17,7 +17,7 @@ function anchorFor(text: string): string | undefined {
 function Paragraph({ block }: { block: Extract<DocumentBlock, { type: 'paragraph' }> }) {
   const lead = block.lead && block.text.startsWith(block.lead) ? block.lead : undefined
   const className = block.note
-    ? 'text-sm text-ink-muted italic'
+    ? 'text-sm text-muted italic'
     : block.indent
       ? 'pl-6 sm:pl-10'
       : undefined
@@ -43,18 +43,18 @@ function Table({ block }: { block: Extract<DocumentBlock, { type: 'table' }> }) 
       role="region"
       aria-label={name}
       tabIndex={0}
-      className="overflow-x-auto rounded-lg border border-line"
+      className="overflow-x-auto rounded-lg border border-edge"
     >
       <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
         {block.caption ? (
-          <caption className="bg-green-50 px-4 py-3 text-left font-semibold text-green-900">
+          <caption className="bg-surface-raised px-4 py-3 text-left font-semibold text-heading">
             {block.caption}
           </caption>
         ) : null}
-        <thead className="bg-green-50">
+        <thead className="bg-surface-raised">
           <tr>
             {block.head.map((cell) => (
-              <th key={cell} scope="col" className="border-t border-line px-4 py-2 font-semibold">
+              <th key={cell} scope="col" className="border-t border-edge px-4 py-2 font-semibold">
                 {cell}
               </th>
             ))}
@@ -62,7 +62,7 @@ function Table({ block }: { block: Extract<DocumentBlock, { type: 'table' }> }) 
         </thead>
         <tbody>
           {block.rows.map((row) => (
-            <tr key={row.join('|')} className="border-t border-line align-top">
+            <tr key={row.join('|')} className="border-t border-edge align-top">
               {row.map((cell, i) => (
                 <td key={i} className="px-4 py-2">
                   {cell}
@@ -81,11 +81,11 @@ function Block({ block }: { block: DocumentBlock }) {
     case 'heading': {
       const id = anchorFor(block.text)
       return block.level === 2 ? (
-        <h3 id={id} className="scroll-mt-6 pt-6 text-lg font-bold text-green-900">
+        <h3 id={id} className="scroll-mt-6 pt-6 text-lg font-bold text-heading">
           {block.text}
         </h3>
       ) : (
-        <h4 id={id} className="scroll-mt-6 pt-2 font-bold text-green-900">
+        <h4 id={id} className="scroll-mt-6 pt-2 font-bold text-heading">
           {block.text}
         </h4>
       )
@@ -109,7 +109,7 @@ function Block({ block }: { block: DocumentBlock }) {
             <p key={person.name}>
               <span className="block font-semibold">{person.name}</span>
               <span className="block text-sm">{person.role}</span>
-              <span className="block text-sm text-ink-muted">{person.organisation}</span>
+              <span className="block text-sm text-muted">{person.organisation}</span>
             </p>
           ))}
         </div>
@@ -126,8 +126,8 @@ function Contents({ blocks }: { blocks: DocumentBlock[] }) {
   })
   if (entries.length < 2) return null
   return (
-    <nav aria-labelledby="document-contents" className="mb-8 rounded-lg bg-green-50 p-4 sm:p-5">
-      <h3 id="document-contents" className="font-bold text-green-900">
+    <nav aria-labelledby="document-contents" className="mb-8 rounded-lg bg-surface-raised p-4 sm:p-5">
+      <h3 id="document-contents" className="font-bold text-heading">
         Contents
       </h3>
       <ol className="mt-2 space-y-1">
@@ -135,7 +135,7 @@ function Contents({ blocks }: { blocks: DocumentBlock[] }) {
           <li key={entry.id}>
             <a
               href={`#${entry.id}`}
-              className="inline-flex min-h-10 items-center text-sm text-green-700 underline underline-offset-4"
+              className="inline-flex min-h-10 items-center text-sm text-accent underline underline-offset-4"
             >
               {entry.text}
             </a>

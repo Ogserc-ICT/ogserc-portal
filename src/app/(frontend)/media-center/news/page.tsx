@@ -28,7 +28,7 @@ export default async function NewsPage() {
         titleId="page-title"
         title={page.label}
       >
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           The latest from OGSERC, newest first.
         </p>
       </PageBand>

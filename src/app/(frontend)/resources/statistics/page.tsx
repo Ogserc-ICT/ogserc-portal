@@ -25,7 +25,7 @@ export default async function StatisticsPage() {
   return (
     <>
       <PageBand breadcrumbs={[{ label: 'Resources' }, { label: routes.statistics.label }]} eyebrow="Resources" titleId="page-title" title={routes.statistics.label}>
-        <p className="mt-4 max-w-2xl text-lg text-green-50">Infographics and data on electricity in Ogun State, published by the Commission.</p>
+        <p className="mt-4 max-w-2xl text-lg text-body">Infographics and data on electricity in Ogun State, published by the Commission.</p>
       </PageBand>
 
       <div className="bg-green-50 py-10 sm:py-14">

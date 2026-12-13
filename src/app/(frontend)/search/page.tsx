@@ -42,7 +42,7 @@ export default async function SearchPage({ searchParams }: Props) {
   return (
     <>
       <PageBand breadcrumbs={[{ label: routes.search.label }]} eyebrow="Search" titleId="page-title" title="Search the site">
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           Regulations, orders, codes, tariffs, licencees, news, notices, reports and frequently asked questions.
         </p>
       </PageBand>

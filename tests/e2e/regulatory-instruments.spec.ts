@@ -16,10 +16,14 @@ test.describe('Regulatory Instruments overview', () => {
   test('lists every document with its category, newest first', async ({ page }) => {
     await page.goto(OVERVIEW)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Regulatory Instruments')
-    await expect(results(page).getByRole('heading', { level: 2 })).toHaveText(/^All documents: \d+ documents$/)
+    await expect(results(page).getByRole('heading', { level: 2 })).toHaveText(
+      /^All documents: \d+ documents$/,
+    )
     const order = cards(page).filter({ hasText: ORDER_REF })
     await expect(order.getByText('Orders & Directives', { exact: true })).toBeVisible()
-    const dates = await cards(page).locator('time').evaluateAll((els) => els.map((el) => el.getAttribute('datetime') ?? ''))
+    const dates = await cards(page)
+      .locator('time')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('datetime') ?? ''))
     expect(dates.length).toBeGreaterThan(1)
     expect(dates).toEqual([...dates].sort().reverse())
   })
@@ -40,7 +44,9 @@ test.describe('Regulatory Instruments overview', () => {
 test.describe('Overview filters without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('filtering by category puts the choice in the address and keeps it selected', async ({ page }) => {
+  test('filtering by category puts the choice in the address and keeps it selected', async ({
+    page,
+  }) => {
     await page.goto(OVERVIEW)
     await page.getByLabel('Category').selectOption('orders-and-directives')
     await page.getByRole('button', { name: 'Apply filters' }).click()
@@ -49,12 +55,17 @@ test.describe('Overview filters without JavaScript', () => {
     await expect(results(page).getByRole('heading', { level: 2 })).toHaveText(/match your filters$/)
     const labels = await cards(page).getByText('Orders & Directives', { exact: true }).count()
     expect(labels).toBe(await cards(page).count())
-    await expect(page.getByRole('link', { name: 'Clear filters' })).toHaveAttribute('href', OVERVIEW)
+    await expect(page.getByRole('link', { name: 'Clear filters' })).toHaveAttribute(
+      'href',
+      OVERVIEW,
+    )
   })
 
   test('oldest first reverses the order', async ({ page }) => {
     await page.goto(`${OVERVIEW}?sort=oldest`)
-    const dates = await cards(page).locator('time').evaluateAll((els) => els.map((el) => el.getAttribute('datetime') ?? ''))
+    const dates = await cards(page)
+      .locator('time')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('datetime') ?? ''))
     expect(dates).toEqual([...dates].sort())
   })
 
@@ -71,11 +82,45 @@ test.describe('Overview filters without JavaScript', () => {
   })
 })
 
+// D-140: the list search box, a plain GET form on the overview and every category page.
+test.describe('List search without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  const LIST = `${OVERVIEW}/orders-and-directives`
+
+  test('a category page keeps only the documents with every word', async ({ page }) => {
+    await page.goto(LIST)
+    await page.getByLabel('Search documents').fill('transitional NERC')
+    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await expect(page).toHaveURL(/[?&]q=transitional\+NERC/)
+    await expect(page.getByLabel('Search documents')).toHaveValue('transitional NERC')
+    const found = page.getByRole('main').getByRole('article')
+    await expect(found).toHaveCount(1)
+    await expect(found).toContainText('OGSERC/ORD/2026/002')
+    await expect(page.getByText('1 document match “transitional NERC”')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Clear search' })).toHaveAttribute('href', LIST)
+  })
+
+  test('a search with no match says so', async ({ page }) => {
+    await page.goto(`${LIST}?q=zzzz`)
+    await expect(page.getByText('No documents match your search.')).toBeVisible()
+  })
+
+  test('the overview searches and filters in one form', async ({ page }) => {
+    await page.goto(`${OVERVIEW}?q=registration&category=orders-and-directives`)
+    await expect(page.getByLabel('Search documents')).toHaveValue('registration')
+    await expect(page.getByLabel('Category')).toHaveValue('orders-and-directives')
+    await expect(page.locator('#results-title')).toHaveText(/match your filters$/)
+    await expect(page.getByRole('main').getByRole('article').filter({ hasText: ORDER_REF })).toHaveCount(1)
+  })
+})
+
 test.describe('Category pages', () => {
   test('a category with no documents yet says so and is marked current', async ({ page }) => {
     await page.goto(`${OVERVIEW}/manuals`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Manuals')
-    await expect(page.getByText('No documents have been published in this category yet.')).toBeVisible()
+    await expect(
+      page.getByText('No documents have been published in this category yet.'),
+    ).toBeVisible()
     const nav = page.getByRole('navigation', { name: 'Instrument types' })
     await expect(nav.locator('[aria-current="page"]')).toHaveAccessibleName('Manuals')
     const scan = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
@@ -88,7 +133,9 @@ test.describe('Category pages', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Codes')
   })
 
-  test('an unknown category, or a document under the wrong category, is a 404', async ({ request }) => {
+  test('an unknown category, or a document under the wrong category, is a 404', async ({
+    request,
+  }) => {
     expect((await request.get(`${OVERVIEW}/not-a-category`)).status()).toBe(404)
     expect((await request.get(`${OVERVIEW}/codes/ogserc-ord-2026-001`)).status()).toBe(404)
   })

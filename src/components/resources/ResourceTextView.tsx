@@ -15,7 +15,7 @@ export function ResourceTextView({ page, config }: { page: Page; config: Resourc
   return (
     <>
       <PageBand breadcrumbs={[{ label: 'Resources' }, { label: page.title }]} eyebrow="Resources" titleId="page-title" title={page.title}>
-        {page.summary && <p className="mt-4 max-w-3xl text-lg text-green-50">{page.summary}</p>}
+        {page.summary && <p className="mt-4 max-w-3xl text-lg text-body">{page.summary}</p>}
       </PageBand>
 
       <div className="bg-green-50 py-12 sm:py-16">

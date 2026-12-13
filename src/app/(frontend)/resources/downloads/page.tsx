@@ -32,7 +32,7 @@ export default async function DownloadsPage() {
         titleId="page-title"
         title={page.label}
       >
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           Every document and form on this site, by type. Each entry also links to its own page.
         </p>
       </PageBand>

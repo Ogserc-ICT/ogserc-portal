@@ -53,15 +53,15 @@ export default async function EnergyCapsPage({ searchParams }: Props) {
         titleId="energy-caps-title"
         title={CATEGORY.label}
       >
-        <p className="mt-4 max-w-2xl text-lg text-green-50">{page?.summary || CATEGORY.intro}</p>
+        <p className="mt-4 max-w-2xl text-lg text-body">{page?.summary || CATEGORY.intro}</p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="bg-page py-8 text-body sm:py-12">
+        <Container className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
           <InstrumentNav currentPath={PATH} />
           <div className="min-w-0 space-y-8">
             {schedules.length === 0 ? (
-              <p className="rounded-lg border border-line bg-white p-6">No tariffs have been published yet.</p>
+              <p className="rounded-3xl rounded-br-md border border-edge bg-surface text-body p-6">No tariffs have been published yet.</p>
             ) : (
               <>
                 <TariffLookup path={PATH} providers={providers} categories={categories} query={query} today={today} />
@@ -81,12 +81,12 @@ export default async function EnergyCapsPage({ searchParams }: Props) {
             {categories.length > 0 ? <Categories categories={categories} /> : null}
             {page ? (
               <Section id="about-tariffs" title={page.title}>
-                <RichText data={page.body} className="space-y-4 rounded-lg border border-line bg-white p-5 leading-relaxed sm:p-8" />
+                <RichText data={page.body} className="space-y-4 rounded-3xl rounded-br-md border border-edge bg-surface text-body p-5 leading-relaxed sm:p-8" />
               </Section>
             ) : null}
             <Section id="tariff-documents" title="Energy Caps documents">
               {documents.length === 0 ? (
-                <p className="rounded-lg border border-line bg-white p-6">No documents have been published in this category yet.</p>
+                <p className="rounded-3xl rounded-br-md border border-edge bg-surface text-body p-6">No documents have been published in this category yet.</p>
               ) : (
                 <ul className="space-y-4">
                   {documents.map((doc) => (
@@ -107,7 +107,7 @@ export default async function EnergyCapsPage({ searchParams }: Props) {
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-4">
-      <h2 id={id} className="text-2xl font-bold text-green-900">
+      <h2 id={id} className="text-2xl font-bold text-heading">
         {title}
       </h2>
       {children}
@@ -120,11 +120,11 @@ function ScheduleList({ id, title, schedules, empty }: { id: string; title: stri
   return (
     <Section id={id} title={title}>
       {schedules.length === 0 ? (
-        <p className="rounded-lg border border-line bg-white p-6">{empty}</p>
+        <p className="rounded-3xl rounded-br-md border border-edge bg-surface text-body p-6">{empty}</p>
       ) : (
         schedules.map((schedule) => (
           <article key={schedule.id} aria-labelledby={`schedule-${schedule.id}`} className="space-y-3">
-            <h3 id={`schedule-${schedule.id}`} className="text-lg font-bold text-green-900">
+            <h3 id={`schedule-${schedule.id}`} className="text-lg font-bold text-heading">
               {schedule.provider.name}
             </h3>
             <ScheduleFacts schedule={schedule} />
@@ -143,11 +143,11 @@ function TariffHistory({ schedules }: { schedules: TariffSchedule[] }) {
       <ul className="space-y-3">
         {schedules.map((schedule) => (
           <li key={schedule.id}>
-            <details className="rounded-lg border border-line bg-white">
-              <summary className="min-h-11 cursor-pointer px-5 py-3 font-semibold text-green-900">
+            <details className="rounded-3xl rounded-br-md border border-edge bg-surface text-body">
+              <summary className="min-h-11 cursor-pointer px-5 py-3 font-semibold text-heading">
                 {schedule.provider.name}: {effectiveText(schedule)}
               </summary>
-              <div className="space-y-3 border-t border-line p-5">
+              <div className="space-y-3 border-t border-edge p-5">
                 <ScheduleFacts schedule={schedule} />
                 <TariffTable rates={schedule.rates} label={`${schedule.provider.name}, ${effectiveText(schedule)}`} />
               </div>
@@ -162,11 +162,11 @@ function TariffHistory({ schedules }: { schedules: TariffSchedule[] }) {
 function Categories({ categories }: { categories: { id: string; name: string; code?: string; description?: string }[] }) {
   return (
     <Section id="customer-categories" title="Customer categories">
-      <dl className="divide-y divide-line rounded-lg border border-line bg-white">
+      <dl className="divide-y divide-line rounded-3xl rounded-br-md border border-edge bg-surface text-body">
         {categories.map((category) => (
           <div key={category.id} className="p-5">
-            <dt className="font-semibold text-green-900">{categoryName(category)}</dt>
-            {category.description ? <dd className="mt-1 text-ink-muted">{category.description}</dd> : null}
+            <dt className="font-semibold text-heading">{categoryName(category)}</dt>
+            {category.description ? <dd className="mt-1 text-muted">{category.description}</dd> : null}
           </div>
         ))}
       </dl>

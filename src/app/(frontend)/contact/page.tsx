@@ -58,11 +58,11 @@ export default async function ContactPage() {
         titleId="contact-title"
         title={
           <>
-            Contact <span className="text-gold-400">OGSERC</span>
+            Contact <span className="text-emphasis">OGSERC</span>
           </>
         }
       >
-        <p className="mt-4 max-w-2xl text-lg text-green-50">{contactPage.introduction}</p>
+        <p className="mt-4 max-w-2xl text-lg text-body">{contactPage.introduction}</p>
       </PageBand>
 
       <div className="bg-green-50 py-12 sm:py-16">

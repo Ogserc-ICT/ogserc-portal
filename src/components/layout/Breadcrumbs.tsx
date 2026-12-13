@@ -6,10 +6,9 @@ import { breadcrumbList, type Crumb } from '@/lib/structured-data'
 /**
  * FR-WEB-03 breadcrumbs. The last crumb is the current page and is not a link. The same trail goes
  * to search engines as a BreadcrumbList (D-125). The design's small muted trail (D-136); links keep
- * their underline so they stand out from the current page. `onDark` is for the old dark page band
- * until page headers are restyled (redesign slice 5).
+ * their underline so they stand out from the current page.
  */
-export function Breadcrumbs({ items, onDark = false }: { items: Crumb[]; onDark?: boolean }) {
+export function Breadcrumbs({ items }: { items: Crumb[] }) {
   const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...items]
   return (
     <>
@@ -21,21 +20,21 @@ export function Breadcrumbs({ items, onDark = false }: { items: Crumb[]; onDark?
             return (
               <li key={`${crumb.label}-${i}`} className="flex items-center gap-2">
                 {i > 0 ? (
-                  <span aria-hidden="true" className={onDark ? 'text-green-100' : 'text-muted'}>
+                  <span aria-hidden="true" className="text-muted">
                     /
                   </span>
                 ) : null}
                 {isCurrent || !crumb.href ? (
                   <span
                     aria-current={isCurrent ? 'page' : undefined}
-                    className={onDark ? 'text-green-100' : 'text-muted'}
+                    className="text-muted"
                   >
                     {crumb.label}
                   </span>
                 ) : (
                   <Link
                     href={crumb.href}
-                    className={`${onDark ? 'text-white' : 'text-muted hover:text-accent'} underline underline-offset-4`}
+                    className="text-muted underline underline-offset-4 hover:text-accent"
                   >
                     {crumb.label}
                   </Link>

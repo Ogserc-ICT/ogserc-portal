@@ -74,7 +74,7 @@ export default async function NewsArticlePage({ params }: Props) {
         title={article.title}
         long
       >
-        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-green-50">
+        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-body">
           <Icon name="calendar" className="size-4" />
           <time dateTime={date}>{formatDate(date)}</time>
         </p>

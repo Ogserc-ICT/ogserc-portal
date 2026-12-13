@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-11. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-13. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -226,16 +226,20 @@ Updated 2026-12-11. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   deadline notice (Site settings > Registration deadline; off until staff switch it on). A page loading bar on every
   page (the owner's slow-network report). CI found a 5px overflow at 320px on Linux (fixed) and a back-to-top axe check
   landing mid-crossfade with the new 6-second interval (the test now pauses the slideshow).
-- Owner's homepage review (D-139): branch `feat/homepage-review-fixes`. **Two migrations: back up first.** The crest has
+- Owner's homepage review (D-139): PR #124 (`e4154ec`, `6b90ef0`; merge `1e2c27e`) merged, backed up and deployed
+  2026-12-12; the owner says the homepage is clean. **Two migrations.** The crest has
   no white square; quick-service cards line up on phones; flyers in Latest updates are shown whole (new Media checkbox
   "Show the whole image"), photographs still fill their frames. OGSERC's review of the homepage still to come.
+- Slice 5 (document pages, D-140): branch `feat/redesign-documents`. No migration. The light page band on every inner
+  page, the list template (search box, chips, document rows, help card) and the document page (details card, download
+  button, summary, related documents) in both themes. Key points and the "Need to register?" box are not built (they
+  need CMS fields; owner, 2026-12-13).
 - The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
 - PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
   number before it merges.
 
 ## Exact next step
-The owner reviews the D-139 fixes (branch `feat/homepage-review-fixes`), merges and deploys them (two migrations: back up
-first); OGSERC reviews the homepage. Slice 5 starts only when the owner says so: the document
-pages (all eleven Regulatory Instruments categories, status badges, superseded versions). Step 11 slice 5 (accessibility
-pass) follows the redesign.
+The owner reviews slice 5 (PR for `feat/redesign-documents`, D-140) with its screenshots, merges and deploys it (no
+migration). OGSERC's review of the homepage is still to come. Then slice 6: About and Licensing (D-128).
+Step 11 slice 5 (accessibility pass) follows the redesign.
 The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).

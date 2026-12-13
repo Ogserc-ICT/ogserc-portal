@@ -45,7 +45,7 @@ export default async function LicenceePage({ params }: Props) {
         titleId="licencee-title"
         title={profile.name}
       >
-        {profile.shortName ? <p className="mt-4 text-lg text-green-50">{profile.shortName}</p> : null}
+        {profile.shortName ? <p className="mt-4 text-lg text-body">{profile.shortName}</p> : null}
       </PageBand>
 
       <div className="bg-green-50 py-10 sm:py-14">
