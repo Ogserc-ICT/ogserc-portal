@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { ResourcesNav } from '@/components/layout/SectionNavs'
 import { PhotoGallery } from '@/components/news/PhotoGallery'
 import { ReportDownload } from '@/components/reports/ReportDownload'
-import { Container } from '@/components/ui/Container'
 import { formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
 import { reportHref } from '@/lib/reports/reports'
@@ -28,17 +29,17 @@ export default async function StatisticsPage() {
         <p className="mt-4 max-w-2xl text-lg text-body">Infographics and data on electricity in Ogun State, published by the Commission.</p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container>
+      <SectionBody nav={<ResourcesNav currentPath={routes.statistics.path} />}>
+        <div>
           {statistics.length > 0 ? (
             <ul className="space-y-8">
               {statistics.map((report) => (
                 <li key={report.id}>
-                  <article aria-labelledby={`stat-${report.id}`} className="rounded-lg border border-line bg-white p-5 sm:p-8">
-                    <p className="text-sm text-ink-muted">
+                  <article aria-labelledby={`stat-${report.id}`} className="rounded-3xl rounded-br-md border border-edge bg-surface p-5 sm:p-8">
+                    <p className="text-sm text-muted">
                       {report.period} · <time dateTime={report.publishedDate}>{formatDate(report.publishedDate)}</time>
                     </p>
-                    <h2 id={`stat-${report.id}`} className="mt-1 text-2xl font-bold text-green-900">
+                    <h2 id={`stat-${report.id}`} className="mt-1 text-2xl font-bold text-heading">
                       <Link href={reportHref(report.slug)} className="underline-offset-4 hover:underline">
                         {report.title}
                       </Link>
@@ -59,10 +60,10 @@ export default async function StatisticsPage() {
               ))}
             </ul>
           ) : (
-            <p className="rounded-lg border border-line bg-white p-5">No statistics have been published yet.</p>
+            <p className="rounded-3xl rounded-br-md border border-edge bg-surface p-5">No statistics have been published yet.</p>
           )}
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }

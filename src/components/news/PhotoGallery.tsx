@@ -78,7 +78,7 @@ export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: st
               href={photo.full.src}
               onClick={(event) => open(event, i)}
               aria-haspopup="dialog"
-              className="group block overflow-hidden rounded-md bg-green-100"
+              className="group block overflow-hidden rounded-md bg-surface-tag"
             >
               <Image
                 src={photo.thumb}
@@ -87,7 +87,7 @@ export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: st
                 className="aspect-4/3 w-full object-cover transition duration-200 group-hover:scale-105 motion-reduce:transition-none"
               />
             </a>
-            {photo.caption ? <p className="text-sm text-ink-muted">{photo.caption}</p> : null}
+            {photo.caption ? <p className="text-sm text-muted">{photo.caption}</p> : null}
           </li>
         ))}
       </ul>

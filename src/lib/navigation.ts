@@ -146,6 +146,12 @@ export const instrumentCategories = () => groupPages('regulatory-instruments')
 /** The About OGSERC pages, in menu order, for the section's own navigation. */
 export const aboutPages = () => groupPages('about')
 
+/** The Media Center pages, in menu order, for the section's own navigation (D-143). */
+export const mediaCenterPages = () => groupPages('media-center')
+
+/** The Resources pages, in menu order, for the section's own navigation (D-143). */
+export const resourcesPages = () => groupPages('resources')
+
 const group = (id: string): MenuEntry => {
   const found = menuGroups.find((g) => g.id === id)
   if (!found) throw new Error(`Unknown menu group: ${id}`)

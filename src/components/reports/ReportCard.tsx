@@ -24,7 +24,7 @@ export function ReportCard({ report, headingLevel = 'h3' }: { report: ReportSumm
       }
       meta={
         <>
-          <span className="font-semibold text-green-800">{reportTypeLabel(report.reportType)}</span>
+          <span className="font-semibold text-accent">{reportTypeLabel(report.reportType)}</span>
           {` · ${report.period} · `}
           <time dateTime={report.publishedDate}>{formatDate(report.publishedDate)}</time>
         </>

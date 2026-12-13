@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation'
 
 import { VideoPlayer } from '@/components/galleries/VideoPlayer'
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { PhotoGallery } from '@/components/news/PhotoGallery'
-import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { formatDate } from '@/lib/format-date'
 import { type GalleryPage, findGallery } from '@/lib/galleries/store'
@@ -56,11 +57,11 @@ export default async function GalleryPageView({ params }: Props) {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="space-y-12">
+      <SectionBody nav={<MediaCenterNav currentPath={routes.photosAndVideos.path} />}>
+        <div className="space-y-12">
           {gallery.photos.length > 0 ? (
             <section aria-labelledby="photos-heading">
-              <h2 id="photos-heading" className="text-2xl font-bold text-green-900">
+              <h2 id="photos-heading" className="text-2xl font-bold text-heading">
                 Photos
               </h2>
               <div className="mt-4">
@@ -70,7 +71,7 @@ export default async function GalleryPageView({ params }: Props) {
           ) : null}
           {gallery.videos.length > 0 ? (
             <section aria-labelledby="videos-heading">
-              <h2 id="videos-heading" className="text-2xl font-bold text-green-900">
+              <h2 id="videos-heading" className="text-2xl font-bold text-heading">
                 Videos
               </h2>
               <ul className="mt-4 grid gap-6 md:grid-cols-2">
@@ -83,10 +84,10 @@ export default async function GalleryPageView({ params }: Props) {
             </section>
           ) : null}
           {gallery.photos.length === 0 && gallery.videos.length === 0 ? (
-            <p className="rounded-lg border border-line bg-white p-5">This gallery has no photos or videos yet.</p>
+            <p className="rounded-3xl rounded-br-md border border-edge bg-surface p-5">This gallery has no photos or videos yet.</p>
           ) : null}
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }

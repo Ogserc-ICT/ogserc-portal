@@ -5,10 +5,11 @@ import type { ReactNode } from 'react'
 
 import { RichText } from '@/components/content/RichText'
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClasses } from '@/components/ui/Button'
-import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
 import { hasRichText } from '@/fields/common'
@@ -38,13 +39,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="space-y-0.5">
-      <dt className="text-ink-muted">{label}</dt>
+      <dt className="text-muted">{label}</dt>
       <dd className="font-semibold break-words">{children}</dd>
     </div>
   )
 }
 
-const linkClasses = 'font-semibold text-green-700 underline underline-offset-4 hover:text-green-900'
+const linkClasses = 'font-semibold text-accent underline underline-offset-4 hover:text-heading'
 
 /**
  * An event's own page (FR-NEWS-02, D-115): its description; beside it when and where, whether it
@@ -80,9 +81,9 @@ export default async function EventPage({ params }: Props) {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <article aria-labelledby="event-title" className="min-w-0 rounded-lg border border-line bg-white p-5 text-lg leading-relaxed sm:p-8">
+      <SectionBody nav={<MediaCenterNav currentPath={routes.events.path} />}>
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
+          <article aria-labelledby="event-title" className="min-w-0 rounded-3xl rounded-br-md border border-edge bg-surface p-5 text-lg leading-relaxed sm:p-8">
             {hasRichText(event.body) ? <RichText data={event.body} className="space-y-4" /> : <p>{event.summary}</p>}
           </article>
 
@@ -114,7 +115,7 @@ export default async function EventPage({ params }: Props) {
                         <Icon name="download" className="mt-0.5 size-4 shrink-0" />
                         <span>
                           <span className="sr-only">Download </span>
-                          {file.name} <span className="font-normal text-ink-muted">({file.summary})</span>
+                          {file.name} <span className="font-normal text-muted">({file.summary})</span>
                         </span>
                       </a>
                     </li>
@@ -131,15 +132,15 @@ export default async function EventPage({ params }: Props) {
                       <Link href={doc.href} className={linkClasses}>
                         {doc.title}
                       </Link>
-                      {doc.reference ? <span className="block text-ink-muted">{doc.reference}</span> : null}
+                      {doc.reference ? <span className="block text-muted">{doc.reference}</span> : null}
                     </li>
                   ))}
                 </ul>
               </Panel>
             ) : null}
           </aside>
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }

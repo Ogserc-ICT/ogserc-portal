@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
-import { Container } from '@/components/ui/Container'
 import { formatDateTime } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
 import { type TenderSummary, groupTenders, tenderHref } from '@/lib/tenders/tenders'
@@ -26,28 +27,28 @@ export default async function TendersPage() {
         <p className="mt-4 max-w-2xl text-lg text-body">Invitations to tender from OGSERC, with their documents and closing dates.</p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="space-y-12">
+      <SectionBody nav={<MediaCenterNav currentPath={routes.tenders.path} />}>
+        <div className="space-y-12">
           <section aria-labelledby="open-tenders">
-            <h2 id="open-tenders" className="text-2xl font-bold text-green-900">
+            <h2 id="open-tenders" className="text-2xl font-bold text-heading">
               Open tenders
             </h2>
             {open.length > 0 ? (
               <TenderList items={open} open />
             ) : (
-              <p className="mt-4 rounded-lg border border-line bg-white p-5">There are no open tenders at the moment.</p>
+              <p className="mt-4 rounded-3xl rounded-br-md border border-edge bg-surface p-5">There are no open tenders at the moment.</p>
             )}
           </section>
           {closed.length > 0 ? (
             <section aria-labelledby="closed-tenders">
-              <h2 id="closed-tenders" className="text-2xl font-bold text-green-900">
+              <h2 id="closed-tenders" className="text-2xl font-bold text-heading">
                 Closed tenders
               </h2>
               <TenderList items={closed} open={false} />
             </section>
           ) : null}
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }
@@ -69,7 +70,7 @@ function TenderList({ items, open }: { items: TenderSummary[]; open: boolean }) 
           >
             <p>
               {open ? 'Closes ' : 'Closed '}
-              <time dateTime={tender.closesAt} className="font-semibold text-ink">
+              <time dateTime={tender.closesAt} className="font-semibold text-heading">
                 {formatDateTime(tender.closesAt)}
               </time>
             </p>

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { Card, CardMedia } from '@/components/ui/Card'
-import { Container } from '@/components/ui/Container'
 import { byNewestFirst, formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
 import { listNews } from '@/lib/cms/content'
@@ -33,8 +34,8 @@ export default async function NewsPage() {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container>
+      <SectionBody nav={<MediaCenterNav currentPath={routes.news.path} />}>
+        <div>
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {byNewestFirst(latestUpdates).map((item) => (
               <li key={item.id}>
@@ -50,8 +51,8 @@ export default async function NewsPage() {
               </li>
             ))}
           </ul>
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }
