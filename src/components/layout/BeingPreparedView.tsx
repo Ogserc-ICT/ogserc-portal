@@ -1,6 +1,6 @@
-import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
+import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
 import { ButtonLink } from '@/components/ui/Button'
-import { Container } from '@/components/ui/Container'
 
 export const BEING_PREPARED_TITLE = 'This section is being prepared'
 
@@ -10,19 +10,20 @@ export const BEING_PREPARED_TITLE = 'This section is being prepared'
  */
 export function BeingPreparedView() {
   return (
-    <Container className="py-8 sm:py-12">
-      <Breadcrumbs items={[{ label: BEING_PREPARED_TITLE }]} />
-      <div className="mt-10 max-w-2xl pb-8">
-        <h1 className="text-3xl font-bold text-green-900 sm:text-4xl">{BEING_PREPARED_TITLE}</h1>
-        <span aria-hidden="true" className="mt-3 block h-1 w-16 rounded-full bg-gold-400" />
-        <p className="mt-6 text-lg">
-          The Commission is preparing the content for this part of the website. Please check back
-          soon.
+    <>
+      <PageBand
+        breadcrumbs={[{ label: BEING_PREPARED_TITLE }]}
+        eyebrow="Coming soon"
+        titleId="page-title"
+        title={BEING_PREPARED_TITLE}
+      >
+        <p className="mt-4 max-w-2xl text-lg text-body">
+          The Commission is preparing the content for this part of the website. Please check back soon.
         </p>
-        <ButtonLink href="/" className="mt-8">
-          Back to the homepage
-        </ButtonLink>
-      </div>
-    </Container>
+      </PageBand>
+      <SectionBody nav={null}>
+        <ButtonLink href="/">Back to the homepage</ButtonLink>
+      </SectionBody>
+    </>
   )
 }

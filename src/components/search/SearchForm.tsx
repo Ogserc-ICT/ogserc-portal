@@ -10,7 +10,7 @@ import { MAX_QUERY_CHARS, SEARCH_PATH } from '@/lib/search/query-text'
 export function SearchForm({ id, label, value = '' }: { id: string; label: string; value?: string }) {
   return (
     <form method="get" action={SEARCH_PATH} role="search" aria-label="Site search">
-      <label htmlFor={id} className="block font-semibold text-ink">
+      <label htmlFor={id} className="block font-semibold text-heading">
         {label}
       </label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row">

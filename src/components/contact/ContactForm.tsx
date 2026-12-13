@@ -46,7 +46,7 @@ export function ContactForm({ token, inbox, enquiryTypes }: ContactFormProps) {
   if (state.status === 'sent') {
     return (
       <div ref={noticeRef} tabIndex={-1} role="status" className="focus:outline-none">
-        <p className="text-xl font-bold text-green-900">Thank you. Your message has been sent.</p>
+        <p className="text-xl font-bold text-heading">Thank you. Your message has been sent.</p>
         <p className="mt-2">The Commission will reply to the email address you gave.</p>
       </div>
     )
@@ -206,15 +206,15 @@ function Notice({ state, inbox, noticeRef }: NoticeProps) {
         ref={noticeRef}
         tabIndex={-1}
         aria-labelledby="contact-errors-heading"
-        className={`${box} border-danger bg-white`}
+        className={`${box} border-error bg-surface-raised`}
       >
-        <h3 id="contact-errors-heading" className="font-bold text-danger">
+        <h3 id="contact-errors-heading" className="font-bold text-error">
           There is a problem
         </h3>
         <ul className="mt-2 space-y-1">
           {fields.map((field) => (
             <li key={field}>
-              <a href={`#${fieldId(field)}`} className="text-danger underline underline-offset-4">
+              <a href={`#${fieldId(field)}`} className="text-error underline underline-offset-4">
                 {state.errors[field]}
               </a>
             </li>
@@ -230,9 +230,9 @@ function Notice({ state, inbox, noticeRef }: NoticeProps) {
         ref={noticeRef}
         tabIndex={-1}
         role="status"
-        className={`${box} border-gold-500 bg-green-50`}
+        className={`${box} border-gold-500 bg-surface-raised`}
       >
-        <p className="font-semibold text-green-900">Please check your message and send it again.</p>
+        <p className="font-semibold text-heading">Please check your message and send it again.</p>
       </div>
     )
   }
@@ -243,14 +243,14 @@ function Notice({ state, inbox, noticeRef }: NoticeProps) {
         ref={noticeRef}
         tabIndex={-1}
         role="status"
-        className={`${box} border-gold-500 bg-green-50`}
+        className={`${box} border-gold-500 bg-surface-raised`}
       >
-        <p className="font-semibold text-green-900">
+        <p className="font-semibold text-heading">
           Sorry, the online form cannot send messages yet.
         </p>
         <p className="mt-2">
           Please email your message to{' '}
-          <a href={`mailto:${inbox}`} className="text-green-700 underline underline-offset-4">
+          <a href={`mailto:${inbox}`} className="text-accent underline underline-offset-4">
             {inbox}
           </a>
           . The button below opens your email app with your message already filled in.

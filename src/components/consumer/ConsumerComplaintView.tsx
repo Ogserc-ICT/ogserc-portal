@@ -1,6 +1,6 @@
 import { OutlinedText } from '@/components/content/OutlinedText'
 import { PageBand } from '@/components/layout/PageBand'
-import { Container } from '@/components/ui/Container'
+import { SectionBody } from '@/components/layout/SectionBody'
 import type { Page } from '@/payload-types'
 
 /**
@@ -15,11 +15,9 @@ export function ConsumerComplaintView({ page }: { page: Page }) {
         {page.summary && <p className="mt-4 max-w-3xl text-lg text-body">{page.summary}</p>}
       </PageBand>
 
-      <div className="bg-green-50 py-12 sm:py-16">
-        <Container>
-          <OutlinedText body={page.body} textClassName="consumer-text" />
-        </Container>
-      </div>
+      <SectionBody nav={null}>
+        <OutlinedText body={page.body} textClassName="consumer-text" />
+      </SectionBody>
     </>
   )
 }

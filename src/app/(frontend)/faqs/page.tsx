@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 
 import { RichText } from '@/components/content/RichText'
 import { PageBand } from '@/components/layout/PageBand'
-import { Container } from '@/components/ui/Container'
-import { faqAnchor, groupFaqs } from '@/lib/faqs/faqs'
+import { SectionBody, cardClasses } from '@/components/layout/SectionBody'
+import { faqAnchor, groupFaqs, type FaqTopic } from '@/lib/faqs/faqs'
 import { listFaqs } from '@/lib/faqs/store'
 import { routes } from '@/lib/navigation'
 
@@ -24,55 +24,54 @@ export default async function FaqsPage() {
         <p className="mt-4 max-w-2xl text-lg text-body">Answers to common questions about electricity regulation in Ogun State and OGSERC&apos;s work.</p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container>
-          {topics.length === 0 ? (
-            <p className="rounded-lg border border-line bg-white p-5">No questions have been published yet.</p>
-          ) : (
-            <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
-              {topics.length > 1 && (
-                <nav aria-labelledby="faq-topics" className="mb-10 lg:mb-0">
-                  <div className="rounded-lg border border-line bg-white p-5 lg:sticky lg:top-6">
-                    <h2 id="faq-topics" className="text-sm font-semibold tracking-widest text-green-900 uppercase">
-                      Topics
-                    </h2>
-                    <ul className="mt-3 space-y-1">
-                      {topics.map((group) => (
-                        <li key={group.anchor}>
-                          <a href={`#${group.anchor}`} className="block rounded py-1.5 font-semibold text-green-700 underline-offset-4 hover:underline">
-                            {group.topic}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </nav>
-              )}
-              <div className="max-w-3xl space-y-12">
-                {topics.map((group) => (
-                  <section key={group.anchor} aria-labelledby={group.anchor}>
-                    <h2 id={group.anchor} className="scroll-mt-6 text-2xl font-bold text-green-900">
-                      {group.topic}
-                    </h2>
-                    <ul className="mt-4 space-y-4">
-                      {group.items.map((faq) => (
-                        <li key={faq.id} className="rounded-lg border border-line bg-white p-5 sm:p-6">
-                          <article aria-labelledby={faqAnchor(faq.id)}>
-                            <h3 id={faqAnchor(faq.id)} className="scroll-mt-6 text-lg font-bold text-ink">
-                              {faq.title}
-                            </h3>
-                            <RichText data={faq.answer} className="mt-3 space-y-3 leading-relaxed" />
-                          </article>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
+      <SectionBody nav={topics.length > 1 ? <TopicsNav topics={topics} /> : null}>
+        {topics.length === 0 ? (
+          <p className={`${cardClasses} p-5`}>No questions have been published yet.</p>
+        ) : (
+          topics.map((group) => (
+            <section key={group.anchor} aria-labelledby={group.anchor} className="max-w-3xl">
+              <h2 id={group.anchor} className="scroll-mt-28 text-2xl font-bold text-heading">
+                {group.topic}
+              </h2>
+              <ul className="mt-4 space-y-4">
+                {group.items.map((faq) => (
+                  <li key={faq.id} className={`${cardClasses} p-5 sm:p-6`}>
+                    <article aria-labelledby={faqAnchor(faq.id)}>
+                      <h3 id={faqAnchor(faq.id)} className="scroll-mt-28 text-lg font-bold text-heading">
+                        {faq.title}
+                      </h3>
+                      <RichText data={faq.answer} className="mt-3 space-y-3 leading-relaxed" />
+                    </article>
+                  </li>
                 ))}
-              </div>
-            </div>
-          )}
-        </Container>
-      </div>
+              </ul>
+            </section>
+          ))
+        )}
+      </SectionBody>
     </>
+  )
+}
+
+/** The topic list: links to each topic's heading, beside the questions from 1024px. */
+function TopicsNav({ topics }: { topics: FaqTopic[] }) {
+  return (
+    <nav aria-labelledby="faq-topics" className="lg:self-start lg:sticky lg:top-28">
+      <h2 id="faq-topics" className="mb-3 text-xs font-bold tracking-widest text-kicker uppercase">
+        Topics
+      </h2>
+      <ul className="flex flex-wrap gap-2 lg:block lg:space-y-1">
+        {topics.map((group) => (
+          <li key={group.anchor}>
+            <a
+              href={`#${group.anchor}`}
+              className="inline-flex min-h-11 items-center rounded-full border border-edge bg-surface px-4 font-semibold text-accent underline-offset-4 hover:underline lg:flex lg:rounded-2xl lg:rounded-br-sm"
+            >
+              {group.topic}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }

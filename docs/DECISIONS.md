@@ -2470,3 +2470,38 @@ the design draws none.
 **Tested:** `tests/e2e/section-navs.spec.ts` (each list page marks itself; a story marks News) and the existing News,
 story, notices, tenders, events, galleries, Downloads, reports, Resources text and legal page specs at 360px and desktop
 with axe.
+
+## D-144 Contact, legal, complaint, search, FAQs and 404 pages in the design's look (2026-12-13)
+
+Redesign slice 8 (`docs/redesign-plan.md`). Desktop follows the Contact, Privacy Policy, Terms of Service, Consumer
+Complaint and "Section being prepared" frames on the Archive A/C page; phones follow the Mobile Bold Energy Contact
+frame. Search results, FAQs and the 404 page are not drawn and follow the same parts. The owner chose (2026-12-13):
+
+- **Consumer Complaint stays an information page.** The phone frame draws a three-step complaint form with uploads and a
+  reference number. That is Phase 2 (SRS; CLAUDE.md), so it is not built. The page keeps its CMS text and "On this page"
+  list in the new look, and shows "This section is being prepared" until staff publish the text (D-101).
+- **Contact keeps all seven fields** (name, email, phone, subject, location, enquiry type, message), not the frame's
+  four, so staff can route and answer messages. The form and its server checks are unchanged (D-059).
+- **Contact puts the details beside the form from 1024px**: the office card with mint icon tiles (as in the phone frame),
+  department contacts and office hours on the left, the form on the right, the map below. Phones stack them, office
+  card first. The desktop frame's single narrow column is not followed.
+- **A 404 page of our own.** Wrong addresses showed Next's bare default page, without the header, footer or styling. The
+  new page has the page band ("Page not found"), a search box and links to the homepage, Regulatory Instruments, News and
+  Contact. The app has two root layouts (public site and admin panel), so there is no root `not-found` page; a catch-all
+  route, `(frontend)/[...unmatched]`, sends any address no other route claims to the public site's `not-found.tsx`.
+  Every real route, the admin panel and the API are more specific and still win. Next adds `noindex` and the 404
+  status. Next's experimental `global-not-found` was not used, because it skips the layout and would need its own copy
+  of the header and footer.
+
+Also in this slice:
+- **"Being prepared"** uses the page band with a "Coming soon" eyebrow. The frame's grey "Used for: ..." note is the
+  designer's annotation, not page text, and is left out.
+- **Legal, complaint, search and FAQs** move to the shared page body (`SectionBody`) and the theme roles. FAQ topics sit
+  beside the questions from 1024px and become chips above them on phones. Search result cards and group chips use the
+  card style; matched words keep the gold highlight with the darkest green text in both themes.
+- **The contact form's notices** (errors, "send again", "cannot send yet") and the complaint page's numbered steps use the
+  theme roles.
+
+**Tested:** `tests/e2e/not-found.spec.ts` (an unknown address, a deep unknown address and a missing story return 404 with
+the header, footer, `noindex`, search box and links; axe in both themes) and the existing Contact, legal, complaint,
+FAQs, search, navigation and SEO specs at 360px and desktop with axe.
