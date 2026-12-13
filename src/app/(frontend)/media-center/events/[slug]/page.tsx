@@ -68,7 +68,7 @@ export default async function EventPage({ params }: Props) {
         title={event.title}
         long
       >
-        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-green-50">
+        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-body">
           <span className="inline-flex items-center gap-1.5">
             <Icon name="calendar" className="size-4 shrink-0" />
             <time dateTime={event.startsAt}>{when}</time>

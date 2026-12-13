@@ -2358,3 +2358,44 @@ The owner reviewed the deployed homepage (D-138) and asked for three changes bef
 
 **Tested:** `tests/unit/brand-images.spec.ts` (transparent crest), `tests/e2e/homepage.spec.ts` (card layout on phones;
 flyers `contain`, photographs `cover`, each image exactly in its frame).
+
+## D-140 Document pages and the page band built from the design (2026-12-13)
+
+Redesign slice 5 (`docs/redesign-plan.md`). Phones follow "Mobile · List template · Regulatory instruments" and
+"Mobile · Document template · Order"; desktop follows the Regulatory Instruments, category and Order frames on the
+Archive A/C page. The owner chose (2026-12-13): the list search box filters the list itself; no new CMS fields in this
+slice; the new page band goes on every inner page now; every document shows until a list passes 20.
+
+- **Page band on every inner page.** `PageBand` is now the design's light band: the pylon photograph (the hero's
+  `hero-2.jpg`, so no new image or licence) under a veil of the page colour, pulled up behind the header pill like the
+  homepage hero (D-138), with breadcrumbs, a small label in the emphasis colour, the h1 and the intro. From 1024px the gold
+  glow and bolt outline (now the shared `BoltOutline`) sit on the right and a short gold rule ends the band. The veil is at
+  least `--band-veil-min` (92%) opaque wherever text sits, because the band's muted breadcrumbs need it to stay at 4.5:1
+  over the photograph's darkest pixel; it thins only to the right of the text column on wide screens. A unit test checks
+  every band text role over a black and a white pixel in both themes. The photograph loads lazily at the lower of the two image qualities: it is
+  decorative and mostly veiled. Every page's band intro moved from the old light-on-dark colour to the body role, and
+  `Breadcrumbs` lost its `onDark` option. The bodies of the other pages change in their own slices.
+- **Category navigation.** On phones the categories are the design's chips, wrapping instead of scrolling sideways; from
+  1024px a sidebar whose current item is a raised pill with a gold bar. "All instruments" comes first, as in the design.
+- **List template.** Every category page and the overview have the design's search field. It is a GET form (`q`, cut to
+  100 characters) that keeps only the documents with every word in their title, reference, summary, type or code family;
+  it works without JavaScript and a search has its own address. The overview keeps its category, year, status and sort
+  filters (FR-DOC-04) in the same form. Then the count ("Newest first"), the documents and a "Can't find a document?" card
+  with the phone number and email from the CMS contact details. The design's "Load more" button waits until a list passes
+  20 documents (owner); today every list shows all of them.
+- **Document card.** The design's row: a mint icon tile, the category (overview) and type as chips, the date, the title,
+  then reference, file size and status. On phones a gold download button sits beside the title; from 640px the summary
+  shows and View and Download are pill buttons. Status always shows (CLAUDE.md).
+- **Document page.** The design's details card (reference, date made or published, effective date, type, status,
+  replaced by or replaces, format) and a large gold "Download PDF" button come first; then the superseded or revoked
+  notice (FR-DOC-05), the consultation panel, a Summary (the document's description), the file with its preview, the full
+  text, related documents as cards with a type chip, and "Questions?". The category list follows on phones and sits on
+  the left from 1024px. The band's label is the type and reference ("Order · OGSERC/ORD/2026/001").
+- **Not built:** the design's "Key points" cards and "Need to register?" box would need new CMS fields; the owner chose to
+  leave them out of this slice. Their sample text (fees, deadlines) is never copied into code or seed data.
+- **Forms, Energy Caps and the tariff lookup** move onto the theme roles and the same grid; their own layouts are
+  unchanged.
+
+**Tested:** `tests/unit/theme-tokens.spec.ts` (band text over the photograph), `tests/unit/document-filters.spec.ts`
+(search words), `tests/e2e/regulatory-instruments.spec.ts` (search without JavaScript), and the existing document,
+consultation, forms and Energy Caps specs at 360px and desktop with axe.

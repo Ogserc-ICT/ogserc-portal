@@ -57,7 +57,7 @@ export default async function TenderPage({ params }: Props) {
         title={tender.title}
         long
       >
-        <p className="mt-6 inline-flex items-center gap-1.5 text-green-50">
+        <p className="mt-6 inline-flex items-center gap-1.5 text-body">
           <Icon name="clock" className="size-4" />
           {open ? 'Closes ' : 'Closed '}
           <time dateTime={tender.closesAt} className="font-semibold">

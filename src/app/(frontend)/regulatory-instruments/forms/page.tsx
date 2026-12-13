@@ -63,7 +63,7 @@ export default async function FormsPage() {
         titleId="category-title"
         title={category.label}
       >
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           Registration forms under{' '}
           {order ? (
             <Link href={documentHref(order)} className="font-semibold underline underline-offset-4">
@@ -76,15 +76,15 @@ export default async function FormsPage() {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="bg-page py-8 text-body sm:py-12">
+        <Container className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
           <InstrumentNav currentPath={category.path} />
           <div className="min-w-0 space-y-10">
             {guide && registration.length > 0 ? <SelectionGuide guide={guide} forms={registration} /> : null}
             <FormList id="forms-title" title="Registration forms" forms={registration} />
             <FormList id="other-forms-title" title="Other forms" forms={others} />
             {forms.length === 0 ? (
-              <p className="rounded-lg border border-line bg-white p-5">No forms have been published yet.</p>
+              <p className="rounded-3xl rounded-br-md border border-edge bg-surface text-body p-5">No forms have been published yet.</p>
             ) : null}
             <HowToSubmit effectiveDate={order?.effectiveDate} />
           </div>
@@ -103,10 +103,10 @@ function SelectionGuide({ guide, forms }: { guide: Guide; forms: RegulatoryDocum
   return (
     <section
       aria-labelledby="guide-title"
-      className="rounded-lg border border-line bg-white p-5 sm:p-8"
+      className="rounded-3xl rounded-br-md border border-edge bg-surface text-body p-5 sm:p-8"
     >
-      <p className="text-sm font-semibold tracking-wide text-ink-muted">{GUIDE_ORGANISATION}</p>
-      <h2 id="guide-title" className="mt-2 text-2xl font-bold text-green-900">
+      <p className="text-sm font-semibold tracking-wide text-muted">{GUIDE_ORGANISATION}</p>
+      <h2 id="guide-title" className="mt-2 text-2xl font-bold text-heading">
         {guide.title}
       </h2>
 
@@ -116,12 +116,12 @@ function SelectionGuide({ guide, forms }: { guide: Guide; forms: RegulatoryDocum
       */}
       <table role="table" className="mt-4 block w-full text-left sm:table">
         {guide.summary ? (
-          <caption className="block text-left text-ink-muted italic sm:table-caption">
+          <caption className="block text-left text-muted italic sm:table-caption">
             {guide.summary}
           </caption>
         ) : null}
         <thead role="rowgroup" className="sr-only sm:not-sr-only sm:table-header-group">
-          <tr role="row" className="border-b-2 border-green-700">
+          <tr role="row" className="border-b-2 border-accent">
             <th role="columnheader" scope="col" className="py-3 pr-4 font-semibold">
               <abbr title="Category" className="no-underline">
                 {COLUMNS.category}
@@ -143,12 +143,12 @@ function SelectionGuide({ guide, forms }: { guide: Guide; forms: RegulatoryDocum
             <tr
               key={form.slug}
               role="row"
-              className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-line p-4 sm:table-row sm:rounded-none sm:border-0 sm:border-b sm:p-0"
+              className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-edge p-4 sm:table-row sm:rounded-none sm:border-0 sm:border-b sm:p-0"
             >
               <th
                 role="rowheader"
                 scope="row"
-                className="row-span-3 text-2xl font-bold text-green-900 sm:py-3 sm:pr-4 sm:align-top sm:text-base"
+                className="row-span-3 text-2xl font-bold text-heading sm:py-3 sm:pr-4 sm:align-top sm:text-base"
               >
                 {form.registration?.scheduleCategory}
               </th>
@@ -160,7 +160,7 @@ function SelectionGuide({ guide, forms }: { guide: Guide; forms: RegulatoryDocum
                 <CellLabel>{COLUMNS.form}</CellLabel>
                 <a
                   href={`#${form.slug}`}
-                  className="font-semibold text-green-700 underline underline-offset-4"
+                  className="font-semibold text-accent underline underline-offset-4"
                 >
                   {form.reference}
                 </a>
@@ -196,16 +196,16 @@ async function PaymentDetails() {
   return (
     <section
       aria-labelledby="payment-details"
-      className="mt-8 rounded-lg border-2 border-gold-400 bg-green-50 p-4 sm:p-6"
+      className="mt-8 rounded-3xl rounded-br-md border-2 border-gold-400 bg-surface-raised p-4 sm:p-6"
     >
-      <h3 id="payment-details" className="text-xl font-bold text-green-900">
+      <h3 id="payment-details" className="text-xl font-bold text-heading">
         Payment details
       </h3>
       <p className="mt-2 mb-4">
         From OGSERC&apos;s{' '}
         <Link
           href={noticeHref(notice)}
-          className="font-semibold text-green-700 underline underline-offset-4"
+          className="font-semibold text-accent underline underline-offset-4"
         >
           public notice of {formatDate(issued)}
         </Link>
@@ -219,7 +219,7 @@ async function PaymentDetails() {
 /** A cell's column name, shown on phones only; screen readers already hear the column header. */
 function CellLabel({ children }: { children: string }) {
   return (
-    <span aria-hidden="true" className="block text-xs font-semibold text-ink-muted sm:hidden">
+    <span aria-hidden="true" className="block text-xs font-semibold text-muted sm:hidden">
       {children}
     </span>
   )
@@ -229,7 +229,7 @@ function FormList({ id, title, forms }: { id: string; title: string; forms: Regu
   if (forms.length === 0) return null
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="text-2xl font-bold text-green-900">
+      <h2 id={id} className="text-2xl font-bold text-heading">
         {title}
       </h2>
       <ol className="mt-4 space-y-4">
@@ -249,28 +249,28 @@ function FormEntry({ form }: { form: RegulatoryDocument }) {
     <article
       id={form.slug}
       aria-labelledby={`${form.slug}-title`}
-      className="scroll-mt-6 rounded-lg border border-line bg-white p-5 sm:p-6"
+      className="scroll-mt-6 rounded-3xl rounded-br-md border border-edge bg-surface text-body p-5 sm:p-6"
     >
       {form.registration ? (
-        <p className="text-sm font-semibold text-ink-muted">
+        <p className="text-sm font-semibold text-muted">
           Category {form.registration.scheduleCategory}
         </p>
       ) : null}
-      <h3 id={`${form.slug}-title`} className="mt-1 text-lg font-bold text-green-900">
+      <h3 id={`${form.slug}-title`} className="mt-1 text-lg font-bold text-heading">
         {form.reference ? `${form.reference}: ${form.title}` : form.title}
       </h3>
       <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[8rem_1fr]">
-        <dt className="text-ink-muted">Who it is for</dt>
+        <dt className="text-muted">Who it is for</dt>
         <dd>{form.description}</dd>
         {form.registration?.fee ? (
           <>
-            <dt className="text-ink-muted">Fee</dt>
+            <dt className="text-muted">Fee</dt>
             <dd className="font-semibold">{form.registration.fee}</dd>
           </>
         ) : null}
         {form.version ? (
           <>
-            <dt className="text-ink-muted">Version</dt>
+            <dt className="text-muted">Version</dt>
             <dd>{form.version}</dd>
           </>
         ) : null}
@@ -293,15 +293,15 @@ async function HowToSubmit({ effectiveDate }: { effectiveDate?: string }) {
   return (
     <section
       aria-labelledby="how-to-submit"
-      className="rounded-lg border-2 border-green-700 bg-white p-5 sm:p-8"
+      className="rounded-3xl rounded-br-md border-2 border-accent bg-surface text-body p-5 sm:p-8"
     >
-      <h2 id="how-to-submit" className="text-2xl font-bold text-green-900">
+      <h2 id="how-to-submit" className="text-2xl font-bold text-heading">
         How to submit
       </h2>
       <p className="mt-3">Submit your completed form in one of these two ways:</p>
       <ol className="mt-4 grid gap-4 sm:grid-cols-2">
-        <li className="rounded-lg bg-green-50 p-4">
-          <p className="flex items-center gap-2 font-semibold text-green-900">
+        <li className="rounded-lg bg-surface-raised p-4">
+          <p className="flex items-center gap-2 font-semibold text-heading">
             <Icon name="mapPin" className="size-5 shrink-0" />
             By hand at the Commission&apos;s Registry
           </p>
@@ -309,21 +309,21 @@ async function HowToSubmit({ effectiveDate }: { effectiveDate?: string }) {
           <dl className="mt-3 space-y-1 text-sm">
             {officeHours.map((row) => (
               <div key={row.days} className="flex flex-wrap justify-between gap-x-4">
-                <dt className="text-ink-muted">{row.days}</dt>
+                <dt className="text-muted">{row.days}</dt>
                 <dd className="font-semibold">{row.hours}</dd>
               </div>
             ))}
           </dl>
         </li>
-        <li className="rounded-lg bg-green-50 p-4">
-          <p className="flex items-center gap-2 font-semibold text-green-900">
+        <li className="rounded-lg bg-surface-raised p-4">
+          <p className="flex items-center gap-2 font-semibold text-heading">
             <Icon name="mail" className="size-5 shrink-0" />
             By email
           </p>
           <p className="mt-2">
             <a
               href={`mailto:${email}`}
-              className="font-semibold break-all text-green-700 underline underline-offset-4"
+              className="font-semibold break-all text-accent underline underline-offset-4"
             >
               {email}
             </a>
@@ -333,7 +333,7 @@ async function HowToSubmit({ effectiveDate }: { effectiveDate?: string }) {
       <dl className="mt-6 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
         {effectiveDate ? (
           <>
-            <dt className="text-ink-muted">Effective date</dt>
+            <dt className="text-muted">Effective date</dt>
             <dd>
               <time dateTime={effectiveDate}>{formatDate(effectiveDate)}</time>
             </dd>
@@ -341,7 +341,7 @@ async function HowToSubmit({ effectiveDate }: { effectiveDate?: string }) {
         ) : null}
         {contactPerson ? (
           <>
-            <dt className="text-ink-muted">Contact person</dt>
+            <dt className="text-muted">Contact person</dt>
             <dd>{contactPerson}</dd>
           </>
         ) : null}

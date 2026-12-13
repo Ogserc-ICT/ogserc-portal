@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/format-date'
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-ink-muted">{label}</dt>
+      <dt className="text-muted">{label}</dt>
       {children}
     </div>
   )
@@ -40,7 +40,7 @@ export function ConsultationPanel({ consultation }: { consultation: Consultation
         {finalDocument ? (
           <Row label="Final document">
             <dd>
-              <Link href={finalDocument.href} className="font-semibold text-green-700 underline underline-offset-4">
+              <Link href={finalDocument.href} className="font-semibold text-accent underline underline-offset-4">
                 {finalDocument.reference ? `${finalDocument.reference}: ` : ''}
                 {finalDocument.title}
               </Link>
@@ -52,12 +52,12 @@ export function ConsultationPanel({ consultation }: { consultation: Consultation
             <dd>
               <a
                 href={`mailto:${email}${subjectLine ? `?subject=${encodeURIComponent(subjectLine)}` : ''}`}
-                className="inline-flex min-h-11 items-center gap-2 font-semibold text-green-700 underline underline-offset-4"
+                className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline underline-offset-4"
               >
                 <Icon name="mail" className="size-4" />
                 {email}
               </a>
-              {address ? <p className="text-ink-muted">or by hand to {address}.</p> : null}
+              {address ? <p className="text-muted">or by hand to {address}.</p> : null}
             </dd>
           </Row>
         ) : null}

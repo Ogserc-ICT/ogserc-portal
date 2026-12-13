@@ -28,7 +28,7 @@ export default async function GalleriesPage() {
   return (
     <>
       <PageBand breadcrumbs={[{ label: 'Media Center' }, { label: routes.photosAndVideos.label }]} eyebrow="Media Center" titleId="page-title" title={routes.photosAndVideos.label}>
-        <p className="mt-4 max-w-2xl text-lg text-green-50">Photos and videos of OGSERC’s events, visits and work across Ogun State.</p>
+        <p className="mt-4 max-w-2xl text-lg text-body">Photos and videos of OGSERC’s events, visits and work across Ogun State.</p>
       </PageBand>
 
       <div className="bg-green-50 py-10 sm:py-14">

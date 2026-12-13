@@ -25,7 +25,7 @@ export default async function RegisteredOperatorsPage() {
         titleId="page-title"
         title={page.label}
       >
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           Operators registered with OGSERC to carry out electricity activities in Ogun State.
         </p>
       </PageBand>

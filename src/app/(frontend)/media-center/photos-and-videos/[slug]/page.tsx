@@ -49,8 +49,8 @@ export default async function GalleryPageView({ params }: Props) {
         title={gallery.title}
         long
       >
-        <p className="mt-4 max-w-3xl text-lg text-green-50">{gallery.summary}</p>
-        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-green-50">
+        <p className="mt-4 max-w-3xl text-lg text-body">{gallery.summary}</p>
+        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-body">
           <Icon name="calendar" className="size-4" />
           <time dateTime={gallery.date}>{formatDate(gallery.date)}</time>
         </p>

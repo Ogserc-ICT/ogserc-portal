@@ -21,7 +21,7 @@ export default async function FaqsPage() {
   return (
     <>
       <PageBand breadcrumbs={[{ label: routes.faqs.label }]} eyebrow="Help" titleId="page-title" title="Frequently Asked Questions">
-        <p className="mt-4 max-w-2xl text-lg text-green-50">Answers to common questions about electricity regulation in Ogun State and OGSERC&apos;s work.</p>
+        <p className="mt-4 max-w-2xl text-lg text-body">Answers to common questions about electricity regulation in Ogun State and OGSERC&apos;s work.</p>
       </PageBand>
 
       <div className="bg-green-50 py-10 sm:py-14">

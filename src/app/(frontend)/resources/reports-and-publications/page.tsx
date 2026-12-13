@@ -40,7 +40,7 @@ export default async function ReportsPage({ searchParams }: Props) {
   return (
     <>
       <PageBand breadcrumbs={[{ label: 'Resources' }, { label: routes.reportsAndPublications.label }]} eyebrow="Resources" titleId="page-title" title={routes.reportsAndPublications.label}>
-        <p className="mt-4 max-w-2xl text-lg text-green-50">
+        <p className="mt-4 max-w-2xl text-lg text-body">
           Reports, research and statistics published by the Commission, newest first.
         </p>
       </PageBand>

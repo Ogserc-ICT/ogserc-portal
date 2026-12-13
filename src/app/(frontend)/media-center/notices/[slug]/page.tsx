@@ -93,7 +93,7 @@ export default async function NoticePage({ params }: Props) {
         title={notice.title}
         long
       >
-        <p className="mt-4 max-w-3xl text-green-50">
+        <p className="mt-4 max-w-3xl text-body">
           Ogun State Electricity Regulatory Commission (OGSERC)
           {underRef ? (
             <>
@@ -108,7 +108,7 @@ export default async function NoticePage({ params }: Props) {
             </>
           ) : null}
         </p>
-        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-green-50">
+        <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-body">
           <Icon name="calendar" className="size-4" />
           {notice.issuedAt ? `Issued at ${notice.issuedAt}, ` : 'Issued '}
           <time dateTime={issued}>{formatDate(issued)}</time>

@@ -23,7 +23,7 @@ export default async function TendersPage() {
   return (
     <>
       <PageBand breadcrumbs={[{ label: 'Media Center' }, { label: routes.tenders.label }]} eyebrow="Media Center" titleId="page-title" title={routes.tenders.label}>
-        <p className="mt-4 max-w-2xl text-lg text-green-50">Invitations to tender from OGSERC, with their documents and closing dates.</p>
+        <p className="mt-4 max-w-2xl text-lg text-body">Invitations to tender from OGSERC, with their documents and closing dates.</p>
       </PageBand>
 
       <div className="bg-green-50 py-10 sm:py-14">
