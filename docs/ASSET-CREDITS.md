@@ -8,6 +8,7 @@ Every image the site shows, where it came from, and the licence or permission to
 |---|---|---|---|---|---|
 | `src/assets/hero/hero-1.jpg` | `electricity4.jpg` (5637×3758, 1.9 MB) | Line of transmission towers at sunrise, blue-to-orange sky. No people. | TO CONFIRM | TO CONFIRM | Resized to 2048px wide, metadata stripped, re-encoded |
 | `src/assets/hero/hero-2.jpg` | `electricity3.jpg` (4608×3072, 2.0 MB) | Transmission towers against a teal-to-gold sky. No people. | TO CONFIRM | TO CONFIRM | Resized to 2048px wide, metadata stripped, re-encoded |
+| `src/assets/hero/band-1600.jpg` | Made from `hero-2.jpg` by `scripts/brand-display-images.mjs` | The same photograph, for the inner-page band (D-140, D-141). | As `hero-2.jpg` | As `hero-2.jpg` | 1600px wide, light blur, JPEG quality 45, no metadata |
 | `src/assets/hero/hero-3.jpg` | `electricity2.jpg` (5156×3437, 1.8 MB) | Transmission towers silhouetted against an orange sunset. No people. | TO CONFIRM | TO CONFIRM | Resized to 2048px wide, metadata stripped, re-encoded |
 | `public/brand/ogun-state-crest.png` | `Ogun-State-Crest.png` (540×576) | Ogun State crest ("Ogun State, Nigeria") | TO CONFIRM (supplied by OGSERC) | TO CONFIRM: Ogun State Government permission | White margin trimmed, white surround made transparent (D-139), metadata stripped |
 | `public/brand/ogserc-logo.png` | `ogserc-logo.png` (1920×1038) | OGSERC logo (wordmark) | Supplied by OGSERC; designer TO CONFIRM | TO CONFIRM: OGSERC owns the logo | None |

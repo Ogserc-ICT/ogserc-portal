@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 
-import bandPhoto from '@/assets/hero/hero-2.jpg'
+import bandPhoto from '@/assets/hero/band-1600.jpg'
 import { BoltOutline } from '@/components/layout/BoltOutline'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { Container } from '@/components/ui/Container'
@@ -23,7 +23,9 @@ type PageBandProps = {
  * page colour, pulled up behind the header pill like the homepage hero, with breadcrumbs, a small
  * label, the page's h1 and an intro (children; use `text-body`). On wide screens the gold glow and
  * bolt outline sit on the right and a short gold rule ends the band. The photograph is decorative
- * and loads lazily, so it never competes with the page's own images.
+ * and loads lazily, so it never competes with the page's own images. It is a small ready-made copy
+ * of the hero photograph (scripts/brand-display-images.mjs, D-141), because the VPS serves images as
+ * they are (D-056).
  */
 export function PageBand({ breadcrumbs, eyebrow, title, titleId, long, children }: PageBandProps) {
   return (

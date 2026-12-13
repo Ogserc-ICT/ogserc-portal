@@ -2399,3 +2399,15 @@ slice; the new page band goes on every inner page now; every document shows unti
 **Tested:** `tests/unit/theme-tokens.spec.ts` (band text over the photograph), `tests/unit/document-filters.spec.ts`
 (search words), `tests/e2e/regulatory-instruments.spec.ts` (search without JavaScript), and the existing document,
 consultation, forms and Energy Caps specs at 360px and desktop with axe.
+
+## D-141 A small ready-made photograph for the page band (2026-12-13)
+
+After slice 5 (D-140) went live, every inner page downloaded the band's photograph whole: 324 KB, because OGSERC's
+VPS serves images as they are, without Next.js's optimiser (`IMAGE_PROCESSING=off`, D-056). Most of it is hidden: the
+veil is at least 92% opaque where text sits. Like the header's brand images (D-127), the band now uses a copy made in
+advance by `scripts/brand-display-images.mjs`: `src/assets/hero/band-1600.jpg`, 1600px wide, lightly blurred, JPEG
+quality 45, no metadata. It is 69 KB, about a fifth of the original. Under the veil it looks the same, only a little
+softer on the right where the veil thins behind the bolt. The homepage hero keeps the full photographs. A unit test
+keeps the copy at most 1600px wide and under 90 KB. Run the script again if `hero-2.jpg` changes.
+
+**Tested:** `tests/unit/brand-images.spec.ts`; old and new photographs compared under the veil at 1440, both themes.
