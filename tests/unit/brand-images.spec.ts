@@ -25,6 +25,20 @@ for (const [file, height] of [
   })
 }
 
+// D-141: the page band's photograph, on every inner page, stays a small copy of the hero photograph.
+test('src/assets/hero/band-1600.jpg is at most 1600px wide, under 90 KB and has no metadata', async () => {
+  const file = 'src/assets/hero/band-1600.jpg'
+  const meta = await sharp(file).metadata()
+  expect(meta.width).toBeLessThanOrEqual(1600)
+  expect((await stat(file)).size).toBeLessThan(90 * 1024)
+  expect({ exif: !!meta.exif, xmp: !!meta.xmp, iptc: !!meta.iptc, icc: !!meta.icc }).toEqual({
+    exif: false,
+    xmp: false,
+    iptc: false,
+    icc: false,
+  })
+})
+
 // D-139: the crest has no white square behind it. Its corners are see-through; its centre and the
 // white inside the artwork are not.
 for (const file of [

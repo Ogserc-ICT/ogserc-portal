@@ -1,4 +1,5 @@
-// Makes the display copies of the brand images the header, footer and splash use (D-127).
+// Makes the display copies of the brand images the header, footer and splash use (D-127), and the
+// page band's photograph (D-141).
 //
 //   node scripts/brand-display-images.mjs
 //
@@ -18,7 +19,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // The designer's Santa hat sits on the wordmark mirrored and tilted 8° anticlockwise (D-134).
 // Rotating before resizing keeps the corners transparent and the edges clean.
 const designerHat = async (file) =>
-  sharp(file).flop().rotate(-8, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer()
+  sharp(file)
+    .flop()
+    .rotate(-8, { background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer()
 
 // [original, display copy, height in pixels: twice the largest CSS height, optional preparation]
 const images = [
@@ -28,14 +33,13 @@ const images = [
   ['public/brand/santa-hat.png', 'src/assets/brand/santa-hat-66.png', 66, designerHat], // shown at most 33px tall (ChristmasHat.tsx)
 ]
 
-for (const [input, output, height, prepare] of images) {
-  const source = prepare ? await prepare(path.join(root, input)) : path.join(root, input)
-  await sharp(source)
-    .resize({ height, withoutEnlargement: true })
-    .toColorspace('srgb')
-    .png({ compressionLevel: 9, palette: true, quality: 90, effort: 10 })
-    .toFile(path.join(root, output))
+// The page band's photograph (PageBand.tsx, D-141): the hero photograph, made small enough to sit on
+// every inner page. It is at least 92% hidden under the page-colour veil where text sits (D-140), so
+// a light blur and low quality do not show; 1600px wide covers the band on most screens.
+const photos = [['src/assets/hero/hero-2.jpg', 'src/assets/hero/band-1600.jpg', 1600]]
 
+/** Checks a written file has no metadata left and prints its size. */
+async function report(output) {
   const meta = await sharp(path.join(root, output)).metadata()
   const left = ['exif', 'xmp', 'iptc', 'icc'].filter((key) => meta[key])
   if (left.length) throw new Error(`${output} still has metadata: ${left.join(', ')}`)
@@ -43,4 +47,24 @@ for (const [input, output, height, prepare] of images) {
   console.log(
     `${output}  ${meta.width}x${meta.height}  ${(size / 1024).toFixed(1)} KB  no metadata`,
   )
+}
+
+for (const [input, output, width] of photos) {
+  await sharp(path.join(root, input))
+    .resize({ width, withoutEnlargement: true })
+    .blur(1.5)
+    .toColorspace('srgb')
+    .jpeg({ quality: 45, mozjpeg: true, progressive: true })
+    .toFile(path.join(root, output))
+  await report(output)
+}
+
+for (const [input, output, height, prepare] of images) {
+  const source = prepare ? await prepare(path.join(root, input)) : path.join(root, input)
+  await sharp(source)
+    .resize({ height, withoutEnlargement: true })
+    .toColorspace('srgb')
+    .png({ compressionLevel: 9, palette: true, quality: 90, effort: 10 })
+    .toFile(path.join(root, output))
+  await report(output)
 }
