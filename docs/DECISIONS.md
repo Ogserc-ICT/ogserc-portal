@@ -2443,3 +2443,30 @@ as the registration notice lists them, without working out any split of the fee.
 REG-01C, Change, an unknown activity, the category page's own links; axe and no sideways scrolling at 360px and desktop,
 the pack included) and the existing About, licences, registered operators, Regulatory Instruments, Forms and notices
 specs.
+
+## D-143 Media Center and Resources pages in the design's look (2026-12-13)
+
+Redesign slice 7 (`docs/redesign-plan.md`). Desktop follows the News, News story, Public Notices, Public Notice and
+Downloads frames on the Archive A/C page; the design draws no other Media Center or Resources page, so those follow the
+same parts. The owner chose (2026-12-13): News and Public Notices stay as cards (photo cards for news, cards with a type
+badge for notices) in the new style, not the design's tables, which drop the photographs and read badly on phones; and
+these pages get their section's side menu, as the About and Regulatory Instruments pages have (D-140, D-142), although
+the design draws none.
+
+- **Section menus.** `MediaCenterNav` (News, Public Notices, Tenders, Events, Photos & Videos) and `ResourcesNav` (the six
+  Resources pages, in menu order) use the shared `SideNav` and `SectionBody`. A story, notice, tender, event, gallery or
+  report marks its list page as current.
+- **Single items.** A story, notice, tender, event or report keeps its details panel; with the menu on the left, the panel
+  sits beside the text only from 1280px and below it before that.
+- **"On this page" list.** `OutlinedText` takes `besideFrom`: Resources text pages, which now have the menu, put the list
+  beside the text from 1280px; the legal and complaint pages keep 1024px. When the text has fewer than two sections there
+  is no list, and the text now takes the full width (it was squeezed into the list's column).
+- **CMS text in dark mode.** `RichText` and `OutlinedText` still drew headings, links, list markers and the story's
+  highlights box in fixed greens, which vanished on the dark page (found in this slice's dark captures). They now use the
+  theme roles, which fixes every page that shows CMS text, the legal and complaint pages included.
+- **Theme roles** on every Media Center and Resources page and their parts: notice meeting details, the photo gallery's
+  thumbnails, the video player's play button, report cards, and the Downloads file-type tags (neutral, as in the design).
+
+**Tested:** `tests/e2e/section-navs.spec.ts` (each list page marks itself; a story marks News) and the existing News,
+story, notices, tenders, events, galleries, Downloads, reports, Resources text and legal page specs at 360px and desktop
+with axe.

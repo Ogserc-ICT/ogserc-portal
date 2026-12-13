@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { Badge } from '@/components/ui/Badge'
-import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { byNewestFirst, formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
@@ -36,15 +37,15 @@ export default async function NoticesPage() {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container>
+      <SectionBody nav={<MediaCenterNav currentPath={routes.notices.path} />}>
+        <div>
           <ul className="space-y-4">
             {items.map((notice) => (
               <li
                 key={notice.id}
-                className="relative rounded-lg border border-line bg-white p-5 hover:border-green-700 sm:p-6"
+                className="relative rounded-3xl rounded-br-md border border-edge bg-surface p-5 hover:border-accent sm:p-6"
               >
-                <p className="flex flex-wrap items-center gap-3 text-sm text-ink-muted">
+                <p className="flex flex-wrap items-center gap-3 text-sm text-muted">
                   <Badge>{notice.category}</Badge>
                   <span className="inline-flex items-center gap-1.5">
                     <Icon name="calendar" className="size-4" />
@@ -52,7 +53,7 @@ export default async function NoticesPage() {
                     <time dateTime={notice.issuedDate ?? notice.date}>{formatDate(notice.issuedDate ?? notice.date)}</time>
                   </span>
                 </p>
-                <h2 className="mt-3 text-xl font-bold text-green-900">
+                <h2 className="mt-3 text-xl font-bold text-heading">
                   <Link
                     href={notice.href}
                     className="underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline"
@@ -60,12 +61,12 @@ export default async function NoticesPage() {
                     {notice.title}
                   </Link>
                 </h2>
-                {notice.summary !== notice.title ? <p className="mt-2 text-ink-muted">{notice.summary}</p> : null}
+                {notice.summary !== notice.title ? <p className="mt-2 text-muted">{notice.summary}</p> : null}
               </li>
             ))}
           </ul>
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }

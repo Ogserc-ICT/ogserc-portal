@@ -43,7 +43,7 @@ export function VideoPlayer({ video }: { video: GalleryVideo }) {
           type="button"
           onClick={() => setPlaying(true)}
           aria-label={`Play video: ${video.title}`}
-          className="inline-flex size-16 items-center justify-center rounded-full border border-gold-500 bg-gold-400 text-ink hover:bg-gold-500"
+          className="inline-flex size-16 items-center justify-center rounded-full border border-gold-500 bg-gold-400 text-green-900 hover:bg-gold-500"
         >
           <Icon name="play" className="size-7" />
         </button>

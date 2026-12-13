@@ -6,11 +6,12 @@ import type { ReactNode } from 'react'
 
 import { RichText } from '@/components/content/RichText'
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { BankAccounts } from '@/components/notices/BankAccounts'
 import { MeetingDetails } from '@/components/notices/MeetingDetails'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClasses } from '@/components/ui/Button'
-import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
 import { altOf, categoryLabel, findNotice, imageOf } from '@/lib/cms/content'
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-ink-muted">{label}</dt>
+      <dt className="text-muted">{label}</dt>
       <dd className="text-right font-semibold">{children}</dd>
     </div>
   )
@@ -115,11 +116,11 @@ export default async function NoticePage({ params }: Props) {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <SectionBody nav={<MediaCenterNav currentPath={routes.notices.path} />}>
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
           <article
             aria-labelledby="notice-title"
-            className="min-w-0 space-y-10 rounded-lg border border-line bg-white p-5 text-lg leading-relaxed sm:p-8"
+            className="min-w-0 space-y-10 rounded-3xl rounded-br-md border border-edge bg-surface p-5 text-lg leading-relaxed sm:p-8"
           >
             {meeting?.date ? <MeetingDetails meeting={{ ...meeting, date: meeting.date }} /> : null}
 
@@ -127,7 +128,7 @@ export default async function NoticePage({ params }: Props) {
 
             {flyers.length > 0 ? (
               <section aria-labelledby="flyers" className="space-y-4">
-                <h2 id="flyers" className="text-xl font-bold text-green-900 sm:text-2xl">
+                <h2 id="flyers" className="text-xl font-bold text-heading sm:text-2xl">
                   {flyers.length === 1 ? 'Flyer' : 'Flyers'}
                 </h2>
                 <ul className="grid gap-6 sm:grid-cols-2">
@@ -138,9 +139,9 @@ export default async function NoticePage({ params }: Props) {
                           src={flyer.src}
                           alt={flyer.alt}
                           sizes="(min-width: 80rem) 26rem, (min-width: 40rem) 45vw, 100vw"
-                          className="h-auto w-full rounded-md border border-line"
+                          className="h-auto w-full rounded-md border border-edge"
                         />
-                        <span className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-green-700 underline underline-offset-4 group-hover:no-underline">
+                        <span className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent underline underline-offset-4 group-hover:no-underline">
                           <Icon name="arrowRight" className="size-4" />
                           Open full size
                         </span>
@@ -153,7 +154,7 @@ export default async function NoticePage({ params }: Props) {
 
             {accounts.length > 0 ? (
               <section aria-labelledby="payment" className="space-y-4">
-                <h2 id="payment" className="text-xl font-bold text-green-900 sm:text-2xl">
+                <h2 id="payment" className="text-xl font-bold text-heading sm:text-2xl">
                   Payment details
                 </h2>
                 {notice.payment?.intro ? <p>{notice.payment.intro}</p> : null}
@@ -162,9 +163,9 @@ export default async function NoticePage({ params }: Props) {
             ) : null}
 
             {signOff?.closing || signOff?.signatories ? (
-              <footer className="space-y-2 border-t border-line pt-6">
+              <footer className="space-y-2 border-t border-divider pt-6">
                 {signOff.closing ? <p>{signOff.closing}</p> : null}
-                {signOff.signatories ? <p className="font-semibold text-green-900">{signOff.signatories}</p> : null}
+                {signOff.signatories ? <p className="font-semibold text-heading">{signOff.signatories}</p> : null}
               </footer>
             ) : null}
           </article>
@@ -193,11 +194,11 @@ export default async function NoticePage({ params }: Props) {
             </Panel>
             {enquiries?.note || enquiries?.email ? (
               <Panel id="notice-questions" title="Questions?">
-                {enquiries.note ? <p className="text-sm text-ink-muted">{enquiries.note}</p> : null}
+                {enquiries.note ? <p className="text-sm text-muted">{enquiries.note}</p> : null}
                 {enquiries.email ? (
                   <a
                     href={`mailto:${enquiries.email}`}
-                    className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-green-700 underline underline-offset-4"
+                    className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent underline underline-offset-4"
                   >
                     <Icon name="mail" className="size-4" />
                     {enquiries.email}
@@ -206,8 +207,8 @@ export default async function NoticePage({ params }: Props) {
               </Panel>
             ) : null}
           </aside>
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }

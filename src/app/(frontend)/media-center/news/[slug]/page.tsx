@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { PhotoGallery } from '@/components/news/PhotoGallery'
 import { buttonClasses } from '@/components/ui/Button'
-import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
 import { RichText } from '@/components/content/RichText'
@@ -80,11 +81,11 @@ export default async function NewsArticlePage({ params }: Props) {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <SectionBody nav={<MediaCenterNav currentPath={routes.news.path} />}>
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
           <article
             aria-labelledby="article-title"
-            className="min-w-0 overflow-hidden rounded-lg border border-line bg-white"
+            className="min-w-0 overflow-hidden rounded-3xl rounded-br-md border border-edge bg-surface"
           >
             {lead ? (
               <Image
@@ -105,9 +106,9 @@ export default async function NewsArticlePage({ params }: Props) {
               <section
                 id="photos"
                 aria-labelledby="photos-heading"
-                className="scroll-mt-6 border-t border-line p-5 sm:p-8"
+                className="scroll-mt-6 border-t border-divider p-5 sm:p-8"
               >
-                <h2 id="photos-heading" className="text-xl font-bold text-green-900 sm:text-2xl">
+                <h2 id="photos-heading" className="text-xl font-bold text-heading sm:text-2xl">
                   Photos
                 </h2>
                 <div className="mt-5">
@@ -121,13 +122,13 @@ export default async function NewsArticlePage({ params }: Props) {
             <Panel id="story-details" title="Story details">
               <dl className="space-y-3 text-sm">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-ink-muted">Published</dt>
+                  <dt className="text-muted">Published</dt>
                   <dd className="text-right font-semibold">
                     <time dateTime={date}>{formatDate(date)}</time>
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-ink-muted">Photos</dt>
+                  <dt className="text-muted">Photos</dt>
                   <dd className="text-right font-semibold">{photos.length}</dd>
                 </div>
               </dl>
@@ -143,8 +144,8 @@ export default async function NewsArticlePage({ params }: Props) {
               </Link>
             </Panel>
           </aside>
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }

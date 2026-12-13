@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { Card } from '@/components/ui/Card'
-import { Container } from '@/components/ui/Container'
 import { formatDate } from '@/lib/format-date'
 import { type GalleryCard, galleryHref, listGalleries } from '@/lib/galleries/store'
 import { routes } from '@/lib/navigation'
@@ -31,8 +32,8 @@ export default async function GalleriesPage() {
         <p className="mt-4 max-w-2xl text-lg text-body">Photos and videos of OGSERC’s events, visits and work across Ogun State.</p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container>
+      <SectionBody nav={<MediaCenterNav currentPath={routes.photosAndVideos.path} />}>
+        <div>
           {galleries.length > 0 ? (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {galleries.map((gallery) => (
@@ -64,10 +65,10 @@ export default async function GalleriesPage() {
               ))}
             </ul>
           ) : (
-            <p className="rounded-lg border border-line bg-white p-5">No photos or videos have been published yet.</p>
+            <p className="rounded-3xl rounded-br-md border border-edge bg-surface p-5">No photos or videos have been published yet.</p>
           )}
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }

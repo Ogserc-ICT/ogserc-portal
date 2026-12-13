@@ -4,9 +4,10 @@ import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { ResourcesNav } from '@/components/layout/SectionNavs'
 import { PhotoGallery } from '@/components/news/PhotoGallery'
 import { ReportDownload } from '@/components/reports/ReportDownload'
-import { Container } from '@/components/ui/Container'
 import { Panel } from '@/components/ui/Panel'
 import { formatDate } from '@/lib/format-date'
 import { hrefFor, routes } from '@/lib/navigation'
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-ink-muted">{label}</dt>
+      <dt className="text-muted">{label}</dt>
       <dd className="min-w-0 text-right font-semibold break-words">{children}</dd>
     </div>
   )
@@ -61,29 +62,29 @@ export default async function ReportView({ params }: Props) {
         <p className="mt-4 max-w-3xl text-lg text-body">{report.summary}</p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <SectionBody nav={<ResourcesNav currentPath={routes.reportsAndPublications.path} />}>
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0 space-y-8">
             {report.cover ? (
               <Image
                 src={report.cover.image}
                 alt={report.cover.alt}
                 sizes="(min-width: 64rem) 40rem, 100vw"
-                className="w-full max-w-xl rounded-lg border border-line bg-white"
+                className="w-full max-w-xl rounded-3xl rounded-br-md border border-edge bg-surface"
               />
             ) : null}
             {report.download ? (
-              <div className="rounded-lg border border-line bg-white p-5 sm:p-6">
+              <div className="rounded-3xl rounded-br-md border border-edge bg-surface p-5 sm:p-6">
                 <p className="text-lg">The full report is a download.</p>
                 <div className="mt-4">
                   <ReportDownload file={report.download} />
                 </div>
-                <p className="mt-3 text-sm break-all text-ink-muted">{report.download.name}</p>
+                <p className="mt-3 text-sm break-all text-muted">{report.download.name}</p>
               </div>
             ) : null}
             {report.images.length > 0 ? (
               <section aria-labelledby="infographics-heading">
-                <h2 id="infographics-heading" className="text-2xl font-bold text-green-900">
+                <h2 id="infographics-heading" className="text-2xl font-bold text-heading">
                   Infographics
                 </h2>
                 <div className="mt-4">
@@ -104,8 +105,8 @@ export default async function ReportView({ params }: Props) {
               </dl>
             </Panel>
           </aside>
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }

@@ -11,20 +11,20 @@ import { safeHref } from '@/lib/safe-href'
 // is the green box of the NERC story (D-069). A link is kept only if it is a page of this site, an
 // https address, or an email or phone link; anything else (for example `javascript:`) shows as text.
 
-const linkClasses = 'font-semibold text-green-700 underline underline-offset-4'
+const linkClasses = 'font-semibold text-accent underline underline-offset-4'
 
 type Highlights = { intro: string; items: { term: string; text: string; id?: string }[] }
 
 function KeyPoints({ intro, items }: Highlights) {
   return (
-    <div className="rounded-lg border-l-4 border-gold-400 bg-green-50 p-5 sm:p-6">
-      <p className="font-semibold text-green-900">{intro}</p>
+    <div className="rounded-2xl rounded-br-sm border-l-4 border-gold-400 bg-surface-raised p-5 sm:p-6">
+      <p className="font-semibold text-heading">{intro}</p>
       <ul className="mt-4 space-y-4">
         {items.map((item) => (
           <li key={item.id ?? item.term} className="flex gap-3">
-            <Icon name="bolt" className="mt-1.5 size-4 shrink-0 text-green-700" fill="currentColor" />
+            <Icon name="bolt" className="mt-1.5 size-4 shrink-0 text-accent" fill="currentColor" />
             <span>
-              <strong className="font-semibold text-green-900">{item.term}:</strong> {item.text}
+              <strong className="font-semibold text-heading">{item.term}:</strong> {item.text}
             </span>
           </li>
         ))}
@@ -37,17 +37,17 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
   heading: ({ node, nodesToJSX }) => {
     const children = nodesToJSX({ nodes: node.children })
-    if (node.tag === 'h3' || node.tag === 'h4') return <h3 className="text-lg font-bold text-green-900 sm:text-xl">{children}</h3>
+    if (node.tag === 'h3' || node.tag === 'h4') return <h3 className="text-lg font-bold text-heading sm:text-xl">{children}</h3>
     // The id lets an "On this page" list link here (outlineOf, D-101).
     const id = headingId(plainText(node)) || undefined
-    return <h2 id={id} className="scroll-mt-6 pt-4 text-xl font-bold text-green-900 first:pt-0 sm:text-2xl">{children}</h2>
+    return <h2 id={id} className="scroll-mt-6 pt-4 text-xl font-bold text-heading first:pt-0 sm:text-2xl">{children}</h2>
   },
   list: ({ node, nodesToJSX }) => {
     const children = nodesToJSX({ nodes: node.children })
     return node.tag === 'ol' ? (
-      <ol className="list-decimal space-y-2 pl-6 marker:text-green-700">{children}</ol>
+      <ol className="list-decimal space-y-2 pl-6 marker:text-accent">{children}</ol>
     ) : (
-      <ul className="list-disc space-y-2 pl-6 marker:text-green-700">{children}</ul>
+      <ul className="list-disc space-y-2 pl-6 marker:text-accent">{children}</ul>
     )
   },
   link: ({ node, nodesToJSX }) => {

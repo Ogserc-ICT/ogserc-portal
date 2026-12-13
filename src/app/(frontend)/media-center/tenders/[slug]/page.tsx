@@ -4,8 +4,9 @@ import type { ReactNode } from 'react'
 
 import { RichText } from '@/components/content/RichText'
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody } from '@/components/layout/SectionBody'
+import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { Badge } from '@/components/ui/Badge'
-import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
 import { downloadsOf } from '@/lib/cms/files'
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-ink-muted">{label}</dt>
+      <dt className="text-muted">{label}</dt>
       <dd className="min-w-0 text-right font-semibold break-words">{children}</dd>
     </div>
   )
@@ -66,9 +67,9 @@ export default async function TenderPage({ params }: Props) {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <article aria-labelledby="tender-title" className="min-w-0 rounded-lg border border-line bg-white p-5 text-lg leading-relaxed sm:p-8">
+      <SectionBody nav={<MediaCenterNav currentPath={routes.tenders.path} />}>
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
+          <article aria-labelledby="tender-title" className="min-w-0 rounded-3xl rounded-br-md border border-edge bg-surface p-5 text-lg leading-relaxed sm:p-8">
             <RichText data={tender.body} className="space-y-4" />
           </article>
 
@@ -98,12 +99,12 @@ export default async function TenderPage({ params }: Props) {
                       <a
                         href={file.href}
                         download
-                        className="inline-flex min-h-11 items-start gap-2 text-sm font-semibold break-all text-green-700 underline underline-offset-4 hover:text-green-900"
+                        className="inline-flex min-h-11 items-start gap-2 text-sm font-semibold break-all text-accent underline underline-offset-4 hover:text-heading"
                       >
                         <Icon name="download" className="mt-0.5 size-4 shrink-0" />
                         <span>
                           <span className="sr-only">Download </span>
-                          {file.name} <span className="font-normal text-ink-muted">({file.summary})</span>
+                          {file.name} <span className="font-normal text-muted">({file.summary})</span>
                         </span>
                       </a>
                     </li>
@@ -116,7 +117,7 @@ export default async function TenderPage({ params }: Props) {
               <Panel id="tender-questions" title="Questions?">
                 <a
                   href={`mailto:${tender.enquiries}`}
-                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold break-all text-green-700 underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold break-all text-accent underline underline-offset-4"
                 >
                   <Icon name="mail" className="size-4 shrink-0" />
                   {tender.enquiries}
@@ -124,8 +125,8 @@ export default async function TenderPage({ params }: Props) {
               </Panel>
             ) : null}
           </aside>
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }

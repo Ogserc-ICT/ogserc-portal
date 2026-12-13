@@ -19,7 +19,10 @@ test.describe('News story', () => {
       'datetime',
       '2026-11-13',
     )
-    await expect(story.getByRole('img', { name: /in front of the NERC logo/ })).toBeVisible()
+    const lead = story.getByRole('img', { name: /in front of the NERC logo/ })
+    await expect(lead).toBeVisible()
+    // Loaded, not only laid out: the lead photo is the page's largest image (D-143).
+    await expect.poll(() => lead.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
     await expect(story).toContainText('Engr. Jide Onakoya')
     await expect(story).toContainText('Dr. Musiliu Oseni')
     await expect(story.getByRole('listitem').filter({ hasText: 'Capacity building:' })).toHaveCount(

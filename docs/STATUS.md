@@ -242,11 +242,15 @@ Updated 2026-12-13. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   Licensing & Registration with the operator registration guide (plain links, `?activity=`), the licence register,
   verification, profiles and registered operators, in both themes. The About cards are the CMS's "What we do" items, and
   the pack shows the notice's accounts with no fee split (owner, 2026-12-13).
+- D-142 merged and deployed (PR #127, `6c29262`), checked live: axe clean and no sideways scrolling at 1440 and 360 on
+  12 pages; the registration guide lists 11 activities and the REG-01C pack downloads its Word form.
+- Redesign slice 7, Media Center and Resources (D-143): branch `feat/redesign-media-resources`. No migration. Section
+  menus on every Media Center and Resources page, News and Notices kept as cards (owner, 2026-12-13), theme roles.
 - The Figma MCP server is connected in Claude Code at user scope (owner signed in). Figma exports stay outside the repo.
 - PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
   number before it merges.
 
 ## Exact next step
-The owner merges and deploys D-142 (branch `feat/redesign-about-licensing`, no migration); then slice 7: Media Center and
-Resources (D-128). OGSERC's review of the homepage is still to come. Step 11 slice 5 (accessibility pass) follows the
-redesign. The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).
+The owner merges and deploys D-143 (branch `feat/redesign-media-resources`, no migration); then slice 8: everything else
+(D-128): Contact, legal pages, Consumer Complaint, search results, FAQs and the 404 page. OGSERC's review of the homepage
+is still to come. The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).

@@ -55,6 +55,7 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
    Done in D-142: the shared section navigation, the registration guide's pack on plain links, and every page on the
    theme roles. The About cards are the CMS's "What we do" items; no fee split is shown (owner).
 7. **Media Center and Resources.** News, public notices, tenders, events, galleries, downloads and reports.
+   Done in D-143: the section menus, cards kept for News and Notices (owner), and every page on the theme roles.
 8. **Everything else.** Contact, Privacy Policy, Terms of Service, the Consumer Complaint page, search results, FAQs and
    the 404 page. Pages the design does not draw (search results, 404, tenders, events, galleries) follow the same parts,
    with screenshots for the owner.
