@@ -13,19 +13,19 @@ export function BankAccounts({ accounts }: { accounts: BankAccount[] }) {
       {accounts.map((account) => (
         <li
           key={account.accountNumber}
-          className="rounded-lg border border-line border-l-4 border-l-gold-400 bg-white p-5"
+          className="rounded-2xl rounded-br-sm border border-edge border-l-4 border-l-gold-400 bg-surface p-5 text-body"
         >
           <dl className="space-y-3">
             <Row label="Account name">
-              <span className="font-bold text-green-900">{account.accountName}</span>
+              <span className="font-bold text-heading">{account.accountName}</span>
             </Row>
             <Row label="Account number">
-              <span className="text-2xl font-bold tracking-wider text-green-900 tabular-nums">
+              <span className="text-2xl font-bold tracking-wider text-heading tabular-nums">
                 {account.accountNumber}
               </span>
             </Row>
             <Row label="Bank">
-              <span className="text-lg font-bold text-green-900">{account.bank}</span>
+              <span className="text-lg font-bold text-heading">{account.bank}</span>
             </Row>
             <Row label="Payment description">{account.description}</Row>
             <Row label="Amount">{account.amount}</Row>
@@ -39,7 +39,7 @@ export function BankAccounts({ accounts }: { accounts: BankAccount[] }) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       <dd className="break-words">{children}</dd>
     </div>
   )

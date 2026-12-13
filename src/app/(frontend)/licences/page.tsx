@@ -43,22 +43,22 @@ export default async function LicencesPage({ searchParams }: Props) {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
+      <div className="bg-page py-8 text-body sm:py-12">
         <Container className="space-y-6">
           <VerifyPrompt />
           {entries.length === 0 ? (
-            <p className="rounded-lg border border-line bg-white p-6">No licences, permits or registrations have been published yet.</p>
+            <p className="rounded-3xl rounded-br-md border border-edge bg-surface p-6">No licences, permits or registrations have been published yet.</p>
           ) : (
             <>
               <FilterForm filters={filters} categories={categories} />
               <section aria-labelledby="results-title" className="space-y-4">
-                <h2 id="results-title" className="text-xl font-bold text-green-900">
+                <h2 id="results-title" className="text-xl font-bold text-heading">
                   {isFiltered(filters) ? `${count} ${results.length === 1 ? 'matches' : 'match'} your search` : `All entries: ${count}`}
                 </h2>
                 {results.length > 0 ? (
                   <RegisterResults entries={results} today={today} />
                 ) : (
-                  <p className="rounded-lg border border-line bg-white p-6">
+                  <p className="rounded-3xl rounded-br-md border border-edge bg-surface p-6">
                     No entries match. Check the spelling, try part of the name or number, or clear the search.
                   </p>
                 )}
@@ -73,10 +73,10 @@ export default async function LicencesPage({ searchParams }: Props) {
 
 function VerifyPrompt() {
   return (
-    <div className="flex flex-col gap-4 rounded-lg border-2 border-green-700 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+    <div className="flex flex-col gap-4 rounded-3xl rounded-br-md border-2 border-accent bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div>
-        <h2 className="text-lg font-bold text-green-900">Checking a licence number?</h2>
-        <p className="mt-1 text-ink-muted">Enter the number to see whether it is valid today, and who holds it.</p>
+        <h2 className="text-lg font-bold text-heading">Checking a licence number?</h2>
+        <p className="mt-1 text-muted">Enter the number to see whether it is valid today, and who holds it.</p>
       </div>
       <Link href={routes.licenceVerification.path} className={buttonClasses('primary')}>
         {routes.licenceVerification.label}
@@ -104,8 +104,8 @@ function FilterSelect({ id, label, value, options, anyLabel }: { id: string; lab
 
 function FilterForm({ filters, categories }: { filters: RegisterFilters; categories: LicenceCategoryOption[] }) {
   return (
-    <form method="get" action={PATH} role="search" aria-labelledby="filter-title" className="rounded-lg border border-line bg-white p-5 sm:p-6">
-      <h2 id="filter-title" className="text-lg font-bold text-green-900">
+    <form method="get" action={PATH} role="search" aria-labelledby="filter-title" className="rounded-3xl rounded-br-md border border-edge bg-surface p-5 sm:p-6">
+      <h2 id="filter-title" className="text-lg font-bold text-heading">
         Search the register
       </h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -129,7 +129,7 @@ function FilterForm({ filters, categories }: { filters: RegisterFilters; categor
           Search
         </button>
         {isFiltered(filters) ? (
-          <Link href={PATH} className="inline-flex min-h-11 items-center px-3 font-semibold text-green-700 underline underline-offset-4">
+          <Link href={PATH} className="inline-flex min-h-11 items-center px-3 font-semibold text-accent underline underline-offset-4">
             Clear search
           </Link>
         ) : null}

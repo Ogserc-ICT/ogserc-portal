@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-const linkClass = 'font-semibold text-green-700 underline underline-offset-4 hover:text-green-900'
+const linkClass = 'font-semibold text-accent underline underline-offset-4 hover:text-heading'
 
 export default async function LicenceePage({ params }: Props) {
   const profile = await load(params)
@@ -48,18 +48,18 @@ export default async function LicenceePage({ params }: Props) {
         {profile.shortName ? <p className="mt-4 text-lg text-body">{profile.shortName}</p> : null}
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
+      <div className="bg-page py-8 text-body sm:py-12">
         <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0 space-y-8">
             <Section id="authorisations" title="Licences, permits and registrations">
               {profile.authorisations.length === 0 ? (
-                <p className="rounded-lg border border-line bg-white p-6">None has been published yet.</p>
+                <p className="rounded-3xl rounded-br-md border border-edge bg-surface p-6">None has been published yet.</p>
               ) : (
                 <ul className="space-y-4">
                   {profile.authorisations.map((entry) => (
                     <li key={entry.key}>
-                      <article aria-label={`${typeText(entry)}, ${entry.number}`} className="rounded-lg border border-line bg-white p-5 sm:p-6">
-                        <h3 className="mb-3 text-lg font-bold text-green-900">{typeText(entry)}</h3>
+                      <article aria-label={`${typeText(entry)}, ${entry.number}`} className="rounded-3xl rounded-br-md border border-edge bg-surface p-5 sm:p-6">
+                        <h3 className="mb-3 text-lg font-bold text-heading">{typeText(entry)}</h3>
                         <AuthorisationFacts entry={entry} today={today} />
                       </article>
                     </li>
@@ -69,7 +69,7 @@ export default async function LicenceePage({ params }: Props) {
             </Section>
             {profile.serviceArea ? (
               <Section id="service-area" title="Service area">
-                <p className="whitespace-pre-line rounded-lg border border-line bg-white p-5 sm:p-6">{profile.serviceArea}</p>
+                <p className="whitespace-pre-line rounded-3xl rounded-br-md border border-edge bg-surface p-5 sm:p-6">{profile.serviceArea}</p>
               </Section>
             ) : null}
             {profile.orders.length > 0 ? <DocumentList id="related-orders" title="Related orders" documents={profile.orders} /> : null}
@@ -77,11 +77,11 @@ export default async function LicenceePage({ params }: Props) {
           </div>
 
           {profile.logo || contact ? (
-            <aside aria-labelledby="contact-title" className="h-fit space-y-4 rounded-lg border border-line bg-white p-5 sm:p-6">
+            <aside aria-labelledby="contact-title" className="h-fit space-y-4 rounded-3xl rounded-br-md border border-edge bg-surface p-5 sm:p-6">
               {profile.logo ? (
                 <Image src={profile.logo.image} alt={profile.logo.alt || `${profile.name} logo`} sizes="18rem" className="h-auto max-h-32 w-auto" />
               ) : null}
-              <h2 id="contact-title" className="text-lg font-bold text-green-900">
+              <h2 id="contact-title" className="text-lg font-bold text-heading">
                 Contact
               </h2>
               {contact ? (
@@ -111,7 +111,7 @@ export default async function LicenceePage({ params }: Props) {
                   ) : null}
                 </dl>
               ) : (
-                <p className="text-ink-muted">No contact details have been published.</p>
+                <p className="text-muted">No contact details have been published.</p>
               )}
             </aside>
           ) : null}
@@ -124,7 +124,7 @@ export default async function LicenceePage({ params }: Props) {
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-4">
-      <h2 id={id} className="text-2xl font-bold text-green-900">
+      <h2 id={id} className="text-2xl font-bold text-heading">
         {title}
       </h2>
       {children}
@@ -135,7 +135,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function ContactItem({ term, children }: { term: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-sm font-semibold text-ink-muted">{term}</dt>
+      <dt className="text-sm font-semibold text-muted">{term}</dt>
       <dd>{children}</dd>
     </div>
   )
@@ -144,13 +144,13 @@ function ContactItem({ term, children }: { term: string; children: ReactNode }) 
 function DocumentList({ id, title, documents }: { id: string; title: string; documents: LinkedDocument[] }) {
   return (
     <Section id={id} title={title}>
-      <ul className="divide-y divide-line rounded-lg border border-line bg-white">
+      <ul className="divide-y divide-edge rounded-3xl rounded-br-md border border-edge bg-surface">
         {documents.map((doc) => (
           <li key={doc.href} className="p-5">
             <Link href={doc.href} className={linkClass}>
               {doc.reference ? `${doc.reference}: ${doc.title}` : doc.title}
             </Link>
-            {doc.status ? <span className="ml-2 text-sm text-ink-muted">({doc.status})</span> : null}
+            {doc.status ? <span className="ml-2 text-sm text-muted">({doc.status})</span> : null}
           </li>
         ))}
       </ul>

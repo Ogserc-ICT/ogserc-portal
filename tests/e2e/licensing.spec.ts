@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-// The Licensing & Registration page (FR-LICP-01 to FR-LICP-05, D-110). The Registration category and
+// The Licensing & Registration page (FR-LICP-01 to FR-LICP-06, D-110, D-142). The Registration category and
 // its details come from migrations (D-108, D-110), word for word from the Registration Form Selection
 // Guide.
 
@@ -9,7 +9,9 @@ const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const PAGE = '/mandate/licensing-and-registration'
 const REGISTRATION = `${PAGE}/registration`
 
-for (const path of [PAGE, REGISTRATION]) {
+const PACK = `${PAGE}?activity=reg-01c#register`
+
+for (const path of [PAGE, REGISTRATION, PACK]) {
   for (const width of [360, 1280]) {
     test(`${path} at ${width}px: no WCAG 2.1 AA violations and no sideways scrolling`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
@@ -74,4 +76,50 @@ test('the Mandate menu links to the page', async ({ page }) => {
   await page.goto('/')
   // The menu is closed until opened, so check the address only.
   await expect(page.locator(`header a[href="${PAGE}"]`).first()).toHaveAttribute('href', PAGE)
+})
+
+test.describe('Operator registration guide, with plain links (FR-LICP-06, D-128)', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('lists the activities A to K from the registration forms, each with its fee', async ({ page }) => {
+    await page.goto(PAGE)
+    const guide = page.getByRole('region', { name: 'Which best describes you?' })
+    const activities = guide.getByRole('list', { name: 'Activities' }).getByRole('link')
+    await expect(activities).toHaveCount(11)
+    const c = activities.nth(2)
+    await expect(c).toHaveAccessibleName(/^Category C: .*, fee ₦500,000$/)
+    await expect(c).toHaveAttribute('href', `${PAGE}?activity=reg-01c#register`)
+    await expect(guide.locator('[aria-current="step"]')).toContainText('Choose')
+    await expect(guide).toContainText('Rules for choosing')
+  })
+
+  test('choosing an activity shows its pack: form, fee and accounts, and how to submit', async ({ page }) => {
+    await page.goto(PAGE)
+    await page.getByRole('list', { name: 'Activities' }).getByRole('link').nth(2).click()
+    await expect(page).toHaveURL(/\?activity=reg-01c#register$/)
+    const pack = page.getByRole('region', { name: 'Your registration pack' })
+    await expect(pack).toContainText('Category C')
+    await expect(pack.getByRole('link', { name: /^Download REG-01C \(/ })).toHaveAttribute('href', /REG-01C/)
+    await expect(pack.getByRole('heading', { name: 'Step 2: Pay ₦500,000' })).toBeVisible()
+    await expect(pack.getByRole('heading', { name: 'Step 3: Submit your form' })).toBeVisible()
+    await expect(pack).toContainText('registration@ogserc.org.ng')
+    await expect(pack.locator('[aria-current="step"]')).toContainText('Download and pay')
+
+    await pack.getByRole('link', { name: 'Change activity' }).click()
+    await expect(page).toHaveURL(new RegExp(`${PAGE}#register$`))
+    await expect(page.getByRole('region', { name: 'Which best describes you?' })).toBeVisible()
+  })
+
+  test('an unknown activity shows the list', async ({ page }) => {
+    await page.goto(`${PAGE}?activity=no-such-form`)
+    await expect(page.getByRole('region', { name: 'Which best describes you?' })).toBeVisible()
+  })
+
+  test('the category page keeps the guide on its own address', async ({ page }) => {
+    await page.goto(REGISTRATION)
+    await expect(page.getByRole('list', { name: 'Activities' }).getByRole('link').first()).toHaveAttribute(
+      'href',
+      `${REGISTRATION}?activity=reg-01a#register`,
+    )
+  })
 })
