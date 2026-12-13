@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 
 import { PageBand } from '@/components/layout/PageBand'
+import { SectionBody, cardClasses } from '@/components/layout/SectionBody'
 import { SearchForm } from '@/components/search/SearchForm'
-import { Container } from '@/components/ui/Container'
 import { formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
 import { MIN_QUERY_CHARS, SEARCH_PATH, highlightParts, parseQuery, suggestSpelling } from '@/lib/search/query-text'
@@ -47,14 +47,14 @@ export default async function SearchPage({ searchParams }: Props) {
         </p>
       </PageBand>
 
-      <div className="bg-green-50 py-10 sm:py-14">
-        <Container className="max-w-4xl space-y-8">
-          <div className="rounded-lg border border-line bg-white p-5 sm:p-6">
+      <SectionBody nav={null}>
+        <div className="max-w-4xl space-y-8">
+          <div className={`${cardClasses} p-5 sm:p-6`}>
             <SearchForm id="search-page-q" label="Search for" value={query.text} />
           </div>
           <Outcome query={query} results={results} didYouMean={didYouMean} />
-        </Container>
-      </div>
+        </div>
+      </SectionBody>
     </>
   )
 }
@@ -73,13 +73,13 @@ function Outcome({ query, results, didYouMean }: OutcomeProps) {
         {didYouMean ? (
           <p className="text-lg">
             Did you mean{' '}
-            <Link href={`${SEARCH_PATH}?q=${encodeURIComponent(didYouMean.text)}`} className="font-semibold text-green-700 underline underline-offset-4 hover:text-green-900">
+            <Link href={`${SEARCH_PATH}?q=${encodeURIComponent(didYouMean.text)}`} className="font-semibold text-accent underline underline-offset-4">
               {didYouMean.text}
             </Link>
             ? ({didYouMean.count === 1 ? '1 result' : `${didYouMean.count} results`})
           </p>
         ) : null}
-        <p>Check the spelling, use fewer or shorter words, or browse the <Link href={routes.regulatoryInstruments.path} className="font-semibold text-green-700 underline underline-offset-4">Regulatory Instruments</Link> and <Link href={routes.news.path} className="font-semibold text-green-700 underline underline-offset-4">News</Link>.</p>
+        <p>Check the spelling, use fewer or shorter words, or browse the <Link href={routes.regulatoryInstruments.path} className="font-semibold text-accent underline underline-offset-4">Regulatory Instruments</Link> and <Link href={routes.news.path} className="font-semibold text-accent underline underline-offset-4">News</Link>.</p>
       </div>
     )
   }
@@ -98,7 +98,7 @@ function Outcome({ query, results, didYouMean }: OutcomeProps) {
           <ul className="flex flex-wrap gap-2">
             {groups.map((group) => (
               <li key={group.kind}>
-                <a href={`#results-${group.kind}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 font-semibold text-green-700 hover:border-green-500">
+                <a href={`#results-${group.kind}`} className="inline-flex min-h-11 items-center rounded-full border border-edge bg-surface px-4 font-semibold text-accent hover:border-accent">
                   {group.label} ({group.results.length})
                 </a>
               </li>
@@ -116,19 +116,19 @@ function Outcome({ query, results, didYouMean }: OutcomeProps) {
 function Group({ group }: { group: ResultGroup }) {
   return (
     <section aria-labelledby={`results-${group.kind}`}>
-      <h2 id={`results-${group.kind}`} className="scroll-mt-6 text-2xl font-bold text-green-900">
-        {group.label} <span className="text-lg font-semibold text-ink-muted">({group.results.length})</span>
+      <h2 id={`results-${group.kind}`} className="scroll-mt-28 text-2xl font-bold text-heading">
+        {group.label} <span className="text-lg font-semibold text-muted">({group.results.length})</span>
       </h2>
       <ul className="mt-4 space-y-4">
         {group.results.map((result) => (
-          <li key={result.key} className="rounded-lg border border-line bg-white p-5">
+          <li key={result.key} className={`${cardClasses} p-5`}>
             <h3 className="text-lg font-bold">
-              <Link href={result.path} className="text-green-700 underline-offset-4 hover:text-green-900 hover:underline">
+              <Link href={result.path} className="text-accent underline-offset-4 hover:underline">
                 {result.title}
               </Link>
             </h3>
             {result.date ? (
-              <p className="mt-1 text-sm text-ink-muted">
+              <p className="mt-1 text-sm text-muted">
                 <time dateTime={result.date}>{formatDate(result.date)}</time>
               </p>
             ) : null}
@@ -136,7 +136,7 @@ function Group({ group }: { group: ResultGroup }) {
               <p className="mt-2 leading-relaxed">
                 {highlightParts(result.excerpt).map((part, index) =>
                   part.match ? (
-                    <mark key={index} className="rounded-sm bg-gold-400/50 px-0.5 font-semibold text-ink">
+                    <mark key={index} className="rounded-sm bg-gold-400 px-0.5 font-semibold text-green-900">
                       {part.text}
                     </mark>
                   ) : (
@@ -153,5 +153,5 @@ function Group({ group }: { group: ResultGroup }) {
 }
 
 function Message({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border border-line bg-white p-5 text-lg">{children}</p>
+  return <p className={`${cardClasses} p-5 text-lg`}>{children}</p>
 }

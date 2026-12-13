@@ -696,8 +696,8 @@ html:has(.lightbox[open]) .back-to-top {
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 9999px;
-  background-color: var(--color-green-700);
-  color: var(--color-white);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
   font-weight: 700;
   line-height: 1;
 }
@@ -709,5 +709,5 @@ html:has(.lightbox[open]) .back-to-top {
   top: 2.5rem;
   bottom: 0;
   width: 2px;
-  background-color: var(--color-line);
+  background-color: var(--color-edge);
 }

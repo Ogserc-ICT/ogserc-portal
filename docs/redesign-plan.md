@@ -59,6 +59,8 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
 8. **Everything else.** Contact, Privacy Policy, Terms of Service, the Consumer Complaint page, search results, FAQs and
    the 404 page. Pages the design does not draw (search results, 404, tenders, events, galleries) follow the same parts,
    with screenshots for the owner.
+   Done in D-144: our own 404 page, Contact's details beside its seven-field form, Consumer Complaint kept as an
+   information page (the frame's form is Phase 2; owner), and every page on the theme roles.
 9. **Motion and checks.** Scroll reveals, hover and focus effects (D-128), then page weight and JavaScript measured
    against D-127, and contrast checked in both themes. Turn dark mode on (`DARK_THEME_LIVE = true`, D-135).
 
