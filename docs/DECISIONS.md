@@ -2571,7 +2571,8 @@ others, with every picture fitting its frame. The live check also found the page
 - **Dark by default.** The server renders `<html data-theme="dark">`, so the site is dark with or without JavaScript and
   on any device; the theme script applies a saved "light" before the first paint. This replaces D-129's "follow the
   device". The `theme-auto` styles stay in `globals.css` but nothing uses them; the flag `DARK_THEME_LIVE` still turns
-  the whole theme off.
+  the whole theme off. On the 404 page React renders `<html>` again in the browser, which put back
+  the server's dark; the header switch now applies a saved choice once more after it mounts.
 - **Switch in the header bar at every width**, just before the Menu button on phones and tablets (44px target, same
   row) and at the end of the bar from 1024px, as before. It leaves the phone menu, whose last control is the email
   address again (D-137). Below 360px the Menu button shows only its icon (its name stays "Menu" for screen
