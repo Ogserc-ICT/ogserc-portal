@@ -251,7 +251,8 @@
   }
 
   body {
-    @apply bg-white font-sans text-ink antialiased;
+    /* The theme's page and text colours (D-146): the body showed white under dark pages. */
+    @apply bg-page font-sans text-body antialiased;
   }
 
   /* Visible focus everywhere: the focus role (darkest green in light, gold in dark), gold inside .on-dark areas. */

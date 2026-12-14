@@ -5,11 +5,9 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 
 import { PanelLink } from '@/components/layout/menu-parts'
 import { Pylon } from '@/components/layout/Pylon'
-import { ThemeSwitch } from '@/components/layout/ThemeSwitch'
 import { Icon } from '@/components/ui/Icon'
 import { trapTab } from '@/components/ui/trap-tab'
 import type { MenuEntry, ResolvedLink } from '@/lib/navigation'
-import { DARK_THEME_LIVE } from '@/lib/theme'
 
 /**
  * Below lg: a gold Menu button that opens the design's full-screen menu, sliding down from the top
@@ -79,10 +77,11 @@ export function MobileMenu({
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={show}
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-500 bg-gold-400 px-4 font-bold text-green-900 hover:bg-gold-500"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-gold-500 bg-gold-400 px-3 font-bold text-green-900 hover:bg-gold-500 min-[360px]:px-4"
       >
         <Icon name="menu" className="size-5" />
-        Menu
+        {/* Below 360px the word is for screen readers only, so the theme switch fits beside it (D-146). */}
+        <span className="max-[359px]:sr-only">Menu</span>
       </button>
 
       <dialog
@@ -163,7 +162,6 @@ export function MobileMenu({
             <a href={`mailto:${contact.email}`} className="mt-1 font-semibold text-accent underline-offset-4 hover:underline">
               {contact.email}
             </a>
-            {DARK_THEME_LIVE ? <ThemeSwitch className="mt-6 border border-control text-heading" /> : null}
           </div>
         </div>
       </dialog>

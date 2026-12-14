@@ -1,9 +1,9 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 import { Icon } from '@/components/ui/Icon'
-import { THEME_STORAGE_KEY, type Theme } from '@/lib/theme'
+import { isTheme, THEME_STORAGE_KEY, type Theme } from '@/lib/theme'
 
 const noSubscription = () => () => {}
 
@@ -18,13 +18,27 @@ function currentTheme(): Theme {
     : 'light'
 }
 
+/**
+ * The theme script applies a saved choice before the first paint, but where React renders <html>
+ * again in the browser (the 404 page does) it puts back the server's data-theme="dark". Applying
+ * the saved choice once more after mounting keeps a visitor's "light" on every page (D-146).
+ */
+function reapplySavedTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY)
+    if (isTheme(saved)) document.documentElement.setAttribute('data-theme', saved)
+  } catch {
+    // Storage blocked: nothing saved to apply.
+  }
+}
+
 function switchTheme() {
   const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark'
   document.documentElement.setAttribute('data-theme', next)
   try {
     localStorage.setItem(THEME_STORAGE_KEY, next)
   } catch {
-    // Storage blocked: the choice holds for this page only, then the device setting applies again.
+    // Storage blocked: the choice holds for this page only, then the default (dark) applies again.
   }
 }
 
@@ -32,7 +46,7 @@ function switchTheme() {
  * Light/dark switch (FR-WEB-14, D-129). Its icon and accessible name come from CSS (.theme-when-*
  * in globals.css), so they always match the theme in force, with no flash and nothing to hydrate.
  * It needs JavaScript to work, so it renders only in the browser; without JavaScript the site
- * follows the device setting. The empty placeholder keeps its 44×44px space, so nothing shifts.
+ * is dark (D-146). The empty placeholder keeps its 44×44px space, so nothing shifts.
  */
 export function ThemeSwitch({ className = '' }: { className?: string }) {
   const inBrowser = useSyncExternalStore(
@@ -40,6 +54,7 @@ export function ThemeSwitch({ className = '' }: { className?: string }) {
     () => true,
     () => false,
   )
+  useEffect(reapplySavedTheme, [])
 
   if (!inBrowser) return <span aria-hidden="true" className={`inline-block size-11 ${className}`} />
 

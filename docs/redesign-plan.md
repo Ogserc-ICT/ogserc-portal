@@ -65,6 +65,8 @@ Not used: the page "FINAL · Bold Energy website", the frames `A · Home` and `C
    against D-127, and contrast checked in both themes. Turn dark mode on (`DARK_THEME_LIVE = true`, D-135).
    Done in D-145: the reveal on every page, the hero rising without a fade (owner), the spec's hover effects, reduced
    motion kept still (D-039), and dark mode on.
+   Then D-146 (owner): dark by default for every visitor, the switch beside Menu, Quick services stacked on phones and
+   equal Latest updates cards.
 
 ## Every slice
 - Screenshots of our page beside the Figma frame, at 390px and 1440px, in both themes. The owner reviews them in the PR.
