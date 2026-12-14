@@ -263,6 +263,16 @@
   body {
     /* The theme's page and text colours (D-146): the body showed white under dark pages. */
     @apply bg-page font-sans text-body antialiased;
+    /* A word too long for its line (a long email address, or "Stakeholders" in large text on a
+       phone) breaks instead of pushing the page sideways (WCAG 1.4.4 and 1.4.10, D-148). */
+    overflow-wrap: break-word;
+  }
+
+  /* A grid with no column template (most lists below their first breakpoint) gets one column that may
+     shrink below its longest word, so that word wraps instead of widening the page in large text
+     (D-148). Any grid-cols-* class overrides it: utilities outrank this base layer. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Visible focus everywhere: the focus role (darkest green in light, gold in dark), gold inside .on-dark areas. */

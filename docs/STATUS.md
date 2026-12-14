@@ -29,11 +29,10 @@ Updated 2026-12-14. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 - The server needs outbound HTTPS to `api.pwnedpasswords.com` for the breach check (D-053); if blocked it is skipped with a
   warning in the app log.
 
-## Remaining Step 3 plan commits
-6. Re-test Strict cookies with 2FA in a real browser at the first deploy (D-052).
-7. No email (D-085): branch `feat/step-3-no-email`; forgotten passwords are reset by an administrator (RUNBOOK 4.3).
-8. Auth e2e tests.
-9. Docs.
+## Step 3 follow-ups
+- Step 3's plan commits are all merged: no email (D-085, PR #59), two-factor reset (PR #57), and the auth tests
+  (`tests/e2e-db/two-factor*.spec.ts`, `password-policy.spec.ts`). Still worth a manual look: Strict cookies with
+  two-factor sign-in in a real browser (D-052).
 
 ## Waiting on the owner
 - How the admin panel shows the last-administrator 409 (for example demoting the last administrator from the edit screen): not
@@ -271,8 +270,15 @@ Updated 2026-12-14. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   before Menu and not in the phone menu; a saved light holds on the 404 page; no overflow at 320px.
 - D-147 (branch `feat/dark-hero-bands`, no migration): in light, the header, the homepage hero and every title band
   stay dark (owner, 2026-12-14); plain CSS moved to the `--theme-*` variables so scoped themes work.
+- D-147 merged and deployed (PR #132, `8c506c3`), checked live 2026-12-14: 10 pages in light and dark at 1440 and
+  360px axe clean with no sideways scrolling; header, hero and band veils dark in light; the splash dark with one logo
+  request.
+- Step 11 slice 5, accessibility pass (D-148): branch `feat/step-11-accessibility`. No migration. Audit and phone
+  screen-reader script in `docs/accessibility-review.md`; the header fits phones set to larger text, long words wrap,
+  the 404 keeps its title, the PDF preview shows a focus ring; new `tests/e2e/accessibility.spec.ts`.
 
 ## Exact next step
-The owner merges and deploys D-147 (no migration), then a live check in light. Next is Step 11's slice 5, the
-accessibility pass (`docs/step-11-plan.md`; plan proposed 2026-12-14, screen-reader check on the owner's phone still to
-agree). OGSERC's review of the homepage is still to come.
+The owner merges and deploys D-148 (no migration), then runs the phone screen-reader script in
+`docs/accessibility-review.md` and reports what was heard. That completes Step 11. Next is Step 12
+(`docs/step-12-plan.md`, still a draft: propose it first). After 16 December: untick Site Settings > "Show only the first
+slide" and delete the meeting slide. OGSERC's review of the homepage is still to come.
