@@ -179,9 +179,17 @@ test.describe('Homepage', () => {
     for (const n of [3, 4, 5]) await expect(cards.nth(n).locator('img')).toHaveCount(0)
     const frames = await cards.evaluateAll((els) =>
       els.slice(0, 3).map((el) => {
-        const frame = el.querySelector('img:not([aria-hidden])')!.parentElement!.getBoundingClientRect()
+        const frame = el
+          .querySelector('img:not([aria-hidden])')!
+          .parentElement!.getBoundingClientRect()
         const card = el.getBoundingClientRect()
-        return { w: frame.width, h: frame.height, cardW: card.width, cardH: card.height, top: card.top }
+        return {
+          w: frame.width,
+          h: frame.height,
+          cardW: card.width,
+          cardH: card.height,
+          top: card.top,
+        }
       }),
     )
     for (const f of frames) {
@@ -256,9 +264,12 @@ test.describe('Homepage', () => {
     for (const n of [0, 1, 2]) {
       // Let the scroll reveal's picture settle (D-145) finish before measuring.
       await cards.nth(n).scrollIntoViewIfNeeded()
-      await expect(
-        page.locator('section[aria-labelledby="latest-updates-heading"] :is(.reveal-pending, .reveal-in)'),
-      ).toHaveCount(0, { timeout: 10_000 })
+      await expect(cards.nth(n).locator('xpath=ancestor::li[1]')).not.toHaveClass(
+        /reveal-(pending|in)/,
+        {
+          timeout: 10_000,
+        },
+      )
       await page.evaluate(() =>
         Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
       )

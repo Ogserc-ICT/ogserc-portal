@@ -305,94 +305,98 @@ function ComponentSample({ theme }: { theme: 'light' | 'dark' }) {
 }
 
 export default function DesignSystemPage() {
+  // The review page shows the original light palette on white; its Themes panels show both themes.
+  // The site is dark by default (D-146), so the page fixes light here.
   return (
-    <Container className="space-y-16 py-8 sm:py-12">
-      <div>
-        <Breadcrumbs items={[{ label: 'Design system (review)' }]} />
-        <h1 className="mt-8 text-3xl font-bold text-green-900 sm:text-4xl">Design system</h1>
-        <p className="mt-3 max-w-2xl text-lg">
-          For OGSERC review. Colours, type, buttons, cards, badges, form controls and tables used
-          across the site.
-        </p>
-      </div>
-
-      <section aria-labelledby="ds-themes">
-        <SectionHeading id="ds-themes" title="Themes (redesign)" />
-        <p className="mb-4 max-w-3xl text-ink-muted">
-          The redesign&rsquo;s colours as roles, each with a light and a dark value (D-129). Pages
-          move onto them slice by slice; dark mode goes live for visitors when every page is done.
-          The two panels show both themes. The switch is the control visitors will use; until then
-          it only changes its own icon and name here.
-        </p>
-        <div className="mb-6 flex items-center gap-3">
-          <ThemeSwitch className="border border-line-strong text-green-900" />
-          <span className="text-sm text-ink-muted">Theme switch (try it, and with Tab)</span>
-        </div>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <ThemeSample theme="light" />
-          <ThemeSample theme="dark" />
-        </div>
-        <ul className="mt-6 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          {roles.map((r) => (
-            <li key={r.name}>
-              <span className="font-semibold text-green-900">{r.name}</span>: {r.use}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="ds-colours">
-        <SectionHeading id="ds-colours" title="Colours (current design)" />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {swatches.map((s) => (
-            <li key={s.name} className="overflow-hidden rounded-lg border border-line">
-              <div aria-hidden="true" className={`h-16 ${s.bg}`} />
-              <div className="space-y-1 p-4 text-sm">
-                <p className="text-base font-semibold text-green-900">{s.name}</p>
-                <p>{s.role}</p>
-                <p className="text-ink-muted">{s.ratio}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="ds-type">
-        <SectionHeading id="ds-type" title="Typography" />
-        <p className="mb-6 text-ink-muted">Public Sans, self-hosted. Body text 16px minimum.</p>
-        <div className="space-y-4">
-          <p className="text-4xl font-bold text-green-900 sm:text-5xl">Page title</p>
-          <p className="text-2xl font-bold text-green-900 sm:text-3xl">Section heading</p>
-          <p className="text-lg font-semibold text-green-900">Card title</p>
-          <p className="max-w-2xl">
-            Body text. The quick brown fox jumps over the lazy dog. Yoruba place names: Abẹokuta,
-            Ijẹbu-Ode, Ṣagamu, Ọta.
-          </p>
-          <p className="text-sm text-ink-muted">Secondary text, dates and captions.</p>
-          <p>
-            <Link href={PENDING_PATH} className="text-green-700 underline underline-offset-4">
-              An inline text link
-            </Link>
+    <div data-theme="light" className="bg-white text-ink">
+      <Container className="space-y-16 py-8 sm:py-12">
+        <div>
+          <Breadcrumbs items={[{ label: 'Design system (review)' }]} />
+          <h1 className="mt-8 text-3xl font-bold text-green-900 sm:text-4xl">Design system</h1>
+          <p className="mt-3 max-w-2xl text-lg">
+            For OGSERC review. Colours, type, buttons, cards, badges, form controls and tables used
+            across the site.
           </p>
         </div>
-      </section>
 
-      <section aria-labelledby="ds-components">
-        <SectionHeading id="ds-components" title="Components (redesign)" />
-        <p className="mb-6 max-w-3xl text-ink-muted">
-          Buttons, badges, cards, the document row, form fields, the data table, breadcrumbs and the
-          note box, the same markup in both themes (D-136). Press Tab to see focus outlines: darkest
-          green in the light theme, gold in the dark theme.
-        </p>
-        <div className="grid gap-6 xl:grid-cols-2">
-          <ComponentSample theme="light" />
-          <ComponentSample theme="dark" />
-        </div>
-        <div className="on-dark mt-6 flex flex-wrap gap-3 rounded-3xl rounded-br-md bg-green-900 p-6">
-          <Button>Primary on a dark band</Button>
-          <Button variant="outline-on-dark">Outline on a dark band</Button>
-        </div>
-      </section>
-    </Container>
+        <section aria-labelledby="ds-themes">
+          <SectionHeading id="ds-themes" title="Themes (redesign)" />
+          <p className="mb-4 max-w-3xl text-ink-muted">
+            The redesign&rsquo;s colours as roles, each with a light and a dark value (D-129). Pages
+            move onto them slice by slice; dark mode goes live for visitors when every page is done.
+            The two panels show both themes. The switch is the control visitors will use; until then
+            it only changes its own icon and name here.
+          </p>
+          <div className="mb-6 flex items-center gap-3">
+            <ThemeSwitch className="border border-line-strong text-green-900" />
+            <span className="text-sm text-ink-muted">Theme switch (try it, and with Tab)</span>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <ThemeSample theme="light" />
+            <ThemeSample theme="dark" />
+          </div>
+          <ul className="mt-6 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+            {roles.map((r) => (
+              <li key={r.name}>
+                <span className="font-semibold text-green-900">{r.name}</span>: {r.use}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="ds-colours">
+          <SectionHeading id="ds-colours" title="Colours (current design)" />
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {swatches.map((s) => (
+              <li key={s.name} className="overflow-hidden rounded-lg border border-line">
+                <div aria-hidden="true" className={`h-16 ${s.bg}`} />
+                <div className="space-y-1 p-4 text-sm">
+                  <p className="text-base font-semibold text-green-900">{s.name}</p>
+                  <p>{s.role}</p>
+                  <p className="text-ink-muted">{s.ratio}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="ds-type">
+          <SectionHeading id="ds-type" title="Typography" />
+          <p className="mb-6 text-ink-muted">Public Sans, self-hosted. Body text 16px minimum.</p>
+          <div className="space-y-4">
+            <p className="text-4xl font-bold text-green-900 sm:text-5xl">Page title</p>
+            <p className="text-2xl font-bold text-green-900 sm:text-3xl">Section heading</p>
+            <p className="text-lg font-semibold text-green-900">Card title</p>
+            <p className="max-w-2xl">
+              Body text. The quick brown fox jumps over the lazy dog. Yoruba place names: Abẹokuta,
+              Ijẹbu-Ode, Ṣagamu, Ọta.
+            </p>
+            <p className="text-sm text-ink-muted">Secondary text, dates and captions.</p>
+            <p>
+              <Link href={PENDING_PATH} className="text-green-700 underline underline-offset-4">
+                An inline text link
+              </Link>
+            </p>
+          </div>
+        </section>
+
+        <section aria-labelledby="ds-components">
+          <SectionHeading id="ds-components" title="Components (redesign)" />
+          <p className="mb-6 max-w-3xl text-ink-muted">
+            Buttons, badges, cards, the document row, form fields, the data table, breadcrumbs and
+            the note box, the same markup in both themes (D-136). Press Tab to see focus outlines:
+            darkest green in the light theme, gold in the dark theme.
+          </p>
+          <div className="grid gap-6 xl:grid-cols-2">
+            <ComponentSample theme="light" />
+            <ComponentSample theme="dark" />
+          </div>
+          <div className="on-dark mt-6 flex flex-wrap gap-3 rounded-3xl rounded-br-md bg-green-900 p-6">
+            <Button>Primary on a dark band</Button>
+            <Button variant="outline-on-dark">Outline on a dark band</Button>
+          </div>
+        </section>
+      </Container>
+    </div>
   )
 }
