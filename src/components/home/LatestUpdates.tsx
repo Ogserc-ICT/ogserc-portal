@@ -9,17 +9,18 @@ import { hrefFor, routes } from '@/lib/navigation'
 import type { NewsItem } from '@/lib/cms/content'
 
 /**
- * FR-WEB-02 Latest Updates in the design's layout (D-138): the newest item large, the next two as
- * cards beside it with their photographs, and the rest as headlines in a row underneath. On phones
- * they stack in the same order. Each item is one article whose title is its only link; the link's
- * hit area covers the card. Photographs are decorative (empty alt): the title names the story.
- * Photographs fill their frames; flyers marked "Show the whole image" are shown whole (D-139).
+ * FR-WEB-02 Latest Updates (D-138, D-146): the three newest items as cards of the same size, each
+ * with a 16:9 picture frame (the shape of the photographs and flyers staff upload, so they fill it
+ * exactly), and the rest as headlines in a row underneath. The owner asked for equal cards and
+ * pictures that fit their frames (D-146). Each item is one article whose title is its only link;
+ * the link's hit area covers the card. Pictures are decorative (empty alt): the title names the
+ * story. Other shapes fill the frame; flyers marked "Show the whole image" are shown whole (D-139).
  */
 export function LatestUpdates({ items }: { items: NewsItem[] }) {
-  const [lead, ...rest] = byNewestFirst(items)
-  if (!lead) return null
-  const beside = rest.slice(0, 2)
-  const headlines = rest.slice(2)
+  const sorted = byNewestFirst(items)
+  if (sorted.length === 0) return null
+  const cards = sorted.slice(0, 3)
+  const headlines = sorted.slice(3)
   return (
     <section data-reveal aria-labelledby="latest-updates-heading" className="py-10 lg:py-12">
       <Container>
@@ -29,16 +30,13 @@ export function LatestUpdates({ items }: { items: NewsItem[] }) {
           size="display"
           action={{ label: 'View all news', href: hrefFor(routes.news) }}
         />
-        <div className="grid gap-3 lg:grid-cols-[8fr_7fr] lg:gap-4">
-          <LeadStory item={lead} />
-          {beside.length > 0 ? (
-            <div className="grid gap-3 lg:grid-rows-2">
-              {beside.map((item) => (
-                <SideStory key={item.id} item={item} />
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <ul data-reveal-children className="grid gap-4 md:grid-cols-3 lg:gap-5">
+          {cards.map((item) => (
+            <li key={item.id} className="flex">
+              <StoryCard item={item} />
+            </li>
+          ))}
+        </ul>
         {headlines.length > 0 ? (
           <ul data-reveal-children className="mt-6 grid gap-x-6 sm:grid-cols-2 lg:mt-8 lg:grid-cols-3">
             {headlines.map((item) => (
@@ -61,39 +59,16 @@ export function LatestUpdates({ items }: { items: NewsItem[] }) {
 const card =
   'relative overflow-hidden rounded-[1.75rem] rounded-br-md border border-edge bg-surface p-3 shadow-sm transition duration-220 ease-out focus-within:shadow-md hover:shadow-lg motion-safe:hover:-translate-y-1.5'
 
-function LeadStory({ item }: { item: NewsItem }) {
+function StoryCard({ item }: { item: NewsItem }) {
   return (
-    <article className={`${card} flex flex-col`}>
-      <Photo
-        item={item}
-        sizes="(min-width: 80rem) 38rem, (min-width: 64rem) 50vw, 92vw"
-        className="aspect-[616/300]"
-      />
-      <div className="flex flex-1 flex-col gap-2 px-3 pt-5 pb-4 lg:px-6 lg:pt-6">
+    <article className={`${card} flex w-full flex-col`}>
+      <Photo item={item} sizes="(min-width: 80rem) 25rem, (min-width: 48rem) 31vw, 92vw" className="aspect-video" />
+      <div className="flex flex-1 flex-col gap-2 px-2 pt-4 pb-2 lg:px-3">
         <Dated date={item.date} className="text-sm" />
-        <h3 className="text-[1.375rem] leading-snug font-extrabold tracking-[-0.01em] text-heading lg:text-[1.625rem] lg:leading-[2.125rem]">
+        <h3 className="text-[1.1875rem] leading-snug font-bold text-heading lg:text-[1.25rem]">
           <StoryLink item={item} />
         </h3>
         <p className="line-clamp-3 text-[0.9375rem] leading-[1.45] text-muted">{item.excerpt}</p>
-      </div>
-    </article>
-  )
-}
-
-function SideStory({ item }: { item: NewsItem }) {
-  return (
-    <article className={`${card} flex gap-4 lg:gap-5`}>
-      <Photo
-        item={item}
-        sizes="(min-width: 64rem) 12.5rem, 8rem"
-        className="w-28 shrink-0 self-stretch sm:w-40 lg:w-[12.5rem]"
-      />
-      <div className="flex min-w-0 flex-col gap-2 py-1 pr-2 lg:py-3">
-        <Dated date={item.date} className="text-sm" />
-        <h3 className="text-[1.0625rem] leading-snug font-bold text-heading lg:text-[1.1875rem] lg:leading-[1.625rem]">
-          <StoryLink item={item} />
-        </h3>
-        <p className="hidden text-sm leading-[1.5] text-muted sm:line-clamp-3">{item.excerpt}</p>
       </div>
     </article>
   )

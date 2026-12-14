@@ -261,8 +261,13 @@ Updated 2026-12-13. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 - PR #100 (guest complaint form) names its decision D-121, which `main` has since used for the search page: it needs a new
   number before it merges.
 
+- D-145 merged and deployed (PR #130, `2245815`), checked live 2026-12-14: dark axe-clean on 15 pages at 360px, the
+  reveal and hero work; owner's PageSpeed (mobile) homepage 94 / LCP 2.6 s, About 99 / 1.8 s, News 99 / 2.1 s.
+- D-146 (branch `fix/dark-body-and-numbers`, no migration): dark by default for everyone, the switch just before Menu,
+  Quick services stacked on phones, three equal Latest updates cards with 16:9 frames, and the white body under dark
+  pages fixed (owner, 2026-12-14).
+
 ## Exact next step
-The owner merges and deploys D-145 (branch `feat/redesign-motion`, no migration). Then: measure page weight live and add
-the "after" numbers to D-145, the owner runs PageSpeed Insights on the homepage, About and News and the scores go into
-D-127 and D-145. That ends the redesign; next is Step 11's slice 5, the accessibility pass (`docs/step-11-plan.md`). OGSERC's review of the homepage
-is still to come. The "after" numbers for D-127 still wait on a Lighthouse re-run on a quiet machine (owner to decide).
+The owner merges and deploys D-146 (no migration). Then: check it live and take phone captures for
+`docs/design-review/`. Next is Step 11's slice 5, the accessibility pass (`docs/step-11-plan.md`). OGSERC's review of
+the homepage is still to come.

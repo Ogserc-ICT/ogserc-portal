@@ -45,11 +45,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // suppressHydrationWarning: the splash and theme scripts may change <html> before React hydrates.
-    // theme-auto: with no saved choice, follow the device's light or dark setting (D-129); only once
-    // dark mode is live (DARK_THEME_LIVE in src/lib/theme.ts).
+    // data-theme="dark": the site is dark by default, whatever the device's setting (owner, D-146);
+    // the theme script switches to a saved "light" before the first paint. Only while dark mode is
+    // live (DARK_THEME_LIVE in src/lib/theme.ts).
     <html
       lang="en-NG"
-      className={DARK_THEME_LIVE ? `${publicSans.variable} theme-auto` : publicSans.variable}
+      className={publicSans.variable}
+      data-theme={DARK_THEME_LIVE ? 'dark' : undefined}
       suppressHydrationWarning
     >
       <head>

@@ -38,14 +38,14 @@ export async function SiteHeader() {
             </span>
             <Logo />
             <MainNav entries={mainMenu} />
-            {/* On phones the switch is in the menu; a wrapper hides it here, since its own inline-flex
-                would beat a "hidden" passed to it. */}
+            {/* The theme switch, in the bar at every width: on phones just before the Menu button
+                (owner, D-146), on desktop after the menu. */}
             {DARK_THEME_LIVE ? (
-              <span className="hidden lg:inline-flex">
+              <span className="ml-auto inline-flex lg:ml-0">
                 <ThemeSwitch className="text-heading" />
               </span>
             ) : null}
-            <div className="ml-auto lg:hidden">
+            <div className={DARK_THEME_LIVE ? 'lg:hidden' : 'ml-auto lg:hidden'}>
               <MobileMenu
                 entries={mainMenu}
                 utility={utilityLinks}

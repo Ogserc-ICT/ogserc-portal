@@ -167,18 +167,34 @@ test.describe('Homepage', () => {
     // Six at most: Order 001 is on the News page only.
   })
 
-  test('latest updates: the newest large with its photo, then two cards with photos, then headlines', async ({
+  test('latest updates: three cards of the same size with 16:9 pictures, then headlines', async ({
     page,
   }) => {
-    // The design's layout (D-138). On phones they stack in the same order, within the screen's width.
+    // D-146 (owner): equal cards whose pictures fit their frames. Side by side from 768px; stacked on
+    // phones, within the screen's width.
     const section = page.locator('section[aria-labelledby="latest-updates-heading"]')
     const cards = section.getByRole('article')
     for (const n of [0, 1, 2])
       await expect(cards.nth(n).locator('img:not([aria-hidden])')).toHaveCount(1)
     for (const n of [3, 4, 5]) await expect(cards.nth(n).locator('img')).toHaveCount(0)
-    const lead = await cards.nth(0).boundingBox()
-    const beside = await cards.nth(1).boundingBox()
-    expect(lead!.height).toBeGreaterThan(beside!.height)
+    const frames = await cards.evaluateAll((els) =>
+      els.slice(0, 3).map((el) => {
+        const frame = el.querySelector('img:not([aria-hidden])')!.parentElement!.getBoundingClientRect()
+        const card = el.getBoundingClientRect()
+        return { w: frame.width, h: frame.height, cardW: card.width, cardH: card.height, top: card.top }
+      }),
+    )
+    for (const f of frames) {
+      expect(Math.abs(f.w / f.h - 16 / 9)).toBeLessThan(0.02)
+      expect(Math.round(f.w)).toBe(Math.round(frames[0].w))
+      expect(Math.round(f.cardW)).toBe(Math.round(frames[0].cardW))
+    }
+    if (page.viewportSize()!.width >= 768) {
+      for (const f of frames) {
+        expect(Math.round(f.top)).toBe(Math.round(frames[0].top))
+        expect(Math.round(f.cardH)).toBe(Math.round(frames[0].cardH))
+      }
+    }
     const width = page.viewportSize()!.width
     for (const box of await cards.evaluateAll((els) =>
       els.map((el) => el.getBoundingClientRect().right),
@@ -187,11 +203,12 @@ test.describe('Homepage', () => {
     }
   })
 
-  test('quick services on phones: same-height cards, every arrow in the same corner', async ({
+  test('quick services on phones: same-height cards, the icon centred above the name, no arrow', async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'The stacked card layout is for phones')
-    // D-139: icon, then label, then the arrow at the bottom right of every card, at 360px and 320px.
+    // D-146 (owner): below 1024px each card is the icon above the name, centred, with no arrow; at
+    // 360px and 320px every card is the same height.
     for (const width of [360, 320]) {
       await page.setViewportSize({ width, height: 780 })
       const layout = await page
@@ -199,21 +216,22 @@ test.describe('Homepage', () => {
         .evaluateAll((cards) =>
           cards.map((card) => {
             const box = card.getBoundingClientRect()
-            const arrow = card
-              .querySelector('[aria-hidden="true"]:last-child')!
-              .getBoundingClientRect()
+            const icon = card.querySelector('svg')!.getBoundingClientRect()
+            const visibleArrows = Array.from(card.querySelectorAll('svg')).filter(
+              (svg) => svg.getClientRects().length > 0,
+            ).length
             return {
               height: Math.round(box.height),
-              right: Math.round(box.right - arrow.right),
-              bottom: Math.round(box.bottom - arrow.bottom),
+              iconOffset: Math.round(icon.left + icon.width / 2 - (box.left + box.width / 2)),
+              visibleIcons: visibleArrows,
             }
           }),
         )
       expect(layout).toHaveLength(6)
       for (const card of layout) {
         expect(card.height).toBe(layout[0].height)
-        expect(card.right).toBe(layout[0].right)
-        expect(card.bottom).toBe(layout[0].bottom)
+        expect(Math.abs(card.iconOffset)).toBeLessThanOrEqual(1)
+        expect(card.visibleIcons).toBe(1)
       }
     }
   })
@@ -236,6 +254,14 @@ test.describe('Homepage', () => {
     expect(await fit(2)).toBe('cover')
     // Each image, and the blurred backdrop behind a flyer, sits exactly in its frame.
     for (const n of [0, 1, 2]) {
+      // Let the scroll reveal's picture settle (D-145) finish before measuring.
+      await cards.nth(n).scrollIntoViewIfNeeded()
+      await expect(
+        page.locator('section[aria-labelledby="latest-updates-heading"] :is(.reveal-pending, .reveal-in)'),
+      ).toHaveCount(0, { timeout: 10_000 })
+      await page.evaluate(() =>
+        Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+      )
       const boxes = await cards
         .nth(n)
         .locator('img')

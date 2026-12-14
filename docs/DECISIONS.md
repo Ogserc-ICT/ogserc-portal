@@ -2140,6 +2140,10 @@ Search's SEO 69 is its deliberate `noindex` (D-121). Homepage JavaScript, D-041'
 
 **Tested:** `tests/unit/brand-images.spec.ts` (each copy at its height, under 30 KB, no metadata); `tests/e2e/images.spec.ts` (the header loads copies under 30 KB; a CMS image carries the cache header). Re-measure the live site with the same method after deploying and add the numbers here.
 
+**After** (owner's PageSpeed Insights, mobile, live site 2026-12-14, after D-145; this includes the redesign, so it is
+not this pass alone): homepage 94 with LCP 2.6 s (was 56, 7.84 s), About 99, 1.8 s (was 90, 2.06 s), News 99, 2.1 s
+(was 56, 7.27 s). D-145 records the page weights.
+
 ## D-128 The site's look is rebuilt from the designer's Figma file (2026-12-10)
 
 **Decision (owner, 2026-12-10):** The public site is restyled to a designer's Figma redesign, in the slices of `docs/redesign-plan.md`. This supersedes the look set in Step 2 (D-024 to D-031), but not the structure, content model or behaviour, which stay as built.
@@ -2542,11 +2546,47 @@ page-load intro rises without fading; page weight measured here, Lighthouse scor
   added to the site's code.
 - **Page weight before** (live site, 2026-12-14, D-041's method: a 360px Chromium page, median of 3): homepage 10 scripts,
   161.0 KB of JavaScript (511.8 KB decoded), 723 KB in all; About 155.7 KB, 357 KB; News 155.7 KB, 756 KB; Contact 159.3 KB,
-  355 KB; Regulatory Instruments 155.7 KB, 370 KB. "After" numbers and the owner's PageSpeed scores are added here after
-  deploy.
+  355 KB; Regulatory Instruments 155.7 KB, 370 KB.
+- **After** (live, same method, 2026-12-14): homepage 161.2 KB of JavaScript (512.7 KB decoded), 724 KB in all; About
+  156.1 KB, 358 KB; News 156.1 KB, 672 KB; Contact 159.7 KB, 356 KB; Regulatory Instruments 156.1 KB, 371 KB. The motion
+  costs about 0.2 to 0.4 KB of JavaScript per page. Owner's PageSpeed Insights (mobile): homepage 94, LCP 2.6 s; About 99,
+  1.8 s; News 99, 2.1 s (D-127 has the earlier scores). Live check: axe clean in dark on 15 pages at 360px with no
+  sideways scrolling, and on the pages checked at 1440px (the check script stalls on page loads after about four pages
+  in one browser; investigated, no server rate limit and plain navigation stays fast, so it is the script, not the site).
 
 **Tested:** `tests/e2e/motion.spec.ts` (homepage and inner pages reveal with no layout shift and nothing on screen
 hidden; a page reached by an in-site link is revealed again; the hero rises without fading; menu items' underline on
 hover; reduced motion hides and moves nothing; no JavaScript shows everything); `tests/e2e/theme.spec.ts` (a dark device
 setting gives dark before first paint, a light one light, a saved choice wins, the header switch remembers across pages,
 the phone menu's switch, and 15 pages of every kind pass axe in dark with no sideways scrolling).
+
+## D-146 Dark by default, the theme switch beside Menu, and the homepage's cards (2026-12-14)
+
+**Context:** after D-145 went live the owner asked for the site to be dark for every visitor, whatever their device's
+setting, with the light/dark switch just before the Menu button for easy access; for Quick services on phones to show
+the icon above the name, as on large screens but without the arrow; and for the first Latest updates card to match the
+others, with every picture fitting its frame. The live check also found the page body still white under dark pages.
+
+**Decision (owner, 2026-12-14):**
+- **Dark by default.** The server renders `<html data-theme="dark">`, so the site is dark with or without JavaScript and
+  on any device; the theme script applies a saved "light" before the first paint. This replaces D-129's "follow the
+  device". The `theme-auto` styles stay in `globals.css` but nothing uses them; the flag `DARK_THEME_LIVE` still turns
+  the whole theme off.
+- **Switch in the header bar at every width**, just before the Menu button on phones and tablets (44px target, same
+  row) and at the end of the bar from 1024px, as before. It leaves the phone menu, whose last control is the email
+  address again (D-137). Below 360px the Menu button shows only its icon (its name stays "Menu" for screen
+  readers), so the switch fits at 320px without sideways scrolling.
+- **Body colour.** `body` used the old fixed white and ink; it now uses the page and body roles, so nothing white shows
+  under a dark page, for example past the end of a short page.
+- **Quick services on phones:** each card stacks a centred icon tile above the name, cards in the same row are the same
+  height, and the arrow shows only from 1024px, where the layout is unchanged.
+- **Latest updates:** the three newest items are three cards of equal size (one column on phones, three from 768px)
+  with 16:9 picture frames, then the headlines list. The first card was larger with a wide, short frame that cut off
+  most of a 16:9 photograph. Photographs fill the frame; flyers (`imageWhole`) still show whole over a blurred copy, so
+  no picture is cropped badly whatever its shape.
+
+**Tested:** `tests/e2e/theme.spec.ts` (dark on a light device and without JavaScript, the body takes the page colour,
+a saved "light" wins, the header switch remembers across pages, on phones the switch sits just before Menu and not in
+the menu, and 15 pages of every kind pass axe in light); `tests/e2e/homepage.spec.ts` (three equal cards with 16:9
+frames, then headlines; Quick services on phones are equal, centred, one icon, no arrow);
+`tests/e2e/mobile-drawer.spec.ts` (focus wraps to the email address). The other specs now run in dark, the default.

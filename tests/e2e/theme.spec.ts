@@ -3,8 +3,8 @@ import { axe } from './support/axe'
 
 import { DARK_THEME_LIVE, THEME_STORAGE_KEY } from '../../src/lib/theme'
 
-// Light and dark themes (FR-WEB-14, D-129, D-135, D-145). Dark mode is live since D-145: the site
-// follows the device, a saved choice wins, and the switch is in the header and the phone menu.
+// Light and dark themes (FR-WEB-14, D-129, D-135, D-145, D-146). Dark mode is live since D-145 and
+// the default since D-146, whatever the device; a saved "light" wins; the switch is in the header bar.
 // /design-system previews both themes side by side.
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
@@ -34,53 +34,55 @@ test.describe('while dark mode is not live', () => {
 test.describe('with dark mode live', () => {
   test.skip(!DARK_THEME_LIVE, 'dark mode is not live')
 
-  test('the site follows a dark device setting, before the first paint', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' })
+  test('the site is dark by default, even on a light device and without JavaScript', async ({ browser }) => {
+    for (const javaScriptEnabled of [true, false]) {
+      const context = await browser.newContext({ colorScheme: 'light', javaScriptEnabled })
+      const page = await context.newPage()
+      await page.goto('/')
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+      expect(await page.evaluate(rootRole('page'))).toBe('#06231a')
+      // The body takes the page colour too, so nothing white shows under a dark page (D-146).
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(6, 35, 26)')
+      await context.close()
+    }
+  })
+
+  test('a saved "light" gives the light theme before the first paint', async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, 'light'), THEME_STORAGE_KEY)
     await page.goto('/')
-    await expect(page.locator('html')).toHaveClass(/theme-auto/)
-    expect(await page.evaluate(rootRole('page'))).toBe('#06231a')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    expect(await page.evaluate(rootRole('page'))).toBe('#f1fbf5')
     expect(
       await page.locator('head script').evaluateAll((s) => s.map((el) => el.textContent ?? '')),
     ).toContainEqual(expect.stringContaining(THEME_STORAGE_KEY))
   })
 
-  test('a light device setting gives the light theme', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light' })
-    await page.goto('/about')
-    expect(await page.evaluate(rootRole('page'))).toBe('#f1fbf5')
-  })
-
-  test('a saved choice wins over the device setting', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await page.addInitScript((key) => localStorage.setItem(key, 'light'), THEME_STORAGE_KEY)
+  test('the header switch changes the theme and remembers it on the next page', async ({ page }) => {
     await page.goto('/')
+    await page.getByRole('banner').getByRole('button', { name: 'Switch to light theme' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-    expect(await page.evaluate(rootRole('page'))).toBe('#f1fbf5')
-  })
-
-  test('the header switch changes the theme and remembers it on the next page', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'On phones the switch is in the menu (next test)')
-    await page.goto('/')
-    await page.getByRole('banner').getByRole('button', { name: 'Switch to dark theme' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await page.goto('/contact')
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-    await expect(page.getByRole('banner').getByRole('button', { name: 'Switch to light theme' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Switch to dark theme' })).toBeVisible()
   })
 
-  test('the phone menu has the switch', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile', 'The phone menu is for small screens')
+  test('on phones the switch sits just before the Menu button, 44px, and not in the menu', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'The Menu button is for small screens')
     await page.goto('/')
-    // On phones the header shows only the menu button, not a second switch.
-    await expect(page.getByRole('banner').getByRole('button', { name: /Switch to/ })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    const dialog = page.getByRole('dialog', { name: 'Menu' })
-    await dialog.getByRole('button', { name: 'Switch to dark theme' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-    await expect(dialog.getByRole('button', { name: 'Switch to light theme' })).toBeFocused()
+    const toggle = page.getByRole('banner').getByRole('button', { name: /Switch to (light|dark) theme/ })
+    const menu = page.getByRole('button', { name: 'Menu', exact: true })
+    const [t, m] = [(await toggle.boundingBox())!, (await menu.boundingBox())!]
+    expect(t.width).toBeGreaterThanOrEqual(44)
+    expect(t.height).toBeGreaterThanOrEqual(44)
+    expect(t.x + t.width).toBeLessThanOrEqual(m.x)
+    expect(m.x - (t.x + t.width)).toBeLessThan(24)
+    expect(Math.abs(t.y + t.height / 2 - (m.y + m.height / 2))).toBeLessThan(2)
+    await menu.click()
+    await expect(page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: /Switch to/ })).toHaveCount(0)
   })
 
-  // Every kind of page in dark: no WCAG 2.1 AA violations, no sideways scrolling.
+  // Dark is the default, so every other spec checks dark; here every kind of page is checked in
+  // light: no WCAG 2.1 AA violations, no sideways scrolling.
   for (const path of [
     '/',
     '/about',
@@ -98,9 +100,10 @@ test.describe('with dark mode live', () => {
     '/privacy-policy',
     '/no-such-page',
   ]) {
-    test(`${path} passes axe in dark`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: 'dark' })
+    test(`${path} passes axe in light`, async ({ page }) => {
+      await page.addInitScript((key) => localStorage.setItem(key, 'light'), THEME_STORAGE_KEY)
       await page.goto(path)
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
       const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
       expect(results.violations).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -109,6 +112,17 @@ test.describe('with dark mode live', () => {
 })
 
 test.describe('/design-system theme preview', () => {
+  // The site is dark by default (D-146); these tests start from light, as a visitor who chose it.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript((key) => {
+      try {
+        localStorage.setItem(key, 'light')
+      } catch {
+        // storage blocked in one test below
+      }
+    }, THEME_STORAGE_KEY)
+  })
+
   test('shows both themes side by side, whatever the device setting', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' })
     await page.goto('/design-system')
@@ -151,8 +165,9 @@ test.describe('/design-system theme preview', () => {
       })
     })
     await page.goto('/design-system')
-    await main(page).getByRole('button', { name: 'Switch to dark theme' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    // With storage blocked no saved choice can be read, so the page starts dark (D-146).
+    await main(page).getByRole('button', { name: 'Switch to light theme' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   })
 
   for (const width of [360, 1280]) {

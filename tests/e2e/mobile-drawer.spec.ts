@@ -1,7 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { DARK_THEME_LIVE } from '../../src/lib/theme'
-
 // D-036, D-131: below lg, a compact header pill (crest, logo, Menu button) and a full-screen menu
 // that slides down from the top. It keeps D-036's dialog behaviour (focus trap, Escape, scroll lock).
 
@@ -51,13 +49,10 @@ test.describe('Mobile header and drawer', () => {
     await menuButton(page).click()
     await expect(closeButton(page)).toBeFocused()
 
-    // The menu's own header pill starts with the home link; the last control is the theme switch
-    // at the foot of the menu (D-145), or the email address while dark mode is off (D-137).
-    // Shift+Tab from the first wraps to the last.
+    // The menu's own header pill starts with the home link; the last control is the email address
+    // (D-137; the theme switch moved to the header bar, D-146). Shift+Tab from the first wraps to the last.
     const home = drawer(page).getByRole('link', { name: /OGSERC.*home/ })
-    const last = DARK_THEME_LIVE
-      ? drawer(page).getByRole('button', { name: /Switch to (dark|light) theme/ })
-      : drawer(page).getByRole('link', { name: /@/ })
+    const last = drawer(page).getByRole('link', { name: /@/ })
     await page.keyboard.press('Shift+Tab')
     await expect(home).toBeFocused()
     await page.keyboard.press('Shift+Tab')
