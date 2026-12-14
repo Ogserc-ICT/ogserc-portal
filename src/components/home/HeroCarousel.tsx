@@ -84,6 +84,8 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
       aria-label="Highlights"
       // Set once the carousel runs in the browser; tests wait for it (it has no Pause button when held).
       data-hydrated={hydrated || undefined}
+      // Dark in both themes, like the header (owner, D-147).
+      data-theme="dark"
       // Pulled up behind the header pill (84px tall with its padding, at every width: D-138).
       className="relative isolate -mt-21 flex min-h-[70svh] flex-col overflow-hidden bg-page text-heading sm:min-h-0"
       onPointerEnter={(event) => event.pointerType === 'mouse' && setHovering(true)}
