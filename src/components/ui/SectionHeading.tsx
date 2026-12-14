@@ -31,7 +31,7 @@ export function SectionHeading({ id, title, action, size = 'default' }: SectionH
         }
       >
         {title}
-        {display ? null : <span aria-hidden="true" className="mt-2 block h-1 w-16 rounded-full bg-gold-400" />}
+        {display ? null : <span aria-hidden="true" className="mt-2 block h-1 w-16 rounded-full bg-gold-400 heading-rule" />}
       </h2>
       {action ? (
         <Link

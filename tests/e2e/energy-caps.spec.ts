@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // Regulatory Instruments > Energy Caps (FR-TAR-01, FR-TAR-02, D-107). The test database holds no
 // tariffs (OGSERC has supplied none), so this checks the page as the live site shows it today; the
@@ -33,6 +33,6 @@ test('no WCAG 2.1 AA violations and no sideways scrolling at 360px', async ({ pa
   await page.goto(PATH)
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBe(0)
-  const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+  const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
   expect(results.violations).toEqual([])
 })

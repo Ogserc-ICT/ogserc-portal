@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // Resources > Tariff & Metering Information, Consumer Education and Useful Links (D-118). Their
 // words are Pages entries staff write; the public test database has none, so each address says
@@ -26,7 +26,7 @@ for (const width of [360, 1280]) {
     await page.goto(PAGES[0])
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow).toBe(0)
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 }

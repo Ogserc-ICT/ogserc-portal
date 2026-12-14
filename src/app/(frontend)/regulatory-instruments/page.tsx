@@ -89,7 +89,7 @@ export default async function RegulatoryInstrumentsPage({ searchParams }: Props)
 
 function ResultList({ documents }: { documents: RegulatoryDocument[] }) {
   return (
-    <ul className="space-y-3">
+    <ul data-reveal-children className="space-y-3">
       {documents.map((doc) => (
         <li key={doc.categoryPath + doc.slug}>
           <DocumentCard doc={doc} headingLevel={3} categoryLabel={LABELS.get(doc.categoryPath)} />

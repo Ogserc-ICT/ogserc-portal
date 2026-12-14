@@ -11,7 +11,9 @@ export function SectionBody({ nav, children }: { nav: ReactNode; children: React
     <div className="bg-page py-8 text-body sm:py-12">
       <Container className={nav ? 'grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10' : undefined}>
         {nav}
-        <div className="min-w-0 space-y-12">{children}</div>
+        <div data-reveal-children className="min-w-0 space-y-12">
+          {children}
+        </div>
       </Container>
     </div>
   )
@@ -24,7 +26,7 @@ export function SectionHeading({ id, children }: { id: string; children: ReactNo
       <h2 id={id} className="text-2xl font-bold text-heading sm:text-3xl">
         {children}
       </h2>
-      <span aria-hidden="true" className="mt-3 block h-1 w-12 rounded-full bg-gold-400" />
+      <span aria-hidden="true" className="mt-3 block h-1 w-12 rounded-full bg-gold-400 heading-rule" />
     </>
   )
 }

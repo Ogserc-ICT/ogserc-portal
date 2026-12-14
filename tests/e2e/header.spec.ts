@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from './support/axe'
 
 // D-131, D-137: the header pill sticks to the top; once the page has scrolled 40px its background
 // shrinks from 72px to 60px on desktop and turns to glass, with transform and opacity only, so
@@ -53,7 +53,7 @@ test.describe('Header pill', () => {
     await page.goto('/')
     for (const y of [0, 400]) {
       await page.evaluate((top) => window.scrollTo(0, top), y)
-      const results = await new AxeBuilder({ page })
+      const results = await (await axe(page))
         .include('[data-site-header]')
         .withTags(WCAG_21_AA)
         .analyze()

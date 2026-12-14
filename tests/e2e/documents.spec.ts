@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // SRS 6.2 (FR-DOC) / D-060, D-070: Orders & Directives listing and the Orders' pages.
 
@@ -47,7 +47,7 @@ test.describe('Orders & Directives listing', () => {
   })
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 })
@@ -108,7 +108,7 @@ test.describe('Order page', () => {
   })
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 
@@ -168,7 +168,7 @@ test.describe('Order 002 (D-070)', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow).toBe(0)
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 })

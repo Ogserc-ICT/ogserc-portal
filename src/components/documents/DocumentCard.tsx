@@ -30,7 +30,7 @@ export function DocumentCard({
   const download = { href: doc.file.href, download: doc.file.downloadName }
   const name = doc.reference || doc.title
   return (
-    <article className="rounded-3xl rounded-br-md border border-edge bg-surface p-4 text-body sm:p-6">
+    <article className="rounded-3xl rounded-br-md border border-edge bg-surface p-4 text-body transition-colors duration-220 ease-out hover:bg-surface-raised sm:p-6">
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"

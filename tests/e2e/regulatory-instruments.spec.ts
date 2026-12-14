@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from './support/axe'
 
 // Step 6 slice 3 (D-104): the Regulatory Instruments overview with filters (FR-DOC-04), one page
 // design for every category (FR-DOC-01, FR-DOC-03), the Codes page (FR-CODE-01) and the menu's
@@ -36,7 +36,7 @@ test.describe('Regulatory Instruments overview', () => {
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
     await page.goto(OVERVIEW)
-    const scan = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const scan = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(scan.violations).toEqual([])
   })
 })
@@ -123,7 +123,7 @@ test.describe('Category pages', () => {
     ).toBeVisible()
     const nav = page.getByRole('navigation', { name: 'Instrument types' })
     await expect(nav.locator('[aria-current="page"]')).toHaveAccessibleName('Manuals')
-    const scan = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const scan = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(scan.violations).toEqual([])
   })
 

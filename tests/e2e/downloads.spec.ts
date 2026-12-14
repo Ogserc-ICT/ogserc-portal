@@ -1,8 +1,8 @@
 import { readdirSync } from 'node:fs'
 import path from 'node:path'
 
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // D-067: Resources > Downloads lists every file the site offers, grouped by document type.
 
@@ -96,7 +96,7 @@ test.describe('Downloads page', () => {
   })
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 

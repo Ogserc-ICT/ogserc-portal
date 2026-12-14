@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { SkipLink } from '@/components/layout/SkipLink'
 import { SPLASH_SCRIPT, Splash } from '@/components/layout/Splash'
+import { RevealOnScroll } from '@/components/motion/RevealOnScroll'
 import { siteUrl } from '@/lib/site-url'
 import { SITE_NAME, TITLE_TEMPLATE, siteOpenGraph } from '@/lib/social'
 import { DARK_THEME_LIVE, THEME_SCRIPT } from '@/lib/theme'
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <BackToTop />
+        <RevealOnScroll />
         <SiteFooter />
       </body>
     </html>

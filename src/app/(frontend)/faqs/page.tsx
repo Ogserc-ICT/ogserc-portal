@@ -33,7 +33,7 @@ export default async function FaqsPage() {
               <h2 id={group.anchor} className="scroll-mt-28 text-2xl font-bold text-heading">
                 {group.topic}
               </h2>
-              <ul className="mt-4 space-y-4">
+              <ul data-reveal-children className="mt-4 space-y-4">
                 {group.items.map((faq) => (
                   <li key={faq.id} className={`${cardClasses} p-5 sm:p-6`}>
                     <article aria-labelledby={faqAnchor(faq.id)}>

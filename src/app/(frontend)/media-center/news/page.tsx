@@ -36,7 +36,7 @@ export default async function NewsPage() {
 
       <SectionBody nav={<MediaCenterNav currentPath={routes.news.path} />}>
         <div>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul data-reveal-children className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {byNewestFirst(latestUpdates).map((item) => (
               <li key={item.id}>
                 <Card

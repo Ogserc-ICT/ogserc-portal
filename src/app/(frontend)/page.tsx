@@ -4,7 +4,6 @@ import { LatestUpdates } from '@/components/home/LatestUpdates'
 import { PublicNotices } from '@/components/home/PublicNotices'
 import { QuickServices } from '@/components/home/QuickServices'
 import { RegistrationNotice } from '@/components/home/RegistrationNotice'
-import { RevealOnScroll } from '@/components/motion/RevealOnScroll'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { contactDetails, listNews, listNotices, registrationNotice } from '@/lib/cms/content'
 import { organisation } from '@/lib/structured-data'
@@ -35,7 +34,6 @@ export default async function HomePage() {
       <PublicNotices items={notices} />
       <ContactSection />
       {deadline ? <RegistrationNotice notice={deadline} /> : null}
-      <RevealOnScroll />
     </div>
   )
 }

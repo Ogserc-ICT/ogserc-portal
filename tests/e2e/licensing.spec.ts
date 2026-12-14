@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // The Licensing & Registration page (FR-LICP-01 to FR-LICP-06, D-110, D-142). The Registration category and
 // its details come from migrations (D-108, D-110), word for word from the Registration Form Selection
@@ -18,7 +18,7 @@ for (const path of [PAGE, REGISTRATION, PACK]) {
       await page.goto(path)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(overflow).toBe(0)
-      const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+      const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
       expect(results.violations).toEqual([])
     })
   }

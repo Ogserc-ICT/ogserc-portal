@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
-import AxeBuilder from '@axe-core/playwright'
 import { type APIRequestContext, expect, request, test } from '@playwright/test'
+import { axe } from '../e2e/support/axe'
 
 import { createStaff, loadAdminAccount, signIn, visitorAddress } from './support/auth'
 
@@ -110,6 +110,6 @@ test('with tariffs and an answer: no WCAG 2.1 AA violations and no sideways scro
   await expect(page.getByRole('heading', { name: 'Your tariff', exact: true })).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBe(0)
-  const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+  const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
   expect(results.violations).toEqual([])
 })

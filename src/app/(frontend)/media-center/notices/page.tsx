@@ -39,7 +39,7 @@ export default async function NoticesPage() {
 
       <SectionBody nav={<MediaCenterNav currentPath={routes.notices.path} />}>
         <div>
-          <ul className="space-y-4">
+          <ul data-reveal-children className="space-y-4">
             {items.map((notice) => (
               <li
                 key={notice.id}

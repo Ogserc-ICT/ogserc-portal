@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // The FAQs page (D-119). The public test database has no FAQs, so this checks the empty page and the
 // links to it; tests/e2e-db/content-collections.spec.ts checks published and draft questions.
@@ -13,7 +13,7 @@ for (const width of [360, 1280]) {
     await page.goto(PAGE)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow).toBe(0)
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 }

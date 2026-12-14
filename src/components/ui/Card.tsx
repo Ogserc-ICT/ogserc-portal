@@ -30,7 +30,7 @@ export function Card({
 }: CardProps) {
   return (
     <article
-      className={`relative flex h-full flex-col overflow-hidden rounded-3xl rounded-br-md border border-edge bg-surface shadow-sm transition duration-200 focus-within:shadow-md hover:shadow-md motion-safe:hover:-translate-y-0.5 ${className}`}
+      className={`relative flex h-full flex-col overflow-hidden rounded-3xl rounded-br-md border border-edge bg-surface shadow-sm transition duration-220 ease-out focus-within:shadow-md hover:shadow-lg motion-safe:hover:-translate-y-1.5 ${className}`}
     >
       {media}
       <div className="flex flex-1 flex-col gap-2 p-5">

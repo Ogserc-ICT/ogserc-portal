@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // FR-WEB-06 legal pages, with OGSERC's supplied text (D-074).
 
@@ -62,7 +62,7 @@ for (const { path, title, headings, quote } of LEGAL_PAGES) {
     })
 
     test('has no WCAG 2.1 AA violations', async ({ page }) => {
-      const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+      const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
       expect(results.violations).toEqual([])
     })
 

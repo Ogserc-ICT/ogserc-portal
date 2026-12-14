@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 // D-063, D-103: Regulatory Instruments > Forms, from the CMS. The guide as text, forms A to K as
 // Word downloads, then how to submit. The guide on the page must match OGSERC's source text exactly.
@@ -268,7 +268,7 @@ test.describe('Forms page', () => {
   })
 
   test('has no WCAG 2.1 AA violations', async ({ page }) => {
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 })

@@ -6,6 +6,7 @@
  * Contrast ratios for every text pairing are listed in D-024.
  */
 @theme {
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1); /* the Motion spec's ease-out (D-145) */
   --color-*: initial;
 
   --color-white: #ffffff;
@@ -269,31 +270,104 @@
 }
 
 /*
- * Scroll-reveal states, set by RevealOnScroll.tsx (D-039). Opacity and transform only: no layout
- * shift. Kept here rather than in a component stylesheet: a page-level CSS import becomes a
- * separate render-blocking file, which slowed first paint on mobile.
+ * Motion from the design's Motion spec (D-145), within FR-WEB-10: CSS, one small IntersectionObserver
+ * (RevealOnScroll.tsx), opacity and transform only, so no layout shift. With reduced motion nothing
+ * is hidden and nothing moves: the reveal does not run and the safety net above makes every
+ * transition instant (D-039; the spec's 150ms fade is not used, D-145). Kept here rather than in a
+ * component stylesheet: a page-level CSS import becomes a separate render-blocking file, which
+ * slowed first paint on mobile.
  */
 @layer components {
+  /* Scroll reveal: fade up 32px, 700ms, items that arrive together 70ms apart (--reveal-delay). */
   .reveal-pending {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(32px);
   }
 
   .reveal-in {
     opacity: 1;
     transform: none;
     transition:
-      opacity 500ms ease-out,
-      transform 500ms ease-out;
+      opacity 700ms var(--ease-reveal) var(--reveal-delay, 0ms),
+      transform 700ms var(--ease-reveal) var(--reveal-delay, 0ms);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .reveal-pending,
-    .reveal-in {
-      opacity: 1;
-      transform: none;
-      transition: none;
+  /* Photographs settle from 106% to 100%, only inside a clipped box so nothing spills sideways. */
+  .reveal-pending .overflow-hidden img,
+  .reveal-pending.overflow-hidden img {
+    transform: scale(1.06);
+  }
+
+  .reveal-in .overflow-hidden img,
+  .reveal-in.overflow-hidden img {
+    transition: transform 1.2s var(--ease-reveal) var(--reveal-delay, 0ms);
+  }
+
+  /* A section heading's gold rule draws from the left (500ms). */
+  .heading-rule {
+    transform-origin: left;
+  }
+
+  .rule-pending {
+    transform: scaleX(0);
+  }
+
+  .rule-in {
+    transition: transform 500ms ease-out 150ms;
+  }
+
+  /* Hero on page load: text rises 36px, 80ms apart; the slide strip comes in 60px from the right.
+     Visible from the first frame (no fade), so the largest paint is not delayed (owner, D-145). */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-rise {
+      animation: hero-rise 1.1s var(--ease-reveal) var(--rise-delay, 0ms) backwards;
     }
+
+    .hero-slide-in {
+      animation: hero-slide-in 600ms var(--ease-reveal) 300ms backwards;
+    }
+  }
+
+  /* Menu bar items: a 2px gold underline grows from the left on hover and while a menu is open. */
+  .nav-underline {
+    position: relative;
+  }
+
+  .nav-underline::after {
+    content: '';
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.375rem;
+    left: 0.75rem;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: var(--color-gold-400);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms ease-out;
+    pointer-events: none;
+  }
+
+  .nav-underline[aria-expanded='true']::after {
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .nav-underline:hover::after {
+      transform: none;
+    }
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(36px);
+  }
+}
+
+@keyframes hero-slide-in {
+  from {
+    transform: translateX(60px);
   }
 }
 

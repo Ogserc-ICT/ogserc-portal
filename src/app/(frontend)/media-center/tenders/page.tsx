@@ -55,7 +55,7 @@ export default async function TendersPage() {
 
 function TenderList({ items, open }: { items: TenderSummary[]; open: boolean }) {
   return (
-    <ul className="mt-4 grid gap-4 md:grid-cols-2">
+    <ul data-reveal-children className="mt-4 grid gap-4 md:grid-cols-2">
       {items.map((tender) => (
         <li key={tender.id}>
           <Card

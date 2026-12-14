@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { axe } from './support/axe'
 
 import { waitForSettledPage } from './support/settle'
 
@@ -19,7 +19,7 @@ test.describe('Smoke', () => {
     // of them at full opacity.
     await expect(page.locator('[aria-roledescription="carousel"][data-hydrated]')).toBeAttached()
     await waitForSettledPage(page)
-    const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
+    const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()
     expect(results.violations).toEqual([])
   })
 

@@ -54,7 +54,7 @@ export default async function ReportsPage({ searchParams }: Props) {
               {isReportFiltered(filters) ? `${count} ${results.length === 1 ? 'matches' : 'match'} your filters` : `All reports: ${count}`}
             </h2>
             {results.length > 0 ? (
-              <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <ul data-reveal-children className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {results.map((report) => (
                   <li key={report.id}>
                     <ReportCard report={report} />

@@ -119,7 +119,7 @@ function Group({ group }: { group: ResultGroup }) {
       <h2 id={`results-${group.kind}`} className="scroll-mt-28 text-2xl font-bold text-heading">
         {group.label} <span className="text-lg font-semibold text-muted">({group.results.length})</span>
       </h2>
-      <ul className="mt-4 space-y-4">
+      <ul data-reveal-children className="mt-4 space-y-4">
         {group.results.map((result) => (
           <li key={result.key} className={`${cardClasses} p-5`}>
             <h3 className="text-lg font-bold">

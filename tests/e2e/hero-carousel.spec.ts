@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { axe } from './support/axe'
 import sharp from 'sharp'
 
 // FR-WEB-08 / D-037 / D-130 / D-138: hero carousel with a slide strip and a pause/play button, a
@@ -236,7 +236,12 @@ test.describe('Hero images and accessibility', () => {
     test(`has no WCAG 2.1 AA violations (${motion} motion)`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: motion })
       await page.goto('/')
-      const results = await new AxeBuilder({ page })
+      // Where the slides rotate, pause first: a scan during a crossfade measures text at partial
+      // opacity. The axe helper then waits for the crossfade in progress, if any, to finish.
+      await expect(page.locator('[aria-roledescription="carousel"][data-hydrated]')).toBeAttached()
+      const pause = page.getByRole('button', { name: 'Pause slideshow' })
+      if (await pause.count()) await pause.click()
+      const results = await (await axe(page))
         .include('[aria-roledescription="carousel"]')
         .withTags(WCAG_21_AA)
         .analyze()

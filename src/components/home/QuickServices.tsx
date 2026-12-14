@@ -35,12 +35,12 @@ export function QuickServices() {
     >
       <Container>
         <SectionHeading id="quick-services-heading" title="Quick services" size="display" />
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6">
+        <ul data-reveal-children className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6">
           {services.map((service) => (
             <li key={service.label}>
               <Link
                 href={service.href}
-                className="group flex h-full flex-col gap-3 rounded-3xl rounded-br-md border border-edge bg-surface p-4 font-bold text-heading shadow-sm transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5 sm:p-5 lg:min-h-[7.25rem] lg:flex-row lg:items-center lg:gap-5 lg:px-6 lg:text-[1.1875rem]"
+                className="group flex h-full flex-col gap-3 rounded-3xl rounded-br-md border border-edge bg-surface p-4 font-bold text-heading shadow-sm transition duration-220 ease-out hover:shadow-lg motion-safe:hover:-translate-y-1.5 sm:p-5 lg:min-h-[7.25rem] lg:flex-row lg:items-center lg:gap-5 lg:px-6 lg:text-[1.1875rem]"
               >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-[1.125rem] rounded-br-[0.3125rem] bg-mint-400 text-green-900 lg:size-14">
                   <Icon name={service.icon} className="size-6 lg:size-7" />
