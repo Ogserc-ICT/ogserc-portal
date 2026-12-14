@@ -1,6 +1,6 @@
 import Image from 'next/image'
 
-import wordmark from '@/assets/brand/ogserc-wordmark-96.png' // twice its largest display size (D-127)
+import wordmark from '@/assets/brand/ogserc-wordmark-white-64.png' // the header's white wordmark (D-137, D-147)
 
 import './splash.css'
 
@@ -14,7 +14,7 @@ import './splash.css'
  */
 export function Splash() {
   return (
-    <div className="splash-screen" aria-hidden="true">
+    <div className="splash-screen" data-theme="dark" aria-hidden="true">
       {/*
         Same file, sizes and loading hints as the header logo (Logo.tsx), so it is fetched once and
         its preload keeps fetchPriority="high": React keeps only the first preload for a URL, and

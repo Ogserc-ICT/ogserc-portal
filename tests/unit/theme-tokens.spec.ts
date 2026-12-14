@@ -183,3 +183,13 @@ test('the theme script applies a saved choice, ignores anything else, and surviv
     }),
   ).toBeUndefined()
 })
+
+// D-147: the header, hero and bands set data-theme="dark" on themselves. A role's --color-* variable
+// resolves once on :root, so plain CSS that used it would take the page's theme there (light veils
+// under white text). Plain CSS must use the --theme-* variables, which each data-theme resets.
+test('plain CSS uses --theme-* variables, never a role through var(--color-*)', () => {
+  const roles = [...css.matchAll(/--color-([a-z-]+):\s*var\(--theme-/g)].map((m) => m[1])
+  expect(roles.length).toBeGreaterThan(10)
+  const misuse = roles.filter((role) => css.includes(`var(--color-${role})`))
+  expect(misuse).toEqual([])
+})

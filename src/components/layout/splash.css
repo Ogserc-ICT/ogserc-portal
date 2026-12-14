@@ -16,7 +16,8 @@ html.splash .splash-screen {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-white);
+  /* The dark page colour in both themes, like the header and hero that follow it (D-147). */
+  background: var(--theme-page);
   pointer-events: none;
   animation: splash-fade-out 200ms ease-out 600ms forwards;
 }

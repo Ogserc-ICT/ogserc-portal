@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-13. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-14. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -266,8 +266,13 @@ Updated 2026-12-13. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 - D-146 (branch `fix/dark-body-and-numbers`, no migration): dark by default for everyone, the switch just before Menu,
   Quick services stacked on phones, three equal Latest updates cards with 16:9 frames, and the white body under dark
   pages fixed (owner, 2026-12-14).
+- D-146 merged and deployed (PR #131, `a9f29a2`), checked live 2026-12-14: axe clean and no sideways scrolling on 9
+  pages at 1440 and 360px in dark (the default) and saved light; a light device still gets dark; the switch sits just
+  before Menu and not in the phone menu; a saved light holds on the 404 page; no overflow at 320px.
+- D-147 (branch `feat/dark-hero-bands`, no migration): in light, the header, the homepage hero and every title band
+  stay dark (owner, 2026-12-14); plain CSS moved to the `--theme-*` variables so scoped themes work.
 
 ## Exact next step
-The owner merges and deploys D-146 (no migration). Then: check it live and take phone captures for
-`docs/design-review/`. Next is Step 11's slice 5, the accessibility pass (`docs/step-11-plan.md`). OGSERC's review of
-the homepage is still to come.
+The owner merges and deploys D-147 (no migration), then a live check in light. Next is Step 11's slice 5, the
+accessibility pass (`docs/step-11-plan.md`; plan proposed 2026-12-14, screen-reader check on the owner's phone still to
+agree). OGSERC's review of the homepage is still to come.

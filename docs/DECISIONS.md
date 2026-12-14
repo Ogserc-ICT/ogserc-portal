@@ -2591,3 +2591,39 @@ a saved "light" wins, the header switch remembers across pages, on phones the sw
 the menu, and 15 pages of every kind pass axe in light); `tests/e2e/homepage.spec.ts` (three equal cards with 16:9
 frames, then headlines; Quick services on phones are equal, centred, one icon, no arrow);
 `tests/e2e/mobile-drawer.spec.ts` (focus wraps to the email address). The other specs now run in dark, the default.
+
+## D-147 The header, the hero and the title bands stay dark in light (2026-12-14)
+
+**Context:** after D-146 went live the owner asked that the light theme keep the look of the dark theme at the top of
+every page: the homepage hero and each page's title band (the heading area with breadcrumbs) stay dark, and only what
+follows turns light.
+
+**Decision (owner, 2026-12-14):**
+- **Dark at the top in both themes.** The site header (utility bar, pill, desktop dropdowns and the phone menu inside
+  it), the homepage hero (`HeroCarousel.tsx`) and `PageBand.tsx`, which every inner page uses for its title, carry
+  `data-theme="dark"`. Theme roles are CSS variables set by `[data-theme]` on any element (D-135), so everything
+  inside them takes the dark values and everything else follows the page's theme. The sticky header stays dark as it
+  scrolls over light content. Light now changes only the page below the band and the footer is unchanged (it was
+  already dark green).
+- **The switch follows the page, not its surroundings.** Its icon and name ("Switch to dark theme" / "Switch to light
+  theme") were chosen by the nearest dark element, which inside the dark header is always the header. They now key on
+  `<html>` only (`:root[data-theme='dark'] .theme-when-*`).
+- **One wordmark.** The header is always dark, so `Logo.tsx` shows only the designer's white wordmark, loaded first;
+  the green one is no longer downloaded. The splash uses the same file, sizes and hints so the header logo still has a
+  single high-priority preload (D-127), and its background becomes the dark page colour instead of white, which also
+  matches the dark header and hero it gives way to. `src/assets/brand/ogserc-wordmark-96.png` is now unused.
+- **Plain CSS uses `--theme-*`.** The first local captures showed pale veils under white hero and band text, and a pale
+  phone menu with white links: `globals.css` styled the veils, the menu sheet, the focus outline and a few controls
+  with `var(--color-page)` and the like, and those Tailwind variables resolve once on `:root`, to the page's theme. All
+  plain CSS now uses the `--theme-*` variables, which every `data-theme` resets; a unit test
+  (`tests/unit/theme-tokens.spec.ts`) fails if a role is used through `var(--color-*)` again. Tailwind's utility
+  classes (`bg-page`, `text-heading`) were never affected: `@theme inline` writes `--theme-*` into them.
+- **Contrast** is unchanged: the hero and band veils were already checked against the dark page colour
+  (`tests/unit/theme-tokens.spec.ts`), and the dark roles inside them are the same ones checked for dark pages.
+
+**Also:** SRS FR-WEB-11 and FR-WEB-14 still described D-129 (follow the device; switch in the phone menu); both now
+describe D-146 and this decision.
+
+**Tested:** `tests/e2e/theme.spec.ts`: in light, on the homepage and on Contact the header and the hero or band keep
+the dark page colour, the body is light, and the switch offers dark; the existing light axe run covers 15 page types;
+the unit test above for the CSS variables.

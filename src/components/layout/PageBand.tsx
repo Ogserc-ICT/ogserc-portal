@@ -19,7 +19,7 @@ type PageBandProps = {
 }
 
 /**
- * The design's light page band for inner pages (D-140): the pylon photograph under a veil of the
+ * The design's page band for inner pages (D-140), dark in both themes (D-147): the pylon photograph under a veil of the
  * page colour, pulled up behind the header pill like the homepage hero, with breadcrumbs, a small
  * label, the page's h1 and an intro (children; use `text-body`). On wide screens the gold glow and
  * bolt outline sit on the right and a short gold rule ends the band. The photograph is decorative
@@ -31,6 +31,8 @@ export function PageBand({ breadcrumbs, eyebrow, title, titleId, long, children 
   return (
     <section
       aria-labelledby={titleId}
+      // Dark in both themes, like the header above it (owner, D-147).
+      data-theme="dark"
       className="relative isolate -mt-21 overflow-hidden rounded-bl-3xl rounded-br-md border-b border-edge bg-page text-heading lg:rounded-bl-[2.5rem]"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10">

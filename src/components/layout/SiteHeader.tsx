@@ -18,13 +18,16 @@ import { DARK_THEME_LIVE } from '@/lib/theme'
  * The header sticks to the top; on desktop the utility bar scrolls away first. Once the page has
  * scrolled 40px the pill's background shrinks from 72px to 60px and turns to glass. Its own box
  * never changes size, so nothing below it moves (transform and opacity only, in globals.css).
+ *
+ * The header (and so the menus and the phone menu inside it) is dark in both themes, like the hero
+ * and the title bands it sits over (owner, D-147).
  */
 export async function SiteHeader() {
   const { phone, email } = await readContactDetails()
   return (
     <>
       <div aria-hidden="true" data-scroll-marker className="pointer-events-none absolute top-10 left-0 h-px w-px" />
-      <header data-site-header className="sticky top-0 z-40 lg:-top-9">
+      <header data-site-header data-theme="dark" className="sticky top-0 z-40 lg:-top-9">
         <HeaderScroll />
         <UtilityBar />
         <Container className="pt-4 pb-2 lg:pt-1">

@@ -66,6 +66,24 @@ test.describe('with dark mode live', () => {
     await expect(page.getByRole('banner').getByRole('button', { name: 'Switch to dark theme' })).toBeVisible()
   })
 
+  // The header, the homepage hero and every page's title band stay dark in light; the rest of the
+  // page turns light (owner, D-147).
+  for (const path of ['/', '/contact']) {
+    test(`in light, ${path} keeps the header and its top band dark`, async ({ page }) => {
+      await page.addInitScript((key) => localStorage.setItem(key, 'light'), THEME_STORAGE_KEY)
+      await page.goto(path)
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+      const pageColour = (el: Element) => getComputedStyle(el).getPropertyValue('--theme-page').trim()
+      expect(await page.locator('header[data-site-header]').evaluate(pageColour)).toBe('#06231a')
+      const band = path === '/' ? page.locator('section[aria-roledescription="carousel"]') : page.locator('main section').first()
+      expect(await band.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(6, 35, 26)')
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(241, 251, 245)')
+      // The switch still offers the theme the page is not in, though the header around it is dark.
+      await expect(page.getByRole('banner').getByRole('button', { name: 'Switch to dark theme' })).toBeVisible()
+      await expect(page.getByRole('banner').getByRole('button', { name: 'Switch to light theme' })).toBeHidden()
+    })
+  }
+
   test('on phones the switch sits just before the Menu button, 44px, and not in the menu', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'The Menu button is for small screens')
     await page.goto('/')
