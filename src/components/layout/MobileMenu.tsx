@@ -77,11 +77,14 @@ export function MobileMenu({
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={show}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-gold-500 bg-gold-400 px-3 font-bold text-green-900 hover:bg-gold-500 min-[360px]:px-4"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-gold-500 bg-gold-400 px-[11px] font-bold text-green-900 hover:bg-gold-500 min-[22.5rem]:px-4"
       >
-        <Icon name="menu" className="size-5" />
-        {/* Below 360px the word is for screen readers only, so the theme switch fits beside it (D-146). */}
-        <span className="max-[359px]:sr-only">Menu</span>
+        {/* Icon and target in pixels, so they stay 44px when the text is enlarged (D-148). */}
+        <Icon name="menu" className="size-[20px]" />
+        {/* Below 360px the word is for screen readers only, so the theme switch fits beside it (D-146).
+            Measured in rem, so a phone set to larger text also gets the icon alone and the header
+            still fits (D-148). */}
+        <span className="max-[22.4375rem]:sr-only">Menu</span>
       </button>
 
       <dialog

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { NotFoundTitle } from '@/components/layout/NotFoundTitle'
 import { PageBand } from '@/components/layout/PageBand'
 import { SectionBody, cardClasses } from '@/components/layout/SectionBody'
 import { SearchForm } from '@/components/search/SearchForm'
@@ -22,6 +23,7 @@ const usefulLinks = [
 export function NotFoundView() {
   return (
     <>
+      <NotFoundTitle title={NOT_FOUND_TITLE} />
       <PageBand breadcrumbs={[{ label: NOT_FOUND_TITLE }]} eyebrow="Error 404" titleId="page-title" title={NOT_FOUND_TITLE}>
         <p className="mt-4 max-w-2xl text-lg text-body">
           We could not find that page. It may have moved, or the address may be mistyped.

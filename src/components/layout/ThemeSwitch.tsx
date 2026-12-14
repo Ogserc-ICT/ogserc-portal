@@ -46,7 +46,9 @@ function switchTheme() {
  * Light/dark switch (FR-WEB-14, D-129). Its icon and accessible name come from CSS (.theme-when-*
  * in globals.css), so they always match the theme in force, with no flash and nothing to hydrate.
  * It needs JavaScript to work, so it renders only in the browser; without JavaScript the site
- * is dark (D-146). The empty placeholder keeps its 44×44px space, so nothing shifts.
+ * is dark (D-146). The empty placeholder keeps its 44×44px space, so nothing shifts. Sized in
+ * pixels, not rem: an icon need not grow with the visitor's text size, and the header must still fit
+ * a phone set to larger text (D-148).
  */
 export function ThemeSwitch({ className = '' }: { className?: string }) {
   const inBrowser = useSyncExternalStore(
@@ -56,20 +58,20 @@ export function ThemeSwitch({ className = '' }: { className?: string }) {
   )
   useEffect(reapplySavedTheme, [])
 
-  if (!inBrowser) return <span aria-hidden="true" className={`inline-block size-11 ${className}`} />
+  if (!inBrowser) return <span aria-hidden="true" className={`inline-block size-[44px] ${className}`} />
 
   return (
     <button
       type="button"
       onClick={switchTheme}
-      className={`inline-flex size-11 items-center justify-center rounded-full ${className}`}
+      className={`inline-flex size-[44px] items-center justify-center rounded-full ${className}`}
     >
       <span className="theme-when-light">
-        <Icon name="moon" />
+        <Icon name="moon" className="size-[20px]" />
         <span className="sr-only">Switch to dark theme</span>
       </span>
       <span className="theme-when-dark">
-        <Icon name="sun" />
+        <Icon name="sun" className="size-[20px]" />
         <span className="sr-only">Switch to light theme</span>
       </span>
     </button>

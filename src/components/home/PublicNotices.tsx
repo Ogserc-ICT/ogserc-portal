@@ -40,7 +40,7 @@ export function PublicNotices({ items }: { items: Notice[] }) {
                 </div>
               </div>
               <div className="flex items-end justify-between gap-4 lg:flex-1 lg:items-center">
-                <h3 className="text-[1.0625rem] leading-snug font-bold text-heading lg:max-w-[41.25rem] lg:text-lg lg:leading-[1.625rem]">
+                <h3 className="min-w-0 text-[1.0625rem] leading-snug font-bold text-heading lg:max-w-[41.25rem] lg:text-lg lg:leading-[1.625rem]">
                   <Link
                     href={notice.href}
                     className="underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline"

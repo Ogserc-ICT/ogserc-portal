@@ -2627,3 +2627,52 @@ describe D-146 and this decision.
 **Tested:** `tests/e2e/theme.spec.ts`: in light, on the homepage and on Contact the header and the hero or band keep
 the dark page colour, the body is light, and the switch offers dark; the existing light axe run covers 15 page types;
 the unit test above for the CSS variables.
+
+## D-148 Accessibility pass: keyboard, titles, larger text (Step 11 slice 5, 2026-12-14)
+
+**Context:** axe has checked every page type in both themes since the redesign. Step 11's last slice
+(`docs/step-11-plan.md`) adds what axe cannot check: the keyboard, structure, page titles, enlarged text, text spacing
+and a person listening with a screen reader. The audit of the live site after D-147, its results and the phone
+screen-reader script are in `docs/accessibility-review.md`.
+
+**Found and fixed:**
+- **Larger text on phones.** At 125% text the header was 51px wider than a 360px screen (228px at 200%), so every page
+  scrolled sideways. The Menu word hid below 360px measured in pixels (D-146), which does not move when the visitor
+  enlarges text. It now hides below `22.4375rem`: the same 360px at normal size, and wider as the text grows, so the
+  button shows its icon alone (its name stays "Menu"). The theme switch and the Menu button are now sized in pixels
+  (44px, the same target): in rem they grew to 66px at 24px text and pushed the header off the screen. Icons need not
+  grow with text (1.4.4 is about text). The site's other breakpoints were already in rem.
+- **Long words.** "Stakeholders" in the hero, long email addresses on Contact and references such as
+  "OGSERC/ORD/2026/002" in the homepage notices could not wrap in large text. The body has `overflow-wrap: break-word`
+  (a word breaks only when it cannot fit its line), and the hero, the Contact grid and the notice titles may now
+  shrink below their longest word, which a grid or flex item otherwise refuses: a base rule gives every `.grid`
+  without a column template one `minmax(0, 1fr)` column (about 50 lists are single-column on phones; any
+  `grid-cols-*` class still wins), and the notice titles have `min-w-0`.
+- **The 404 page's title.** The server sends "Page not found | OGSERC", but once loaded the page showed the site's
+  default title: with no root not-found page (D-144) React renders the page again in the browser with the default
+  metadata, as it did with the theme (D-146). `NotFoundTitle.tsx` sets the title again after the page mounts.
+
+**Passed:** every page type cycles by keyboard from the skip link through the footer and back with no trap and a
+ring on every stop, in both themes (also inside the always-dark header, D-147); in the PDF preview, focus is on a
+control of the browser's own PDF viewer, which draws its own ring (no CSS in the page can match a frame whose document
+has focus); one h1 and no skipped heading levels;
+every landmark named; no vague link names; text spacing per 1.4.12 causes no sideways scrolling; desktop at 150% and
+200% text moves to the phone layout without sideways scrolling.
+
+**Accepted:** the two "Licences" links (licence register in the utility bar; the Licences documents category inside
+the Regulatory Instruments menu, which gives the context); breadcrumbs (20px) and the Contact phone and email (21px)
+are below WCAG 2.2's 24px but meet it by spacing, and 2.1 AA sets no target size; the tall scrollable table on Order 002
+is partly under the sticky header when focused but never hidden.
+
+**Method note:** larger text is tested by Chromium's own default font size (`Page.setFontSizes` over the DevTools
+protocol), which is what a visitor's setting does. Setting `html { font-size: 200% }` from the page, as first tried,
+does not move rem media queries and so reported desktop problems no visitor would see.
+
+**Screen reader:** a person checks it with TalkBack or VoiceOver on a phone, following the script in
+`docs/accessibility-review.md` (owner, after this merges); findings become new rows there.
+
+**Tested:** `tests/e2e/accessibility.spec.ts`: 18 page types at 360px and desktop, each Tabbed round from the skip link
+back to it (no trap, ring on every stop), one h1 and no skipped levels, `lang`, a title of its own (404 included, after
+load), text spacing; the browser's text at 20px ("Large") and 24px ("Very large") at 360px and 32px on desktop, six pages, no sideways
+scrolling; three
+pages Tabbed round in light.
