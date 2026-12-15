@@ -277,8 +277,14 @@ Updated 2026-12-14. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   screen-reader script in `docs/accessibility-review.md`; the header fits phones set to larger text, long words wrap,
   the 404 keeps its title, the PDF preview shows a focus ring; new `tests/e2e/accessibility.spec.ts`.
 
+- Step 12 slice 1, Content Security Policy (D-149, owner approved Report-Only and our own endpoint, 2026-12-15):
+  branch `feat/step-12-csp-report-only`. No migration. Every page and the admin get a nonce policy as Report-Only;
+  browsers report to `/api/csp-report`, which logs `[csp-report]` lines (RUNBOOK Section 8). The admin's Gravatar
+  pictures replaced by Payload's default avatar. New `tests/unit/csp.spec.ts`, `tests/e2e/csp.spec.ts`.
+
 ## Exact next step
-The owner merges and deploys D-148 (no migration), then runs the phone screen-reader script in
-`docs/accessibility-review.md` and reports what was heard. That completes Step 11. Next is Step 12
-(`docs/step-12-plan.md`, still a draft: propose it first). After 16 December: untick Site Settings > "Show only the first
-slide" and delete the meeting slide. OGSERC's review of the homepage is still to come.
+The owner merges and deploys D-149 (no migration); then a live check (headers, nonces, a probe report reaching the
+log). From then, a week of reports: about 22 December the owner runs the RUNBOOK Section 8 command; if clean, a small PR
+sets `CSP_ENFORCED` to true. Meanwhile Step 12 slices 2 to 4 (`docs/step-12-plan.md`): critical-flow test list,
+security review, README and RUNBOOK. After 16 December: untick Site Settings > "Show only the first slide" and delete
+the meeting slide. OGSERC's review of the homepage is still to come.

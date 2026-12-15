@@ -27,6 +27,8 @@ export const RULES = {
   totpIp: { limit: 10, windowSeconds: 15 * 60 },
   /** A two-factor code accepted once may not be used again while it is still valid (D-084). */
   totpUsed: { limit: 1, windowSeconds: 90 },
+  /** Content Security Policy reports logged from one address; more are accepted but not logged (D-149). */
+  cspReportIp: { limit: 30, windowSeconds: 10 * 60 },
 } as const satisfies Record<string, Rule>
 
 export type RuleName = keyof typeof RULES
