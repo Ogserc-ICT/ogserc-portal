@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-14. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-15. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -273,18 +273,22 @@ Updated 2026-12-14. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 - D-147 merged and deployed (PR #132, `8c506c3`), checked live 2026-12-14: 10 pages in light and dark at 1440 and
   360px axe clean with no sideways scrolling; header, hero and band veils dark in light; the splash dark with one logo
   request.
-- Step 11 slice 5, accessibility pass (D-148): branch `feat/step-11-accessibility`. No migration. Audit and phone
-  screen-reader script in `docs/accessibility-review.md`; the header fits phones set to larger text, long words wrap,
-  the 404 keeps its title, the PDF preview shows a focus ring; new `tests/e2e/accessibility.spec.ts`.
+- Step 11 slice 5, accessibility pass (D-148): the header fits phones set to larger text, long words wrap, the 404
+  keeps its title; new `tests/e2e/accessibility.spec.ts`. Merged and deployed (PR #134, `977d80c`), checked live
+  2026-12-15: the accessibility spec run against the live site, 115 passed at 360px and desktop; axe clean on 8 pages;
+  no sideways scrolling at 24px text on a phone. Owner's screen-reader check (Pixel 7, TalkBack): all 7 steps pass,
+  recorded in `docs/accessibility-review.md`. **Step 11 is complete.**
 
 - Step 12 slice 1, Content Security Policy (D-149, owner approved Report-Only and our own endpoint, 2026-12-15):
-  branch `feat/step-12-csp-report-only`. No migration. Every page and the admin get a nonce policy as Report-Only;
+  merged and deployed (PR #136, `a26306d`), checked live 2026-12-15: the policy header on pages and the admin, a new nonce per
+  request, `tests/e2e/csp.spec.ts` run against the live site (46 passed, no violations, Umami's script carries the
+  nonce and reports), and a deliberate probe violation reported by a real Chrome. No migration. Every page and the admin get a nonce policy as Report-Only;
   browsers report to `/api/csp-report`, which logs `[csp-report]` lines (RUNBOOK Section 8). The admin's Gravatar
   pictures replaced by Payload's default avatar. New `tests/unit/csp.spec.ts`, `tests/e2e/csp.spec.ts`.
 
 ## Exact next step
-The owner merges and deploys D-149 (no migration); then a live check (headers, nonces, a probe report reaching the
-log). From then, a week of reports: about 22 December the owner runs the RUNBOOK Section 8 command; if clean, a small PR
-sets `CSP_ENFORCED` to true. Meanwhile Step 12 slices 2 to 4 (`docs/step-12-plan.md`): critical-flow test list,
-security review, README and RUNBOOK. After 16 December: untick Site Settings > "Show only the first slide" and delete
-the meeting slide. OGSERC's review of the homepage is still to come.
+Live since 2026-12-15 (D-149): a week of reports. About 22 December the owner runs the RUNBOOK Section 8 command; if
+the only lines are the two live-check probes of 15 December (`img-src`, `data` and `example.com/ogserc-csp-live-probe.png`),
+a small PR sets `CSP_ENFORCED` to true. Meanwhile Step 12 slices 2 to 4 (`docs/step-12-plan.md`): critical-flow test
+list, security review, README and RUNBOOK. After 16 December: untick Site Settings > "Show only the first slide" and
+delete the meeting slide. OGSERC's review of the homepage is still to come.
