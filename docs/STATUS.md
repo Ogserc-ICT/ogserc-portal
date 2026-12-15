@@ -286,6 +286,10 @@ Updated 2026-12-15. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   browsers report to `/api/csp-report`, which logs `[csp-report]` lines (RUNBOOK Section 8). The admin's Gravatar
   pictures replaced by Payload's default avatar. New `tests/unit/csp.spec.ts`, `tests/e2e/csp.spec.ts`.
 
+- Step 12 slice 3, security review: branch `docs/step-12-security-review`. `docs/security-review.md` checks every
+  CLAUDE.md security rule against the code: all met or a known, scheduled gap (CSP enforcement ~22 Dec, HSTS at launch,
+  contact rate limit with sending, the Strict-cookie manual check, moderate dependency alerts upstream).
+
 ## Exact next step
 Live since 2026-12-15 (D-149): a week of reports. About 22 December the owner runs the RUNBOOK Section 8 command; if
 the only lines are the two live-check probes of 15 December (`img-src`, `data` and `example.com/ogserc-csp-live-probe.png`),
