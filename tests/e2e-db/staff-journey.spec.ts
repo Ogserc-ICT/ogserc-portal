@@ -59,14 +59,16 @@ test('a publisher signs in with a code, publishes an editor’s draft, and the p
     await page.waitForURL(/\/admin\/verify-totp/, { timeout: 60_000 })
 
     // The code for the next 30-second period: set-up used the current one, and each is accepted once.
-    await page.getByRole('textbox').first().fill(totpCode(publisher.totpSecret!, 1))
-    await page.getByRole('button', { name: /verify|submit|continue/i }).click()
+    // The code page has one box per digit, with the first focused, and sends the code itself once
+    // the sixth digit is in: typed, as a person does.
+    await expect(page.locator('input:focus')).toBeAttached({ timeout: 30_000 })
+    await page.keyboard.type(totpCode(publisher.totpSecret!, 1), { delay: 50 })
     await page.waitForURL((url) => url.pathname === '/admin' || url.pathname === '/admin/', { timeout: 60_000 })
 
     // The editor's draft, published from its edit screen.
     await page.goto(`/admin/collections/news/${draft.id}`)
     await expect(page.locator('#field-title')).toHaveValue(TITLE, { timeout: 60_000 })
-    await page.getByRole('button', { name: /^Publish/ }).click()
+    await page.getByRole('button', { name: /^Publish/ }).first().click()
     await expect(page.getByText(/published successfully|updated successfully/i).first()).toBeVisible({ timeout: 30_000 })
   } finally {
     await context.close()
