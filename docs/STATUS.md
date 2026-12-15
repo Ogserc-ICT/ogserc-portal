@@ -279,7 +279,16 @@ Updated 2026-12-15. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   no sideways scrolling at 24px text on a phone. Owner's screen-reader check (Pixel 7, TalkBack): all 7 steps pass,
   recorded in `docs/accessibility-review.md`. **Step 11 is complete.**
 
+- Step 12 slice 1, Content Security Policy (D-149, owner approved Report-Only and our own endpoint, 2026-12-15):
+  merged and deployed (PR #136, `a26306d`), checked live 2026-12-15: the policy header on pages and the admin, a new nonce per
+  request, `tests/e2e/csp.spec.ts` run against the live site (46 passed, no violations, Umami's script carries the
+  nonce and reports), and a deliberate probe violation reported by a real Chrome. No migration. Every page and the admin get a nonce policy as Report-Only;
+  browsers report to `/api/csp-report`, which logs `[csp-report]` lines (RUNBOOK Section 8). The admin's Gravatar
+  pictures replaced by Payload's default avatar. New `tests/unit/csp.spec.ts`, `tests/e2e/csp.spec.ts`.
+
 ## Exact next step
-Step 12 (`docs/step-12-plan.md`, still a draft): propose it to the owner and wait for approval before building. After
-16 December: untick Site Settings > "Show only the first slide" and delete the meeting slide. OGSERC's review of the
-homepage is still to come.
+Live since 2026-12-15 (D-149): a week of reports. About 22 December the owner runs the RUNBOOK Section 8 command; if
+the only lines are the two live-check probes of 15 December (`img-src`, `data` and `example.com/ogserc-csp-live-probe.png`),
+a small PR sets `CSP_ENFORCED` to true. Meanwhile Step 12 slices 2 to 4 (`docs/step-12-plan.md`): critical-flow test
+list, security review, README and RUNBOOK. After 16 December: untick Site Settings > "Show only the first slide" and
+delete the meeting slide. OGSERC's review of the homepage is still to come.

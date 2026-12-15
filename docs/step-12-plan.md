@@ -1,7 +1,8 @@
 # Step 12: Critical-flow tests, security review, strict Content Security Policy, README and RUNBOOK
 
-**Status: draft groundwork, 2026-12-08. Not yet proposed for approval (after Steps 10 and 11).** The inventory below was
-taken from the code and the live site the same night.
+**Status: approved by the owner 2026-12-15, in four slices: (1) the Content Security Policy, Report-Only for a week
+with reports to our own endpoint (D-149); (2) critical-flow tests; (3) security review; (4) README and RUNBOOK.** The
+inventory below was taken from the code and the live site on 2026-12-08.
 
 Requirements: CLAUDE.md build order step 12 and Security rules; D-011 (strict CSP deferred to this step), D-038 (the
 splash's inline script), D-049 (drafts never public), NFR-SEC.
