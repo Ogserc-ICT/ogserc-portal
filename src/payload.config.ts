@@ -82,6 +82,10 @@ export const portalConfig = async ({
     csrf: csrfOrigins(process.env),
     admin: {
       user: Users.slug,
+      // Payload's own avatar, not Gravatar (Payload's default): that would send a hash of each staff
+      // email to another site on every admin page, and the Content Security Policy allows no outside
+      // images (D-149).
+      avatar: 'default',
       importMap: {
         baseDir: path.resolve(dirname),
       },

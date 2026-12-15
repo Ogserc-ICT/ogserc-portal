@@ -17,9 +17,10 @@ function websiteId(): string | null {
   return id && UUID.test(id) ? id : null
 }
 
-export function Analytics() {
+export function Analytics({ nonce }: { nonce?: string }) {
   const id = websiteId()
   if (!id) return null
-  // data-do-not-track: browsers that send Do Not Track are not counted at all.
-  return <script defer src={ANALYTICS_SCRIPT_PATH} data-website-id={id} data-do-not-track="true" />
+  // data-do-not-track: browsers that send Do Not Track are not counted at all. The nonce lets it
+  // run under the Content Security Policy (D-149).
+  return <script defer nonce={nonce} src={ANALYTICS_SCRIPT_PATH} data-website-id={id} data-do-not-track="true" />
 }

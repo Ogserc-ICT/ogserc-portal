@@ -2676,3 +2676,49 @@ back to it (no trap, ring on every stop), one h1 and no skipped levels, `lang`, 
 load), text spacing; the browser's text at 20px ("Large") and 24px ("Very large") at 360px and 32px on desktop, six pages, no sideways
 scrolling; three
 pages Tabbed round in light.
+
+## D-149 Content Security Policy: nonces, Report-Only for a week, reports to our own endpoint (Step 12 slice 1, 2026-12-15)
+
+**Decision (owner approved, 2026-12-15):** every page gets a Content Security Policy with a fresh nonce, first as
+`Content-Security-Policy-Report-Only`: browsers block nothing and report what they would have blocked to our own
+endpoint, `/api/csp-report`. After a week of clean reports, `CSP_ENFORCED` in `src/lib/security/csp.ts` becomes true
+in its own PR and the same policy is enforced. This completes D-011.
+
+**The policy** (`buildPolicy`, set in `src/proxy.ts` for every page and the admin panel):
+- `script-src 'self' 'nonce-…' 'strict-dynamic'`: only scripts carrying the page's nonce run, plus what they load. Next.js
+  reads the nonce from the request's policy header (it accepts the Report-Only one too) and adds it to its own scripts;
+  the layout reads `x-nonce` and adds it to the theme and splash scripts (D-038, D-129) and the Umami script (D-077).
+  Structured data (D-125) is a data block and needs none. Development adds `'unsafe-eval'` (React's error overlay)
+  and `ws:` (live reload).
+- `frame-src 'self'` plus the office map (`https://www.google.com`, D-058) and the two video players
+  (`https://www.youtube-nocookie.com`, `https://player.vimeo.com`, D-116); `frame-ancestors 'self'` for the admin's
+  live preview; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `connect-src 'self'` (Umami posts to
+  `/pulse`); images, fonts and media from our own address, `data:` and `blob:`.
+- `style-src 'self' 'unsafe-inline'`: React style attributes (the slideshow timer) and the admin panel use inline
+  styles, and a nonce cannot cover attributes. Injected CSS cannot run script; the protection that matters is on
+  scripts.
+- `report-uri` names the endpoint. Not `report-to`: with it in the policy, Chrome switches to the Reporting API, and
+  in testing a real Chrome delivered nothing in 90 seconds, whether the endpoint was a relative or a full address; with
+  `report-uri` alone it reported at once. Firefox and Safari support only `report-uri`.
+
+**The admin panel gets the same policy.** Measured signed in (dashboard, lists, editing, Site Settings, media,
+account): its only violation was each staff member's picture loaded from Gravatar, which also sends a hash of the staff
+email to Gravatar on every admin page. The admin now uses Payload's own default avatar (`admin.avatar: 'default'`),
+so no looser admin policy is needed.
+
+**Why nonces, not hashes or Next's experimental SRI:** every page is already rendered per request (the header and
+footer read the CMS), so a per-request nonce costs nothing in caching; the proxy adds a few milliseconds. SRI is
+experimental and would not cover our inline scripts. The only static route is Next's built-in `/_not-found`, which the
+site never serves (unknown addresses go to `[...unmatched]`, D-144).
+
+**The report endpoint** (`src/app/api/csp-report/route.ts`): accepts both report formats up to 16 KB (it stops
+reading there), reads at most 10 violations per request, and writes each as one server-log line starting
+`[csp-report]` with the directive, the blocked address, the page and the script file, all without query strings (a
+search can hold personal words), control characters removed and fields capped. No visitor address is logged or
+stored; a per-address limit (30 reports in 10 minutes, `cspReportIp`, counted in `rate_limits` under an HMAC key, D-081)
+stops anyone filling the log. Always answers 204. Reading the reports: RUNBOOK Section 8.
+
+**Tested:** `tests/unit/csp.spec.ts` (the policy, nonces, both report formats, query stripping, log-line forging, the
+per-request cap); `tests/e2e/csp.spec.ts` at 360px and desktop: the header and a new nonce per request, every script
+in the page carries it, no violation on 19 page types or when using the menu, theme switch and office map, and the
+endpoint's replies.

@@ -605,6 +605,20 @@ When an alert arrives, run `docker compose -f docker-compose.prod.yml ps` and `l
   ```
 - **Delete the downloaded copy afterwards.** It contains visitors' IP addresses, which the server keeps for only 14 days.
 
+**Content Security Policy reports (D-149):** browsers report anything the policy blocks, or would block while it is
+Report-Only, and the app writes each one to its log as a line starting `[csp-report]`. No visitor address is logged.
+On the server, as `deploy` in `/opt/ogserc`:
+```sh
+docker compose -f docker-compose.prod.yml logs --since 168h app | grep '\[csp-report\]' | sort | uniq -c | sort -rn | head -30
+```
+- **Nothing printed:** no page broke the policy in the last week (168 hours). While it is Report-Only, that is the
+  signal to enforce it (D-149).
+- **Lines printed:** each shows the rule (`directive`), what was stopped (`blocked`) and the page. Send them to the
+  developer. Browser extensions cause some reports (`blocked` starting `chrome-extension:` or `moz-extension:`, or
+  scripts from sites the pages never use); those are not the site's problem.
+- **If an enforced policy breaks a page:** revert the PR that set `CSP_ENFORCED` to true and deploy (Section 5); the
+  policy goes back to Report-Only.
+
 **Search engines (D-078):** the site publishes `/robots.txt` and `/sitemap.xml`. Set up once after the first deploy that has them:
 1. **Google Search Console** (search.google.com/search-console), signed in with an account OGSERC controls:
    - Add a **Domain** property for the domain.

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Public_Sans } from 'next/font/google'
+import { headers } from 'next/headers'
 import { Suspense, type ReactNode } from 'react'
 
 import { Analytics } from '@/components/layout/Analytics'
@@ -42,7 +43,9 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // This page's Content Security Policy nonce, set by src/proxy.ts (D-149).
+  const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
     // suppressHydrationWarning: the splash and theme scripts may change <html> before React hydrates.
     // data-theme="dark": the site is dark by default, whatever the device's setting (owner, D-146);
@@ -55,10 +58,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <head>
-        {/* Fixed strings with no user input; see Splash.tsx, theme.ts, D-038 and D-129 (CSP in step 12). */}
-        {DARK_THEME_LIVE ? <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /> : null}
-        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
-        <Analytics />
+        {/* Fixed strings with no user input; see Splash.tsx, theme.ts, D-038 and D-129. They run under
+            the Content Security Policy by carrying the page's nonce (D-149). */}
+        {DARK_THEME_LIVE ? <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /> : null}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
+        <Analytics nonce={nonce} />
       </head>
       {/* id="top" is the target of the footer's "Back to top" link (FR-WEB-13). */}
       <body id="top" className="flex min-h-screen flex-col">
