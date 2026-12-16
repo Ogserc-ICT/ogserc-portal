@@ -5,6 +5,9 @@ Website and regulatory information portal for the Ogun State Electricity Regulat
 - Requirements: [`docs/SRS.md`](docs/SRS.md)
 - Technical decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 - Deployment and operations: [`docs/RUNBOOK.md`](docs/RUNBOOK.md)
+- Where the build stands: [`docs/STATUS.md`](docs/STATUS.md)
+- Tests and the critical flows they cover: [`tests/README.md`](tests/README.md)
+- Security and accessibility reviews: [`docs/security-review.md`](docs/security-review.md), [`docs/accessibility-review.md`](docs/accessibility-review.md)
 - Working rules for this repository: [`CLAUDE.md`](CLAUDE.md)
 
 > **Before anything is deployed: create the first admin account yourself.**
@@ -16,9 +19,12 @@ Website and regulatory information portal for the Ogun State Electricity Regulat
 |---|---|
 | [Next.js](https://nextjs.org) (TypeScript) | Builds the public pages and runs the server |
 | [Payload CMS](https://payloadcms.com) | Admin panel at `/admin` where OGSERC staff manage content; runs inside the Next.js app |
-| PostgreSQL | Database (hosted, e.g. Neon or Supabase) |
+| PostgreSQL | Database: a container on the server in production; a hosted development database (for example a Neon branch) for local work |
+| S3-compatible storage | Uploaded images and documents (Backblaze B2 in production, D-086) |
 | [Tailwind CSS](https://tailwindcss.com) | Styling and design system |
 | [Playwright](https://playwright.dev) + axe | Browser tests and accessibility checks |
+
+In production the site runs on OGSERC's own VPS with Docker Compose: the app, PostgreSQL, Caddy (HTTPS) and Umami (self-hosted, cookie-free visitor statistics). See [RUNBOOK §5](docs/RUNBOOK.md#5-deploying-to-be-completed-in-step-13). Nothing in the app is tied to one host.
 
 ## Getting started
 
@@ -77,11 +83,11 @@ The first time you run tests, install the browser: `pnpm exec playwright install
 
 ## Contributing
 
-Never push directly to `main`: work on a branch and open a pull request. CI runs lint, typecheck, a dependency audit, the production build, Playwright + axe tests, a secret scan, and a Docker build. **GitHub does not block merging when checks fail on this plan, so wait until every check is green before you merge.** See [RUNBOOK §2](docs/RUNBOOK.md#2-protecting-main-and-scanning-for-secrets). Fill in the pull request template, including the security checklist when a change touches auth, uploads, forms, or access control.
+Never push directly to `main`: work on a branch and open a pull request. CI runs lint, typecheck, unit tests, a dependency audit, the production build with the Playwright + axe and database tests, a build without sharp, a secret scan, and a Docker build. GitHub blocks merging until every check is green (branch protection). See [RUNBOOK §2](docs/RUNBOOK.md#2-protecting-main-and-scanning-for-secrets). The repository is public: commit nothing that is not fit to publish. Fill in the pull request template, including the security checklist when a change touches auth, uploads, forms, or access control.
 
 ## Design system
 
-Colours, fonts and other design tokens are defined once, in `src/app/(frontend)/globals.css` (Tailwind v4 `@theme`). Tailwind's default palette is switched off, and lint fails on any hex colour written elsewhere in `src/`. Shared components live in `src/components/ui/` (buttons, cards, badges, form controls) and `src/components/layout/` (header, menu, footer). The menu structure is in `src/lib/navigation.ts`.
+Colours, fonts and other design tokens are defined once, in `src/app/(frontend)/globals.css` (Tailwind v4 `@theme`). The site is dark by default, with a switch to light; the header, the homepage hero and every page's title band stay dark in both (D-145 to D-147). Plain CSS uses the `--theme-*` variables, never `--color-*` (D-147). Tailwind's default palette is switched off, and lint fails on any hex colour written elsewhere in `src/`. Shared components live in `src/components/ui/` (buttons, cards, badges, form controls) and `src/components/layout/` (header, menu, footer). The menu structure is in `src/lib/navigation.ts`.
 
 With the site running, `/design-system` shows every colour and component for review, and `node scripts/design-review-screenshots.mjs` saves screenshots to `docs/design-review/`. See docs/DECISIONS.md D-023 to D-032.
 
@@ -92,8 +98,15 @@ Photographs and emblems are prepared with `node scripts/optimise-images.mjs <fol
 ```
 src/app/(frontend)/   public pages
 src/app/(payload)/    Payload admin panel and API routes (mostly generated)
-src/collections/      Payload collections (content types)
+src/app/api/          our own endpoints (Content Security Policy reports)
+src/collections/      Payload collections (content types); src/globals/ for site settings
+src/components/       shared UI, layout and page components
+src/lib/              data access, search, auth, security and other helpers
+src/proxy.ts          runs before every page: the Content Security Policy and its nonce (D-149)
 src/migrations/       database migrations (committed)
-tests/e2e/            Playwright tests
-docs/                 SRS, decisions, runbook, reference screenshots
+tests/unit/           unit tests and the access audit
+tests/e2e/            browser tests of the public site
+tests/e2e-db/         browser and API tests against a throwaway database
+deploy/               the VPS: Caddy, backups, monitoring and maintenance scripts
+docs/                 SRS, decisions, runbook, status, reviews, design-review captures
 ```

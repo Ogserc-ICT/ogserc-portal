@@ -286,6 +286,11 @@ Updated 2026-12-15. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   browsers report to `/api/csp-report`, which logs `[csp-report]` lines (RUNBOOK Section 8). The admin's Gravatar
   pictures replaced by Payload's default avatar. New `tests/unit/csp.spec.ts`, `tests/e2e/csp.spec.ts`.
 
+- Step 12 slice 4, README and RUNBOOK: branch `docs/step-12-readme-runbook`. README: hosting, docs index, CI and
+  branch protection as they are now, themes, project structure. RUNBOOK: Section 1 lists every VPS setting; Turnstile
+  marked unused (D-059) and dropped from `.env.example`; the Vercel placeholder replaced; Section 11 has the CSP items.
+  With slices 1 to 3 this completes Step 12, apart from enforcing the CSP (~22 Dec).
+
 ## Exact next step
 Live since 2026-12-15 (D-149): a week of reports. About 22 December the owner runs the RUNBOOK Section 8 command; if
 the only lines are the two live-check probes of 15 December (`img-src`, `data` and `example.com/ogserc-csp-live-probe.png`),

@@ -19,7 +19,12 @@ Every setting comes from environment variables. The full list, with explanations
 | `S3_*` | Yes in production | S3-compatible file storage for uploads (D-086): images, and document files under the `document-files/` prefix. |
 | `JOBS_RUN_SECRET` | Yes on the VPS | Key that `deploy/run-jobs.sh` sends to carry out scheduled publishing (D-090). At least 32 characters (`openssl rand -hex 32`). Without it nothing scheduled is published; the server warns at startup in production. |
 | `SMTP_*`, `EMAIL_FROM`, `CONTACT_FORM_TO` | Not used | The site sends no email (D-085); the contact form uses a `mailto:` link (D-059). |
-| `TURNSTILE_*` | From step 5 | Bot protection on forms. |
+| `TURNSTILE_*` | Not used | The owner chose invisible spam checks for the contact form (a trap field and a signed, timed token) instead of Cloudflare Turnstile (D-059). |
+| `MEDIA_STORAGE` | CI only | `local` lets a production build keep uploads on its own disk; only CI sets it. A real server refuses to start without the `S3_*` settings (D-086). |
+| `IMAGE_PROCESSING` | VPS only, for now | `off` while the VPS's CPU cannot run sharp (D-056): images are served unoptimised. Needed at build time. Remove at the planned upgrade (Section 10). |
+| `POSTGRES_PASSWORD`, `SITE_DOMAIN`, `ACME_EMAIL` | VPS only | The database container's password (compose builds `DATABASE_URL` from it), the domain Caddy serves, and the address for certificate notices (Section 5). |
+| `HC_DISK_PING_URL`, `HC_BACKUP_PING_URL` | VPS only | Healthchecks.io alerts for disk space and the nightly backup (Section 8). Treat them like passwords. |
+| `OFFSITE_*` | VPS only | Encrypted off-server backup copies with restic (Section 6). Keep `OFFSITE_PASSWORD` in the password manager: without it the copies cannot be opened. |
 | `AUDIT_IP_RETENTION_DAYS`, `AUDIT_RETENTION_DAYS` | No | Audit log retention, read by `deploy/prune-audit.sh` (D-083): blank the address and browser after this many days (default 90) and delete entries after this many (default 730). |
 | `CLIENT_IP_HEADER` | Yes in production | The request header that carries the visitor's address, set by the proxy in front of the app. Sign-in rate limits count each address separately (D-081); the server refuses to start in production without it. `docker-compose.prod.yml` sets `X-Forwarded-For` for Caddy. On another host, use the header its proxy sets (and make sure the proxy replaces any value the visitor sends). |
 | `PASSWORD_BREACH_CHECK` | No | `off` stops checking new staff passwords against Have I Been Pwned (D-053). Leave it unset on servers; the server warns at startup if it is `off` in production. The server must be able to reach `api.pwnedpasswords.com` over HTTPS; if it cannot, passwords are accepted on the other rules and a warning is logged. |
@@ -233,7 +238,7 @@ The site sends no email (D-085), so "Forgot password?" in the admin panel answer
 
 ### Vercel
 
-*(to be completed: project settings, environment variables, spend limits, NFR-HOST-03)*
+Not used: the site runs on OGSERC's own VPS (D-054, below). The app uses no Vercel-specific service, so it can move there or to any Node.js host. The settings to give such a host are those in Section 1 marked "Yes" or "Yes in production". `CLIENT_IP_HEADER` is the header that host's proxy uses for the visitor's address. Set spend limits on any paid plan (NFR-HOST-03).
 
 ### Any Docker host (VPS, Railway, Render, Fly.io, ...)
 
@@ -742,8 +747,9 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 - [x] Hero photographs supplied (step 2b, D-037).
 - [ ] `docs/ASSET-CREDITS.md` has no "TO CONFIRM" left: every image's source, licence and permission recorded (D-034).
 - [x] Hero slide headlines and action wording: slide 1 is OGSERC's tagline; the slide 2 and 3 headlines were drafted for the owner (D-057). OGSERC to confirm them before launch.
-- [ ] The inline splash script is hashed in, or moved out of, the Content-Security-Policy (step 12, D-038).
-- [x] Contact section map added, loading from Google only on request (D-058). The strict CSP must allow `frame-src https://www.google.com` (step 12).
+- [x] The inline splash script runs under the Content Security Policy: it carries each page's nonce (D-038, D-149).
+- [ ] The Content Security Policy enforced, not Report-Only: `CSP_ENFORCED` true in `src/lib/security/csp.ts` after a week of clean reports (Section 8, D-149).
+- [x] Contact section map added, loading from Google only on request (D-058). The Content Security Policy allows `frame-src https://www.google.com` (D-149).
 - [x] `src/lib/documents/catalogue.ts` deleted: the four documents are in the Documents collection, their PDFs in object storage, and `public/documents/` gone; the old addresses redirect (step 6 slice 1, D-102).
 - [x] `src/lib/forms/registration.ts` deleted: the registration forms in the Documents collection, the guide in Pages, and `public/forms/` gone; the old addresses redirect (step 6 slice 2, D-103).
 - [ ] The contact form sends email, with rate limiting, a configurable inbox and SPF/DKIM/DMARC; until then it offers a `mailto:` link (D-059).
