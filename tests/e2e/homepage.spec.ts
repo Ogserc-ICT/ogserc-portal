@@ -39,33 +39,10 @@ test.describe('Homepage', () => {
     await expect(hero.getByRole('heading', { level: 1 })).toBeVisible()
     const current = hero.locator('[aria-roledescription="slide"]:not([inert])')
     await expect(current).toHaveCount(1)
-    // The stakeholders meeting slide leads (migration 20261208_085100), then the photographs.
-    await expect(current.getByRole('heading', { level: 2 })).toHaveText(
-      'Stakeholders meeting on 16 December',
-    )
+    // The photographs' slides (20261124_103400); the meeting's slide went after the meeting (D-150).
+    await expect(current.getByRole('heading', { level: 2 })).toHaveText('Electricity for all in Ogun State')
     await expect(current.getByRole('link')).toHaveCount(1)
-    await expect(current.getByRole('link')).toHaveAccessibleName(
-      'See the details of the stakeholders meeting',
-    )
-  })
-
-  test('holds the stakeholders meeting slide: one slide, no Pause button, no rotation', async ({
-    page,
-  }) => {
-    // Site Settings "Show only the first slide" (migration 20261208_110100, D-112). The slideshow
-    // itself is tested with the hold lifted (tests/e2e-db/hero-unhold.spec.ts).
-    await page.clock.install()
-    await page.goto('/')
-    const hero = page.getByRole('region', { name: 'Highlights' })
-    await expect(page.locator('[aria-roledescription="carousel"][data-hydrated]')).toBeAttached()
-    const slides = hero.locator('[aria-roledescription="slide"]')
-    await expect(slides).toHaveCount(1)
-    await expect(slides.first()).toHaveAttribute('aria-label', '1 of 1')
-    await expect(hero.getByRole('button')).toHaveCount(0)
-    await page.clock.fastForward(20_000)
-    await expect(slides.first().getByRole('heading', { level: 2 })).toHaveText(
-      'Stakeholders meeting on 16 December',
-    )
+    await expect(current.getByRole('link')).toHaveAccessibleName('Learn more about OGSERC')
   })
 
   test('has the OGSERC favicon and home-screen icon', async ({ page, request }) => {
@@ -99,11 +76,8 @@ test.describe('Homepage', () => {
   })
 
   test('the first slide shows its text', async ({ page }) => {
-    // The stakeholders meeting slide, held first (D-112).
     await expect(
-      page.getByText(
-        "On the draft Order on the State's Grid and Electricity Market. Wednesday, 10:00 am, Kuto, Abeokuta.",
-      ),
+      page.getByText("Transparent oversight and robust regulation of Ogun State's power sector."),
     ).toBeVisible()
   })
 

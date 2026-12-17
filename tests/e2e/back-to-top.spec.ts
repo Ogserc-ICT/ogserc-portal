@@ -168,8 +168,7 @@ test.describe('Back to top', () => {
         await page.waitForTimeout(50)
       }
       await expect(button(page)).toBeVisible()
-      // No pause button while the homepage holds one slide (D-112); the e2e-db hero-rotation project
-      // runs this spec with the slideshow back, so the check still runs there.
+      // No pause button if staff hold the homepage to one slide (D-112).
       const rotationControl = page.locator('[data-rotation-control]')
       if (await rotationControl.count()) {
         const pause = await rotationControl.boundingBox()

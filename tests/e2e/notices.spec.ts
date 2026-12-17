@@ -95,8 +95,9 @@ test('the Media Center menu links to Public Notices', async ({ page }) => {
   )
 })
 
-// The stakeholders meeting of 16 December 2026 (migration 20261208_085100): the date, time and venue
-// in a box above the text, then the agenda, who should attend and OGSERC's two flyers.
+// The stakeholders meeting of 16 December 2026 (migration 20261208_085100), kept as a record now it has
+// been held (20261217_090000, D-150): the date, time and venue in a box above the text, then the
+// agenda, who was invited and OGSERC's two flyers.
 test.describe('the stakeholders meeting notice', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(MEETING_PATH)
@@ -110,7 +111,9 @@ test.describe('the stakeholders meeting notice', () => {
     await expect(details).toContainText('10:00 am to 3:00 pm')
     await expect(details).toContainText('AAE&T Limited (formerly Park Inn by Radisson)')
     const notice = page.getByRole('article')
-    await expect(notice.getByRole('heading', { level: 2 })).toHaveText(['On the agenda', 'Who should attend', 'Partners', 'Flyers'])
+    await expect(notice.getByText(/held a stakeholder meeting on Wednesday 16 December 2026/)).toBeVisible()
+    await expect(notice.getByText(/invites you/)).toHaveCount(0)
+    await expect(notice.getByRole('heading', { level: 2 })).toHaveText(['On the agenda', 'Who was invited', 'Partners', 'Flyers'])
     await expect(notice.getByRole('link', { name: 'Consultation Paper OGSERC/CP/2026/001' })).toHaveAttribute(
       'href',
       '/regulatory-instruments/consultation/ogserc-cp-2026-001',
@@ -127,12 +130,12 @@ test.describe('the stakeholders meeting notice', () => {
     await expect(flyers.getByRole('link', { name: /Open full size/ })).toHaveCount(2)
   })
 
-  test('is listed, and the homepage leads to it', async ({ page }) => {
+  test('is listed as held, and its homepage slide is gone', async ({ page }) => {
     await page.goto(LIST_PATH)
     await expect(page.getByRole('link', { name: MEETING_TITLE })).toHaveAttribute('href', MEETING_PATH)
+    await expect(page.getByText(/OGSERC held a stakeholders meeting/)).toBeVisible()
     await page.goto('/')
-    const slide = page.getByRole('region', { name: 'Highlights' }).locator('[aria-roledescription="slide"]:not([inert])')
-    await expect(slide.getByRole('heading', { level: 2 })).toHaveText('Stakeholders meeting on 16 December')
-    await expect(slide.getByRole('link')).toHaveAttribute('href', MEETING_PATH)
+    const hero = page.getByRole('region', { name: 'Highlights' })
+    await expect(hero.locator(`a[href="${MEETING_PATH}"]`)).toHaveCount(0)
   })
 })

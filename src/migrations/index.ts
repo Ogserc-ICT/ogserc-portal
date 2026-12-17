@@ -42,6 +42,7 @@ import * as migration_20261209_160000_queue_file_text from './20261209_160000_qu
 import * as migration_20261211_201200_hero_highlight from './20261211_201200_hero_highlight';
 import * as migration_20261124_103355_media_show_whole from './20261124_103355_media_show_whole';
 import * as migration_20261212_010000_flyers_show_whole from './20261212_010000_flyers_show_whole';
+import * as migration_20261217_090000_meeting_held from './20261217_090000_meeting_held';
 
 export const migrations = [
   {
@@ -263,5 +264,10 @@ export const migrations = [
     up: migration_20261212_010000_flyers_show_whole.up,
     down: migration_20261212_010000_flyers_show_whole.down,
     name: '20261212_010000_flyers_show_whole',
+  },
+  {
+    up: migration_20261217_090000_meeting_held.up,
+    down: migration_20261217_090000_meeting_held.down,
+    name: '20261217_090000_meeting_held',
   },
 ];

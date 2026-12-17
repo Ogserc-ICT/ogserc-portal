@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-15. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-17. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
@@ -8,7 +8,9 @@ Updated 2026-12-15. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   migrations: back up first; a third updates the consultation's old "30 November" items to 7 December). Venue and time
   confirmed by the owner. Deployed and checked live 2026-12-08 (PR #95). Latest updates item: branch
   `content/meeting-latest-update`, which also holds the meeting slide alone on the homepage until the meeting (D-112;
-  three migrations). After 16 December: untick Site Settings > "Show only the first slide" and delete the meeting slide.
+  three migrations). **Meeting held (D-150, branch `content/meeting-held`, 2026-12-17):** a data migration lifts the
+  hold, removes the meeting slide (the three photo slides rotate again) and words the notice, its Latest updates item and
+  the consultation's update in the past tense. No new dates or outcomes: OGSERC has not supplied any.
 - **Steps 1, 2 and 2b** are merged. The live preview at `https://ogserc.org.ng` runs on OGSERC's VPS (D-054), with
   real content added through `content/*` branches since 2026-10-29, Umami statistics (D-077), search engine indexing (D-078),
   a server log report with disk and backup alerts (D-079) and encrypted off-server backups to Backblaze B2 (D-080; first copy
@@ -301,6 +303,6 @@ Updated 2026-12-15. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 ## Exact next step
 Live since 2026-12-15 (D-149): a week of reports. About 22 December the owner runs the RUNBOOK Section 8 command; if
 the only lines are the two live-check probes of 15 December (`img-src`, `data` and `example.com/ogserc-csp-live-probe.png`),
-a small PR sets `CSP_ENFORCED` to true. Meanwhile Step 12 slices 2 to 4 (`docs/step-12-plan.md`): critical-flow test
-list, security review, README and RUNBOOK. After 16 December: untick Site Settings > "Show only the first slide" and
-delete the meeting slide. OGSERC's review of the homepage is still to come.
+a small PR sets `CSP_ENFORCED` to true; that completes Step 12 (slices 2 to 4 merged: #137, #138, #139), then Step 13.
+The meeting-held content PR (D-150, #140) is deployed with a backup first (data migration). OGSERC's review of the
+homepage is still to come.
