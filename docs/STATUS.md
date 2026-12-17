@@ -286,6 +286,11 @@ Updated 2026-12-15. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   browsers report to `/api/csp-report`, which logs `[csp-report]` lines (RUNBOOK Section 8). The admin's Gravatar
   pictures replaced by Payload's default avatar. New `tests/unit/csp.spec.ts`, `tests/e2e/csp.spec.ts`.
 
+- Step 12 slice 2, critical-flow tests: branch `test/step-12-critical-flows`. `tests/README.md` maps each critical flow
+  to its tests; new `tests/e2e/journeys.spec.ts` (five visitor journeys by clicking from the homepage, phone and
+  desktop; passed against the live site) and `tests/e2e-db/staff-journey.spec.ts` (a publisher signs in with a code in
+  the admin screens and publishes an editor's draft). Contact form rate limit: still deferred with sending (D-059).
+
 ## Exact next step
 Live since 2026-12-15 (D-149): a week of reports. About 22 December the owner runs the RUNBOOK Section 8 command; if
 the only lines are the two live-check probes of 15 December (`img-src`, `data` and `example.com/ogserc-csp-live-probe.png`),
