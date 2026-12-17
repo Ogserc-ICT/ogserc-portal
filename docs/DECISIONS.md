@@ -2722,3 +2722,23 @@ stops anyone filling the log. Always answers 204. Reading the reports: RUNBOOK S
 per-request cap); `tests/e2e/csp.spec.ts` at 360px and desktop: the header and a new nonce per request, every script
 in the page carries it, no violation on 19 page types or when using the menu, theme switch and office map, and the
 endpoint's replies.
+
+## D-150 The stakeholders meeting has been held: slideshow back, notice kept as a record (2026-12-17)
+
+**Decision (content PR, owner, 2026-12-17):** the stakeholders meeting of 16 December 2026 (D-111) took place. The
+homepage stops holding its slide and the site stops describing the meeting as coming.
+- **Data migration `20261217_090000_meeting_held`:** removes the homepage slide that links to the meeting notice and
+  unticks **Show only the first slide** if that slide was the one held (D-112), so the three photo slides rotate again.
+  It changes the notice's summary and text ("OGSERC held a stakeholder meeting on Wednesday 16 December 2026 on the
+  proposed ...", "The meeting was convened ...", the heading "Who should attend" becomes "Who was invited"), the
+  Latest updates item's summary and the consultation update's "is on" to "was held on". Each text changes only if it
+  is still the wording the earlier migrations wrote, so staff's edits are kept and a second run changes nothing. Its
+  `down` restores the wording, the slide and the hold.
+- **Kept:** the notice, its title, the date, time and venue box, both flyers and the Latest updates card stay as a
+  record. The slide's graphic stays in the Media library, unused.
+- **Nothing added:** no outcomes, photographs or new dates; the owner confirmed OGSERC has given none. A report of the
+  meeting can follow as a news story when OGSERC supplies one.
+- **Tests:** the public suite tests the slideshow again with three slides (`hero-carousel.spec.ts`, `homepage.spec.ts`,
+  `back-to-top.spec.ts`'s pause-button check), and `notices.spec.ts` checks the past-tense notice and that no slide
+  leads to it. The database suite's `hero-unhold` and `hero-rotation` projects become `hero-hold`: it ticks the box,
+  checks one slide that never moves and no buttons, then unticks it and checks all three slides return.

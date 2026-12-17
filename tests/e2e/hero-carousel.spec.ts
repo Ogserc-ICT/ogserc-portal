@@ -7,10 +7,10 @@ import sharp from 'sharp'
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const INTERVAL = 6000 // HERO_INTERVAL_MS in HeroCarousel.tsx
-// The slides the migrations put in: the stakeholders meeting (20261208_085100) first, then the three
-// photographs (20261124_103400). The meeting slide's image is the first one the page loads, held or not.
-const SLIDES = 4
-const FIRST_IMAGE = 'stakeholder-meeting-hero'
+// The slides the migrations put in: the three photographs (20261124_103400). The stakeholders meeting
+// slide (20261208_085100) led them until the meeting was held (20261217_090000, D-150).
+const SLIDES = 3
+const FIRST_IMAGE = 'hero-1'
 const HERO_IMAGE = /<img[^>]+(hero-\d|stakeholder-meeting-hero)\.[^"]*\.jpg/g
 
 const hero = (page: Page) => page.getByRole('region', { name: 'Highlights' })
@@ -22,7 +22,7 @@ const activeSlide = (page: Page) =>
 const slidesRegion = (page: Page) => hero(page).locator('[aria-live]')
 const strip = (page: Page) => hero(page).getByRole('list', { name: 'Slides' })
 
-/** The visible slide's label, for example "2 of 4". */
+/** The visible slide's label, for example "2 of 3". */
 const activeLabel = (page: Page) => activeSlide(page).getAttribute('aria-label')
 
 /** Moves the pointer off the hero, so hovering does not hold the slideshow. */
@@ -42,14 +42,14 @@ const settleReact = (page: Page) =>
       }),
   )
 
-// The slideshow tests need more than one slide. While staff hold the first slide (Site Settings,
-// "Show only the first slide", D-112) the homepage has one, so they skip here and run in the
-// database-backed suite, which lifts the hold first (tests/e2e-db/hero-unhold.spec.ts).
+// The slideshow tests need more than one slide. If staff hold the first slide (Site Settings,
+// "Show only the first slide", D-112) the homepage has one, so they skip; the hold itself is tested in
+// the database-backed suite (tests/e2e-db/hero-hold.spec.ts).
 test.describe('Hero carousel', () => {
   test.beforeEach(async ({ request }) => {
     const html = await (await request.get('/')).text()
     const slides = html.match(/aria-roledescription="slide"/g)?.length ?? 0
-    test.skip(slides < 2, 'The homepage holds one slide (D-112); run in the e2e-db hero-rotation project')
+    test.skip(slides < 2, 'The homepage holds one slide (D-112)')
   })
 
   test('has a strip button for each slide and a pause/play button with a 44px target and a visible focus ring', async ({

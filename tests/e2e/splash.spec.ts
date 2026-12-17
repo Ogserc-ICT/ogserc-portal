@@ -84,7 +84,7 @@ test.describe('Splash', () => {
     const hero = page.getByRole('region', { name: 'Highlights' })
     await expect(hero.locator('[aria-roledescription="slide"]:not([inert])')).toHaveAttribute(
       'aria-label',
-      /^1 of \d+$/, // one slide while the first is held (D-112), otherwise four
+      /^1 of \d+$/, // one slide while staff hold the first (D-112), otherwise three
     )
     expect(errors).toEqual([])
   })
