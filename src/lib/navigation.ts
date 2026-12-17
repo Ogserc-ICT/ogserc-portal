@@ -3,7 +3,8 @@
  *
  * Each link records the page's final URL and whether that page exists yet. Links to pages that are
  * not built yet go to the shared "This section is being prepared" page. When a later build step
- * creates a page, set `ready: true` on its entry (docs/DECISIONS.md D-027).
+ * creates a page, set `ready: true` on its entry (docs/DECISIONS.md D-027). Since Step 13 every
+ * link is ready (D-151); a unit test keeps it so.
  */
 
 import { DOCUMENT_CATEGORIES } from '@/lib/documents/categories'
@@ -18,8 +19,6 @@ export type ResolvedLink = { label: string; href: string }
 export type MenuEntry =
   | { kind: 'link'; id: string; label: string; href: string }
   | { kind: 'group'; id: string; label: string; links: ResolvedLink[] }
-
-const pending = (label: string, path: string): SiteLink => ({ label, path, ready: false })
 
 export const hrefFor = (link: SiteLink): string => (link.ready ? link.path : PENDING_PATH)
 
@@ -41,6 +40,11 @@ export const routes = {
   faqs: { label: 'FAQs', path: '/faqs', ready: true },
   // Site search over published content (step 10 slice 3, D-121).
   search: { label: 'Search', path: '/search', ready: true },
+  // Information pages from the Pages collection; each shows "This section is being prepared" until
+  // its entry is published. No forms: online submission is a later phase (D-151).
+  whistleblowing: { label: 'Whistleblowing', path: '/mandate/whistleblowing', ready: true },
+  petitions: { label: 'Petitions', path: '/mandate/petitions', ready: true },
+  hearings: { label: 'Hearings & Dispute Resolution', path: '/mandate/hearings-and-dispute-resolution', ready: true },
   // The page itself shows "This section is being prepared" until its CMS text is published (D-101).
   consumerComplaint: { label: 'Consumer Complaint', path: '/consumer-complaint', ready: true },
   // The overview with filters, and every category page (step 6 slice 3, D-104).
@@ -104,9 +108,9 @@ const menuGroups: { id: string; label: string; links: SiteLink[] }[] = [
     label: 'Mandate',
     links: [
       routes.licensing,
-      pending('Whistleblowing', '/mandate/whistleblowing'),
-      pending('Petitions', '/mandate/petitions'),
-      pending('Hearings & Dispute Resolution', '/mandate/hearings-and-dispute-resolution'),
+      routes.whistleblowing,
+      routes.petitions,
+      routes.hearings,
     ],
   },
   {
@@ -145,6 +149,9 @@ export const instrumentCategories = () => groupPages('regulatory-instruments')
 
 /** The About OGSERC pages, in menu order, for the section's own navigation. */
 export const aboutPages = () => groupPages('about')
+
+/** The Mandate pages, in menu order, for the section's own navigation (D-151). */
+export const mandatePages = () => groupPages('mandate')
 
 /** The Media Center pages, in menu order, for the section's own navigation (D-143). */
 export const mediaCenterPages = () => groupPages('media-center')

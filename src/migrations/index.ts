@@ -43,6 +43,7 @@ import * as migration_20261211_201200_hero_highlight from './20261211_201200_her
 import * as migration_20261124_103355_media_show_whole from './20261124_103355_media_show_whole';
 import * as migration_20261212_010000_flyers_show_whole from './20261212_010000_flyers_show_whole';
 import * as migration_20261217_090000_meeting_held from './20261217_090000_meeting_held';
+import * as migration_20261217_120000_hero_slide_links from './20261217_120000_hero_slide_links';
 
 export const migrations = [
   {
@@ -269,5 +270,10 @@ export const migrations = [
     up: migration_20261217_090000_meeting_held.up,
     down: migration_20261217_090000_meeting_held.down,
     name: '20261217_090000_meeting_held',
+  },
+  {
+    up: migration_20261217_120000_hero_slide_links.up,
+    down: migration_20261217_120000_hero_slide_links.down,
+    name: '20261217_120000_hero_slide_links',
   },
 ];

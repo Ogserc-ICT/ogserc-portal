@@ -79,7 +79,7 @@
 
 /*
  * Light is the default. Dark applies where data-theme="dark" is set: on <html> by the theme script
- * from the visitor's choice, or on one element (as on /design-system, and on the header, the
+ * from the visitor's choice, or on one element (the header, the
  * homepage hero and every page's title band, which stay dark in both themes: D-147). With no choice made, and
  * without JavaScript, html.theme-auto follows the device setting through the media query below.
  * The dark values appear twice (attribute and media query); the unit test checks they match.

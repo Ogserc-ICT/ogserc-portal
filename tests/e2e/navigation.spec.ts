@@ -186,7 +186,7 @@ test.describe('Utility bar, footer, and placeholder pages', () => {
     }
   })
 
-  for (const path of ['/being-prepared', '/design-system']) {
+  for (const path of ['/being-prepared']) {
     test(`${path} has no WCAG 2.1 AA violations`, async ({ page }) => {
       await page.goto(path)
       const results = await (await axe(page)).withTags(WCAG_21_AA).analyze()

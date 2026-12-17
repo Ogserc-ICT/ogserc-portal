@@ -89,7 +89,7 @@ Never push directly to `main`: work on a branch and open a pull request. CI runs
 
 Colours, fonts and other design tokens are defined once, in `src/app/(frontend)/globals.css` (Tailwind v4 `@theme`). The site is dark by default, with a switch to light; the header, the homepage hero and every page's title band stay dark in both (D-145 to D-147). Plain CSS uses the `--theme-*` variables, never `--color-*` (D-147). Tailwind's default palette is switched off, and lint fails on any hex colour written elsewhere in `src/`. Shared components live in `src/components/ui/` (buttons, cards, badges, form controls) and `src/components/layout/` (header, menu, footer). The menu structure is in `src/lib/navigation.ts`.
 
-With the site running, `/design-system` shows every colour and component for review, and `node scripts/design-review-screenshots.mjs` saves screenshots to `docs/design-review/`. See docs/DECISIONS.md D-023 to D-032.
+With the site running, `node scripts/design-review-screenshots.mjs` saves screenshots to `docs/design-review/`. The `/design-system` review page was removed before launch (D-151); its last version is in the git history. See docs/DECISIONS.md D-023 to D-032.
 
 Photographs and emblems are prepared with `node scripts/optimise-images.mjs <folder with the originals>`, which resizes them and strips all metadata (including GPS location). Full-size originals are not committed. Record every image's source and licence in `docs/ASSET-CREDITS.md`.
 

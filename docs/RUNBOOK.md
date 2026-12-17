@@ -740,7 +740,7 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 
 - [x] `src/lib/placeholder-content.ts` deleted; all homepage content comes from the CMS (done in step 4 slice 5b, D-096).
 - [x] `src/lib/about/content.ts` deleted: the About OGSERC pages' text (About Us, History, Mission, Structure) is in the CMS, so staff can change it (step 5 slice 1, D-098).
-- [ ] No text containing "OGSERC to supply" on any page (search the site and the database).
+- [ ] No text containing "OGSERC to supply" on any page (search the site and the database). `tests/e2e/seo.spec.ts` checks every sitemap page for it (D-151): run it against the live site before launch.
 - [ ] The Consumer Complaint page (Pages entry `consumer-complaint`) checked against the approved Customer Service Standards and Protection Regulations and published, with its safety advice supplied (D-101). Until then `/consumer-complaint` says "This section is being prepared".
 - [x] The `ink` colour set to `#483A16`, sampled from OGSERC's full logo lockup (D-033). Re-run the checks if OGSERC supplies an exact brand value.
 - [x] Crest placeholder replaced with the Ogun State crest image (step 2b).
@@ -753,8 +753,10 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 - [x] `src/lib/documents/catalogue.ts` deleted: the four documents are in the Documents collection, their PDFs in object storage, and `public/documents/` gone; the old addresses redirect (step 6 slice 1, D-102).
 - [x] `src/lib/forms/registration.ts` deleted: the registration forms in the Documents collection, the guide in Pages, and `public/forms/` gone; the old addresses redirect (step 6 slice 2, D-103).
 - [ ] The contact form sends email, with rate limiting, a configurable inbox and SPF/DKIM/DMARC; until then it offers a `mailto:` link (D-059).
-- [ ] `src/app/(frontend)/design-system/` (the review page) deleted (D-031).
-- [ ] No menu entry in `src/lib/navigation.ts` still has `ready: false`, and `/being-prepared` is removed or unused (D-027).
+- [x] `src/app/(frontend)/design-system/` (the review page) deleted (D-031; Step 13 slice 1, D-151).
+- [x] No menu entry in `src/lib/navigation.ts` still has `ready: false`, and `/being-prepared` is removed or unused (D-027): Whistleblowing, Petitions and Hearings & Dispute Resolution are Pages-backed information pages, homepage slides 2 and 3 lead to their pages, and `/being-prepared` stays only as an unlinked fallback; a unit test keeps every menu link ready (D-151).
+- [ ] The Whistleblowing, Petitions and Hearings & Dispute Resolution text supplied by OGSERC and published in Pages (D-151); until then each says "This section is being prepared".
+- [x] `/.well-known/security.txt` published, with the contact email from Site settings (NFR-SEC-17, D-151). Replace that address with OGSERC's named security contact when there is one (SRS open item 21).
 - [ ] `deploy/Caddyfile` has no `PREVIEW ONLY` block left (D-054): `/admin` and `/api` reopened (done 2026-11-23, D-087); `X-Robots-Tag: noindex` removed (done 2026-11-18, D-078); the HSTS override removed once every subdomain of the domain serves HTTPS.
 - [x] VPS backups copied off the server daily, and a restore tested (Section 6; first copy and restore test passed 2026-11-19). Rerun `deploy/test-restore.sh` before launch, and once Payload has created its tables so the site database check runs in full.
 - [x] Privacy Policy section 7 covers cookies and visitor statistics: wording approved by the owner on 2026-11-18 (D-077). OGSERC's legal advisers to review it with the rest of the policy (D-074).

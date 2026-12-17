@@ -3,6 +3,11 @@
 Updated 2026-12-17. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **Step 13 slice 1, launch clean-up (D-151, branch `feat/step-13-launch-cleanup`):** Mandate information pages
+  (Whistleblowing, Petitions, Hearings & Dispute Resolution) from Pages, "being prepared" until OGSERC's text is
+  published; homepage slides 2 and 3 lead to Energy Caps and Regulatory Instruments (data migration: back up first);
+  `/design-system` deleted; `/.well-known/security.txt`; the sitemap walk fails on placeholder text. Plan: `docs/step-13-plan.md`
+  (PR #141); staging is on demand (owner, 2026-12-17).
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
   date, time and venue and flyers; the 16 December 2026 meeting notice and a homepage slide come in by migration (two schema/content
   migrations: back up first; a third updates the consultation's old "30 November" items to 7 December). Venue and time

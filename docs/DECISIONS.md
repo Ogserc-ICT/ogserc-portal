@@ -2746,3 +2746,31 @@ homepage stops holding its slide and the site stops describing the meeting as co
   desktop menu with a dropdown open) caught a crossfade and measured a slide's link over a half-blended background
   (contrast 1.01). The shared helper `tests/e2e/support/axe.ts` now presses Pause first (a click inside the page, so an
   open menu stays open), then waits for the fade in progress to end. The site itself is unchanged.
+
+## D-151 Launch clean-up: Mandate information pages, real slide links, no review page, security.txt (2026-12-17)
+
+**Decision (Step 13 slice 1, `docs/step-13-plan.md`, approved by the owner 2026-12-17):** the code-side items of
+RUNBOOK Section 11 that do not wait on anyone.
+- **Whistleblowing, Petitions, and Hearings & Dispute Resolution** (Mandate menu) become information pages at their own
+  addresses, `/mandate/<slug>`, each the published Pages entry with the same web address (as the Resources text pages,
+  D-118). Information only: Phase 2 and 3 bring the forms (CLAUDE.md). Until staff publish OGSERC's text, each address
+  shows "This section is being prepared", is `noindex` and stays out of the sitemap, so no text is invented and
+  publishing is all it takes. A Mandate side menu (`MandateNav`) sits beside them. Other `/mandate/...` addresses 404.
+- **Every menu link is ready:** the `pending()` helper is gone and a unit test (`tests/unit/navigation-ready.spec.ts`)
+  fails if any route or menu link leads to "being prepared" again. `/being-prepared` itself stays as an unlinked,
+  `noindex` fallback, so an old link in someone's content does not break.
+- **Homepage slides 2 and 3** (data migration `20261217_120000_hero_slide_links`) lead to Energy Caps and Regulatory
+  Instruments, both built since (D-104, D-107), instead of "being prepared". Each changes only if it still has its
+  headline and old link. The slide headlines remain for OGSERC to confirm (D-057).
+- **`/design-system` deleted** (D-031: it existed for OGSERC's design review). Its one test not covered elsewhere, the
+  theme switch with storage blocked, now runs on the header switch.
+- **`/.well-known/security.txt`** (RFC 9116, NFR-SEC-17): `Contact` is the email in Site settings > Contact (until
+  OGSERC names a security contact, SRS open item 21), `Expires` 180 days from the request (RFC 9116 asks for under a
+  year; the file is made from current settings each time), `Preferred-Languages`, `Canonical`.
+- **No placeholder text:** `tests/e2e/seo.spec.ts`'s walk over every sitemap page now fails on "OGSERC to supply" or
+  "[Sample". Run against the live site before launch (RUNBOOK Section 11).
+
+**Tested:** `tests/e2e/launch-cleanup.spec.ts` (each Mandate page at 360px and desktop: status, heading, `noindex`,
+axe, no sideways scrolling; unknown addresses 404; menu links and no "being prepared" link on the homepage; sitemap;
+slide links; security.txt fields and expiry; `/design-system` 404), `tests/unit/navigation-ready.spec.ts`.
+

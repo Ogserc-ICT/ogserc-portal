@@ -12,7 +12,6 @@ const widths = [360, 768, 1280]
 
 const shots = [
   { name: 'home', path: '/' },
-  { name: 'design-system', path: '/design-system' },
   { name: 'being-prepared', path: '/being-prepared' },
 ]
 
