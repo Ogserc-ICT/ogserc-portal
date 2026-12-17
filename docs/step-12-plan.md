@@ -37,7 +37,7 @@ its rate limit and spam check); search (step 10); staff sign-in with two-factor;
 (D-049).
 
 ## Security review
-Walk the CLAUDE.md Security rules one by one against the code and record the result in `docs/security-review.md`:
+Walk the CLAUDE.md Security rules one by one against the code and record the result in `docs/security-review.md` (done 2026-12-15):
 access control on every collection (the unit audit already covers this), `overrideAccess` uses, uploads, the contact
 form, rate limits, cookies, headers, error pages, logging, dependency alerts (two high alerts are triaged and ignored with
 reasons, D-012; four moderate and two low come through Payload's `ajv` (`fast-uri`, patch available) and build tools

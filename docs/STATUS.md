@@ -292,6 +292,13 @@ Updated 2026-12-17. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   to its tests; new `tests/e2e/journeys.spec.ts` (five visitor journeys by clicking from the homepage, phone and
   desktop; passed against the live site) and `tests/e2e-db/staff-journey.spec.ts` (a publisher signs in with a code in
   the admin screens and publishes an editor's draft). Contact form rate limit: still deferred with sending (D-059).
+- Step 12 slice 3, security review: branch `docs/step-12-security-review`. `docs/security-review.md` checks every
+  CLAUDE.md security rule against the code: all met or a known, scheduled gap (CSP enforcement ~22 Dec, HSTS at launch,
+  contact rate limit with sending, the Strict-cookie manual check, moderate dependency alerts upstream).
+- Step 12 slice 4, README and RUNBOOK: branch `docs/step-12-readme-runbook`. README: hosting, docs index, CI and
+  branch protection as they are now, themes, project structure. RUNBOOK: Section 1 lists every VPS setting; Turnstile
+  marked unused (D-059) and dropped from `.env.example`; the Vercel placeholder replaced; Section 11 has the CSP items.
+  With slices 1 to 3 this completes Step 12, apart from enforcing the CSP (~22 Dec).
 
 ## Exact next step
 Live since 2026-12-15 (D-149): a week of reports. About 22 December the owner runs the RUNBOOK Section 8 command; if
