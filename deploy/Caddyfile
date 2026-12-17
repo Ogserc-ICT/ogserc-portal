@@ -44,6 +44,14 @@ www.{$SITE_DOMAIN} {
 	}
 
 	reverse_proxy app:3000
+
+	# While the app is stopped or restarting (a deploy, or taken offline in an incident, RUNBOOK
+	# Section 8.1), visitors get a short message instead of a bare error page (D-152).
+	handle_errors 502 503 504 {
+		header Retry-After 120
+		header Cache-Control no-store
+		respond "The OGSERC website is temporarily unavailable. Please try again in a few minutes." 503
+	}
 }
 
 # Umami's dashboard (D-077). Every account signs in with its own name, password and two-factor

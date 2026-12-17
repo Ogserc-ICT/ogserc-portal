@@ -245,3 +245,36 @@ test('the retention SQL blanks addresses after 90 days and deletes entries after
 
   psql(`DELETE FROM public.audit_log WHERE target_label LIKE :'marker' || '-%';`, vars)
 })
+
+// --- Sign-in alerts (deploy/alert-counts.sql, D-152) -----------------------------------------------
+
+test('the alert SQL counts failed sign-ins and lockouts in its window only', async () => {
+  const available = spawnSync('psql', ['--version']).status === 0
+  test.skip(!available && !process.env.CI, 'psql is not installed')
+  const marker = `alerts-${randomBytes(6).toString('hex')}`
+  const vars = { marker, minutes: '60' }
+  const counts = readFileSync('deploy/alert-counts.sql', 'utf8')
+  const read = () => {
+    const result = psql(counts, vars)
+    expect(result.status, result.output).toBe(0)
+    const [failed, locked] = result.output.trim().split('|').map(Number)
+    return { failed, locked }
+  }
+  // Other tests write audit entries too, so compare before and after.
+  const before = read()
+  const insert = `
+    INSERT INTO public.audit_log (action, target_label, updated_at, created_at) VALUES
+      ('login.failed', :'marker', now(), now() - interval '5 minutes'),
+      ('2fa.failed', :'marker', now(), now() - interval '10 minutes'),
+      ('login.limited', :'marker', now(), now() - interval '20 minutes'),
+      ('account.locked', :'marker', now(), now() - interval '1 minute'),
+      ('login.succeeded', :'marker', now(), now() - interval '1 minute'),
+      ('login.failed', :'marker', now(), now() - interval '2 hours'),
+      ('account.locked', :'marker', now(), now() - interval '3 hours');`
+  expect(psql(insert, vars).status).toBe(0)
+  try {
+    expect(read()).toEqual({ failed: before.failed + 3, locked: before.locked + 1 })
+  } finally {
+    psql(`DELETE FROM public.audit_log WHERE target_label = :'marker';`, vars)
+  }
+})

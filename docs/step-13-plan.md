@@ -1,7 +1,7 @@
 # Step 13: Staging, launch checklist and handover
 
-**Status: approved by the owner 2026-12-17, with on-demand staging (decision 1); slice 1 started. Decisions 2 and 3
-open.** Step 12 ends when the Content
+**Status: approved by the owner 2026-12-17. Slice 1 done (D-151); slice 2 (staging) parked by the owner; slice 4 in
+progress (D-152); slice 3 next, through Microsoft 365. All decisions made.** Step 12 ends when the Content
 Security Policy is enforced (~22 December, D-149); Step 13 can start before that, because slice 1 does not touch it.
 
 Requirements: CLAUDE.md build order step 13 (staging deploy, backup restore test, monitoring, spend limits, email
@@ -38,7 +38,8 @@ runs on the server and in outside accounts, with RUNBOOK updates from me.
 - `/.well-known/security.txt` (NFR-SEC-17), contact from Site settings, with an expiry date.
 - A test that no public page contains "OGSERC to supply" or "[Sample", run against the live site before launch.
 
-**2. On-demand staging** (NFR-OPS-03; owner chose on-demand, 2026-12-17)
+**2. On-demand staging** (NFR-OPS-03; owner chose on-demand, 2026-12-17, then **parked it** the same day: releases keep
+going straight to the live site after green CI, with a backup first when there is a migration)
 - Used for **risky releases only**: a migration, a server setting (`deploy/`, `.env`), or a dependency upgrade. Other
   releases (text, styling, docs) still go straight to the live site after green CI.
 - `staging.ogserc.org.ng` on the same VPS, started only when needed: last night's backup restored into its **own
@@ -78,12 +79,9 @@ runs on the server and in outside accounts, with RUNBOOK updates from me.
 ## Decisions needed from the owner
 
 1. **Staging:** decided 2026-12-17: on demand, for risky releases only (slice 2).
-2. **Contact form email route:** (a) OGSERC's Microsoft 365 with SMTP AUTH on one dedicated mailbox (no new provider;
-   SMTP AUTH must be enabled for that mailbox, and Microsoft is retiring basic auth for SMTP, so this needs checking), or
-   (b) a transactional sending service with a free tier (another account and processor, but reliable delivery and its
-   own DKIM).
-3. **Hosting at launch:** stay on the Truehost VPS with images pre-optimised (option A) unless Truehost fixes the CPU,
-   or move to a host whose CPU supports SSE4.2 before launch.
+2. **Contact form email route:** decided 2026-12-17: OGSERC's **Microsoft 365** (one dedicated sending mailbox; whether
+   SMTP AUTH can be enabled for it, as Microsoft retires basic SMTP authentication, is checked first in slice 3).
+3. **Hosting at launch:** decided 2026-12-17: **stay on the Truehost VPS** with images prepared before upload (D-082).
 4. **Order:** decided 2026-12-17: slice 1 now, then 2, 3 and 4 as decisions and OGSERC's text arrive.
 
 ## Waiting on OGSERC (cannot be built around)
