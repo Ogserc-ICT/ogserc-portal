@@ -2742,3 +2742,7 @@ homepage stops holding its slide and the site stops describing the meeting as co
   `back-to-top.spec.ts`'s pause-button check), and `notices.spec.ts` checks the past-tense notice and that no slide
   leads to it. The database suite's `hero-unhold` and `hero-rotation` projects become `hero-hold`: it ticks the box,
   checks one slide that never moves and no buttons, then unticks it and checks all three slides return.
+- **Accessibility scans pause the slideshow:** with the homepage rotating again, two homepage axe scans (smoke, and the
+  desktop menu with a dropdown open) caught a crossfade and measured a slide's link over a half-blended background
+  (contrast 1.01). The shared helper `tests/e2e/support/axe.ts` now presses Pause first (a click inside the page, so an
+  open menu stays open), then waits for the fade in progress to end. The site itself is unchanged.
