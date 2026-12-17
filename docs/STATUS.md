@@ -52,8 +52,8 @@ Updated 2026-12-17. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 ## Waiting on the owner
 - How the admin panel shows the last-administrator 409 (for example demoting the last administrator from the edit screen): not
   yet seen.
-- Dependabot PR #63 (Payload group): needs its own session; re-check the D-051 boot instance and the D-052 and D-053 "Watch"
-  lists before merging. Payload 3.92.1 ships undici 7.30.1, so the undici override can go then (D-012).
+- Payload upgrade to 3.97.0 (D-153) on branch `chore/payload-upgrade`, replacing Dependabot PR #63 (close #63 once it
+  merges). Watch lists re-checked; undici override removed; new legacy-password-hash test.
 - `docs/source/OGSERC_Customer_Service_Standards_and_Protection_Regulation_2026.docx` stays untracked (a draft regulation; D-101).
 - The development database (Neon dev branch) is four Step 6 migrations behind (`20261128_154308` to `20261128_222100`), so
   local document pages fail with "column documents.version does not exist". Run `pnpm migrate` locally after checking the

@@ -92,6 +92,8 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     // Ticks Site Settings "Show only the first slide" for its own test, then unticks it (D-112, D-150).
+    // Signs in with a password hash from before Payload 3.94 (D-153).
+    { name: 'legacy-password-hash', testMatch: 'legacy-password-hash.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'hero-hold', testMatch: 'hero-hold.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     // Switches the registration deadline notice on for its own tests, then off again (D-133, D-138).
     { name: 'registration-notice', testMatch: 'registration-notice.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
@@ -99,7 +101,7 @@ export default defineConfig({
     {
       name: 'last-admin',
       testMatch: 'last-admin.spec.ts',
-      dependencies: ['first-user', 'media', 'users', 'drafts', 'password-policy', 'rate-limits', 'audit-log', 'two-factor', 'two-factor-reset', 'hero-hold', 'registration-notice'],
+      dependencies: ['first-user', 'media', 'users', 'drafts', 'password-policy', 'rate-limits', 'audit-log', 'two-factor', 'two-factor-reset', 'hero-hold', 'registration-notice', 'legacy-password-hash'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],

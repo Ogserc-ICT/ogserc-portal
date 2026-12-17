@@ -8,6 +8,7 @@ import sharp from 'sharp'
 import { MAX_LOGIN_ATTEMPTS } from '../../src/lib/auth/generic-login-error'
 import { asUser, createStaff, loadAdminAccount, sessionCookie, signIn, type TestAccount, visitorAddress } from './support/auth'
 import { runTestDbScript } from './support/db-script'
+import { psql } from './support/psql'
 
 // The audit log through Payload's REST pipeline, on the running server (D-083): each event, who can
 // read it, that nobody can change it, that no secret reaches it, and the retention SQL. Passwords
@@ -197,23 +198,6 @@ test('no password or token used in these tests appears anywhere in the log', asy
 })
 
 // --- Retention (deploy/prune-audit.sql) --------------------------------------------------------
-
-/** psql against the test database, with the connection in PG* variables, never on a command line. */
-function psql(input: string, variables: Record<string, string>): { status: number | null; output: string } {
-  const url = new URL(process.env.TEST_DATABASE_URL ?? '')
-  const env = {
-    ...process.env,
-    PGHOST: url.hostname,
-    PGPORT: url.port || '5432',
-    PGUSER: decodeURIComponent(url.username),
-    PGPASSWORD: decodeURIComponent(url.password),
-    PGDATABASE: url.pathname.slice(1),
-    ...(url.searchParams.get('sslmode') ? { PGSSLMODE: url.searchParams.get('sslmode')! } : {}),
-  }
-  const args = ['-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', ...Object.entries(variables).flatMap(([k, v]) => ['-v', `${k}=${v}`])]
-  const result = spawnSync('psql', args, { input, env, encoding: 'utf8' })
-  return { status: result.error ? null : result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
-}
 
 test('the retention SQL blanks addresses after 90 days and deletes entries after 2 years; a dry run changes nothing', async () => {
   const available = spawnSync('psql', ['--version']).status === 0
