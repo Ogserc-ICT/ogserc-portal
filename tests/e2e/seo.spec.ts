@@ -59,6 +59,8 @@ test.describe('Search engines', () => {
     expect(new Set(urls).size).toBe(urls.length)
   })
 
+  // Before launch, every public page has OGSERC's own text (RUNBOOK Section 11, D-151). Run against the
+  // live site too (SITE_URL and the base address set to it) before launch.
   test('every sitemap page loads, may be indexed and names itself as the official address', async ({
     request,
   }) => {
@@ -69,6 +71,7 @@ test.describe('Search engines', () => {
       expect(response.status(), path).toBe(200)
       const html = await response.text()
       expect(metaContent(html, 'name', 'robots') ?? '', path).not.toContain('noindex')
+      expect(html, `${path}: placeholder text`).not.toMatch(/OGSERC to supply|\[Sample/)
       expect(canonicalOf(html), path).toBe(url)
       expect(metaContent(html, 'property', 'og:url'), path).toBe(url)
 
