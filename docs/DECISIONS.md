@@ -2815,3 +2815,32 @@ need a new service. On-demand staging (slice 2) is parked by the owner.
 **Tested:** `tests/e2e-db/audit-log.spec.ts` runs `deploy/alert-counts.sql` against the test database (counts only the
 window's failures and lockouts). The log parsing was checked on sample Caddy lines; CI validates the Caddyfile.
 
+
+## D-153 Payload upgraded from 3.90.2 to 3.97.0 (2026-12-17)
+
+**Decision (owner, 2026-12-17):** upgrade the six Payload packages to 3.97.0, the latest release, in place of Dependabot
+PR #63 (3.96.0, opened 2026-11-23 and out of date). Seven releases of fixes, including security fixes, since September.
+- **`undici` override removed (D-012):** Payload now ships undici 7.30.1 itself. `pnpm audit --audit-level high` gives
+  the same result as before (passes; the two ignored advisories are unchanged).
+- **Watch lists re-checked (D-051, D-052, D-053 and the sign-in hooks).** The installed code of 3.90.2 and 3.97.0 was
+  compared file by file. Unchanged: `forgotPassword`, `refresh`, `unlock`, `registerFirstUser`, the error route,
+  sessions, `removeTokenFromResponses`, the strategy runner, `updateByID`, `deleteByID`, `beforeOperation` running
+  first in `resetPassword`. Changed, and why it is safe:
+  - *Cross-site check (`extractJWT`):* a cross-site top-level `GET` page load is now accepted with the session cookie.
+    Our session cookie is `SameSite=Strict` (`Users.ts`), so browsers never send it on a cross-site link: no change for
+    us. Requests that change data are still refused cross-site.
+  - *`resetPassword`* now also runs the password field's own validation. Our policy (D-053) still runs in
+    `beforeOperation`, before it; nothing is weakened.
+  - *Bulk `update`/`delete`* check query paths after the `beforeOperation` hooks instead of before, and copy `where`
+    first. Our hooks still see the operation, `overrideAccess` and `where` before access is checked.
+  - *Password hashing (3.94):* new passwords use PBKDF2-SHA256 with 600,000 rounds (was 25,000). Old hashes still
+    verify, and Payload replaces an old hash at the account's next sign-in, inside the sign-in transaction. Every live
+    staff account has an old hash, so a failure there would lock all staff out. **New test**
+    `tests/e2e-db/legacy-password-hash.spec.ts` writes a 3.90-style hash into an account, then proves it signs in, is
+    replaced by a new hash, the new hash signs in and a wrong password is still refused. Each sign-in costs about 24
+    times more processor time; the sign-in rate limits (D-081) keep that bounded.
+- Payload types and the admin import map regenerate with no change.
+
+**Watch:** the lists in D-051, D-052 and D-053 now refer to Payload 3.97.0 behaviour. After deploying, each staff
+member's first sign-in replaces their password hash; if any staff member cannot sign in, check the app log for
+"Failed to update the stored password hash" (RUNBOOK 4.1 covers unlocking).
