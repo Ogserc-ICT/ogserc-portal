@@ -1,6 +1,7 @@
 # Step 13: Staging, launch checklist and handover
 
-**Status: draft for the owner's approval (2026-12-17).** Nothing here is built yet. Step 12 ends when the Content
+**Status: approved by the owner 2026-12-17, with on-demand staging (decision 1); slice 1 started. Decisions 2 and 3
+open.** Step 12 ends when the Content
 Security Policy is enforced (~22 December, D-149); Step 13 can start before that, because slice 1 does not touch it.
 
 Requirements: CLAUDE.md build order step 13 (staging deploy, backup restore test, monitoring, spend limits, email
@@ -37,14 +38,14 @@ runs on the server and in outside accounts, with RUNBOOK updates from me.
 - `/.well-known/security.txt` (NFR-SEC-17), contact from Site settings, with an expiry date.
 - A test that no public page contains "OGSERC to supply" or "[Sample", run against the live site before launch.
 
-**2. Staging site** (NFR-OPS-03; decision 1)
-- `staging.ogserc.org.ng` on the same VPS: a second app container from the same image, its **own database** in the same
-  PostgreSQL server, its **own B2 bucket** (or prefix) and secrets, `noindex`, and a password in front (Caddy basic auth)
-  so only staff see it. No Umami.
-- Deploy flow becomes: merge, deploy to staging, check, then production. A script copies production's database and files
-  to staging on request, so staging can mirror real content (personal data: staff accounts only today).
-- RUNBOOK Section 5 rewritten around it. Measure memory first: 4 GB must hold two app containers, PostgreSQL, Caddy and
-  Umami.
+**2. On-demand staging** (NFR-OPS-03; owner chose on-demand, 2026-12-17)
+- Used for **risky releases only**: a migration, a server setting (`deploy/`, `.env`), or a dependency upgrade. Other
+  releases (text, styling, docs) still go straight to the live site after green CI.
+- `staging.ogserc.org.ng` on the same VPS, started only when needed: last night's backup restored into its **own
+  database**, its **own B2 bucket** (or prefix) and secrets, `noindex`, and a password in front (Caddy basic auth). Deploy
+  there, check, deploy live, then stop it so it uses no memory. No Umami.
+- One script starts it from the latest backup and one stops it. RUNBOOK Section 5 says which releases need it.
+- NFR-OPS-03 ("every change is tested there first") changes to match, recorded as a decision.
 
 **3. Contact form email** (D-059, D-085; decision 2)
 - Payload's own email adapter sending through the chosen route, the contact form delivering to a configurable inbox
@@ -76,15 +77,14 @@ runs on the server and in outside accounts, with RUNBOOK updates from me.
 
 ## Decisions needed from the owner
 
-1. **Staging:** (a) on the same VPS, as above (recommended: no new cost; staging shares the server's limits), (b) a
-   separate small server (cost, but a true mirror), or (c) no staging, documented as a rule instead.
+1. **Staging:** decided 2026-12-17: on demand, for risky releases only (slice 2).
 2. **Contact form email route:** (a) OGSERC's Microsoft 365 with SMTP AUTH on one dedicated mailbox (no new provider;
    SMTP AUTH must be enabled for that mailbox, and Microsoft is retiring basic auth for SMTP, so this needs checking), or
    (b) a transactional sending service with a free tier (another account and processor, but reliable delivery and its
    own DKIM).
 3. **Hosting at launch:** stay on the Truehost VPS with images pre-optimised (option A) unless Truehost fixes the CPU,
    or move to a host whose CPU supports SSE4.2 before launch.
-4. **Order:** start with slice 1 now (it does not wait on anyone), then 2, 3 and 4 as decisions and OGSERC's text arrive.
+4. **Order:** decided 2026-12-17: slice 1 now, then 2, 3 and 4 as decisions and OGSERC's text arrive.
 
 ## Waiting on OGSERC (cannot be built around)
 Text for the three information pages; the Consumer Complaint regulation (D-101); image permissions (`ASSET-CREDITS.md`);
