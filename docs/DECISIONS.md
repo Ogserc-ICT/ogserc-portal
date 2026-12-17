@@ -2769,6 +2769,10 @@ RUNBOOK Section 11 that do not wait on anyone.
   year; the file is made from current settings each time), `Preferred-Languages`, `Canonical`.
 - **No placeholder text:** `tests/e2e/seo.spec.ts`'s walk over every sitemap page now fails on "OGSERC to supply" or
   "[Sample". Run against the live site before launch (RUNBOOK Section 11).
+  **Run on the live site 2026-12-17:** 47 pages. The pattern now requires the opening bracket, because the Consumer
+  Complaint page rightly says "licensed by OGSERC to supply electricity". It found one real placeholder: the published
+  Consumer Complaint page's "[OGSERC to supply: general advice on electrical safety at home and at work.]" (D-101),
+  for OGSERC to supply and staff to replace in Pages.
 
 **Tested:** `tests/e2e/launch-cleanup.spec.ts` (each Mandate page at 360px and desktop: status, heading, `noindex`,
 axe, no sideways scrolling; unknown addresses 404; menu links and no "being prepared" link on the homepage; sitemap;

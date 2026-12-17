@@ -72,7 +72,7 @@ test.describe('Homepage', () => {
 
   // Every homepage section now holds real OGSERC content (D-062); sample text must not return.
   test('shows no placeholder content', async ({ page }) => {
-    await expect(page.getByText(/OGSERC to supply|\[Sample/)).toHaveCount(0)
+    await expect(page.getByText(/\[OGSERC to supply|\[Sample/)).toHaveCount(0)
   })
 
   test('the first slide shows its text', async ({ page }) => {

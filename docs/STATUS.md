@@ -7,7 +7,9 @@ Updated 2026-12-17. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   (Whistleblowing, Petitions, Hearings & Dispute Resolution) from Pages, "being prepared" until OGSERC's text is
   published; homepage slides 2 and 3 lead to Energy Caps and Regulatory Instruments (data migration: back up first);
   `/design-system` deleted; `/.well-known/security.txt`; the sitemap walk fails on placeholder text. Plan: `docs/step-13-plan.md`
-  (PR #141); staging is on demand (owner, 2026-12-17).
+  (PR #141); staging is on demand (owner, 2026-12-17). #141 and #142 merged and deployed 2026-12-17; checked live (18 passed).
+  The live placeholder check found the Consumer Complaint page's "[OGSERC to supply: general advice on electrical safety
+  ...]" line: OGSERC to supply the text, staff replace it in Pages > consumer-complaint.
 - **Stakeholders meeting notice (D-111, branch `content/stakeholder-meeting`, 2026-12-08):** notices can show a meeting's
   date, time and venue and flyers; the 16 December 2026 meeting notice and a homepage slide come in by migration (two schema/content
   migrations: back up first; a third updates the consultation's old "30 November" items to 7 December). Venue and time
