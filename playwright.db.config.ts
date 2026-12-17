@@ -83,6 +83,8 @@ export default defineConfig({
     { name: 'rate-limits', testMatch: 'rate-limits.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'audit-log', testMatch: 'audit-log.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'two-factor', testMatch: 'two-factor.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
+    // A publisher signs in with a code and publishes in a real browser (Step 12 critical flows).
+    { name: 'staff-journey', testMatch: 'staff-journey.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     {
       name: 'two-factor-reset',
       testMatch: 'two-factor-reset.spec.ts',
