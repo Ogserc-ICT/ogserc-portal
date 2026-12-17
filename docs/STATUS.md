@@ -3,6 +3,12 @@
 Updated 2026-12-17. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **Step 13 slice 4, monitoring and handover (D-152, branch `feat/step-13-monitoring`):** `deploy/check-alerts.sh`
+  (server errors, failed sign-ins and lockouts to a third Healthchecks.io check; owner sets up the check, `.env` line and
+  cron, RUNBOOK Section 8); Caddy's "temporarily unavailable" message (restart Caddy after the deploy); incident response
+  plan (RUNBOOK 8.1, roles for OGSERC to name); account register brought up to date; spend-limit and domain-security
+  checklist (RUNBOOK 9.4) for the owner to tick. Hosting stays on Truehost (D-082, written at last). Owner decisions
+  2026-12-17: staging (slice 2) parked; contact form email through Microsoft 365 (slice 3, next).
 - **Step 13 slice 1, launch clean-up (D-151, branch `feat/step-13-launch-cleanup`):** Mandate information pages
   (Whistleblowing, Petitions, Hearings & Dispute Resolution) from Pages, "being prepared" until OGSERC's text is
   published; homepage slides 2 and 3 lead to Energy Caps and Regulatory Instruments (data migration: back up first);
@@ -46,14 +52,13 @@ Updated 2026-12-17. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   yet seen.
 - Dependabot PR #63 (Payload group): needs its own session; re-check the D-051 boot instance and the D-052 and D-053 "Watch"
   lists before merging. Payload 3.92.1 ships undici 7.30.1, so the undici override can go then (D-012).
-- The image "option A" decision (pre-optimise images while the VPS lacks SSE4.2; revisit hosting before launch) is still to be
-  recorded as D-082.
 - `docs/source/OGSERC_Customer_Service_Standards_and_Protection_Regulation_2026.docx` stays untracked (a draft regulation; D-101).
 - The development database (Neon dev branch) is four Step 6 migrations behind (`20261128_154308` to `20261128_222100`), so
   local document pages fail with "column documents.version does not exist". Run `pnpm migrate` locally after checking the
   local `.env` storage settings point at the development bucket (the migrations upload files).
 - The consultation paper PDF still prints the old dates (comments 7 December, hearing 16 December are correct).
-- How the contact form sends email: OGSERC's Microsoft 365 (SMTP AUTH on one mailbox) or a sending service (D-059).
+- Contact form email: Microsoft 365 chosen (2026-12-17). Slice 3 needs a sending mailbox and whether SMTP AUTH can be
+  enabled for it (Microsoft is retiring basic SMTP authentication); DKIM to switch on (RUNBOOK 9.4).
 - OGSERC to confirm: the slide 2 and 3 headlines, the contact page introduction and department descriptions, the weekend
   closure, and the sitemap wording change (D-061) at sign-off.
 

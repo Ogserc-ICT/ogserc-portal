@@ -23,7 +23,7 @@ Every setting comes from environment variables. The full list, with explanations
 | `MEDIA_STORAGE` | CI only | `local` lets a production build keep uploads on its own disk; only CI sets it. A real server refuses to start without the `S3_*` settings (D-086). |
 | `IMAGE_PROCESSING` | VPS only, for now | `off` while the VPS's CPU cannot run sharp (D-056): images are served unoptimised. Needed at build time. Remove at the planned upgrade (Section 10). |
 | `POSTGRES_PASSWORD`, `SITE_DOMAIN`, `ACME_EMAIL` | VPS only | The database container's password (compose builds `DATABASE_URL` from it), the domain Caddy serves, and the address for certificate notices (Section 5). |
-| `HC_DISK_PING_URL`, `HC_BACKUP_PING_URL` | VPS only | Healthchecks.io alerts for disk space and the nightly backup (Section 8). Treat them like passwords. |
+| `HC_DISK_PING_URL`, `HC_BACKUP_PING_URL`, `HC_ALERTS_PING_URL` | VPS only | Healthchecks.io alerts for disk space, the nightly backup, and server errors and failed sign-ins (Section 8, D-152). Treat them like passwords. |
 | `OFFSITE_*` | VPS only | Encrypted off-server backup copies with restic (Section 6). Keep `OFFSITE_PASSWORD` in the password manager: without it the copies cannot be opened. |
 | `AUDIT_IP_RETENTION_DAYS`, `AUDIT_RETENTION_DAYS` | No | Audit log retention, read by `deploy/prune-audit.sh` (D-083): blank the address and browser after this many days (default 90) and delete entries after this many (default 730). |
 | `CLIENT_IP_HEADER` | Yes in production | The request header that carries the visitor's address, set by the proxy in front of the app. Sign-in rate limits count each address separately (D-081); the server refuses to start in production without it. `docker-compose.prod.yml` sets `X-Forwarded-For` for Caddy. On another host, use the header its proxy sets (and make sure the proxy replaces any value the visitor sends). |
@@ -232,7 +232,7 @@ The site sends no email (D-085), so "Forgot password?" in the admin panel answer
 3. **The person signs in** with it and their authenticator code, then sets their own password straight away (their account screen, *Change password*).
 4. If **both** administrators are locked out of their passwords, a developer can set one through a `payload run` script against the database, as for the emergency commands in 4.1 and 4.2. Keeping two administrators makes this unlikely.
 
-## 5. Deploying *(to be completed in step 13)*
+## 5. Deploying
 
 **`SITE_URL` must be the public `https://` address.** A production server refuses to start if `SITE_URL` is not https (plain `http://` is accepted only for `localhost`, `127.0.0.1` and `[::1]`). On staging or production behind a proxy or load balancer that terminates HTTPS, set `SITE_URL` to the `https://` address visitors use, even though the app itself receives plain http.
 
@@ -438,7 +438,7 @@ If the update changed `deploy/Caddyfile`, also run `docker compose -f docker-com
 PAYLOAD_SECRET=any-long-random-string docker compose up --build
 ```
 
-## 6. Backups and restore *(to be completed in step 13)*
+## 6. Backups and restore
 
 **VPS (D-054).** `deploy/backup-db.sh` writes a compressed `pg_dump` to `/var/backups/ogserc` and keeps 14 days. Once the statistics database exists (D-077), it also writes `umami-*.dump` the same way; restore it as below with `-d umami` and `umami-….dump`, stopping `umami` instead of `app`. Install it once, as `deploy`, and run it once by hand to check:
 ```sh
@@ -567,7 +567,7 @@ docker compose -f docker-compose.prod.yml start app
 5. **Update DNS** to point at the new host, and confirm HTTPS works.
 6. Run `pnpm migrate:status` against the new database to confirm it is up to date, then `pnpm db:verify` (read-only role, Section 3) to confirm every table and migration record is there. The server's startup check repeats this when it starts.
 
-## 8. Monitoring and incident response *(to be completed in step 13)*
+## 8. Monitoring and incident response
 
 **Visitor statistics (D-077):** the Umami dashboard at `https://stats.<domain>` shows visitors, pages, referring sites, devices, countries and site searches. Staff who only need to read can be sent a share link (Website settings, Share URL) instead of an account.
 
@@ -596,6 +596,19 @@ When an alert arrives, run `docker compose -f docker-compose.prod.yml ps` and `l
 5. **If an alert arrives:**
    - **Disk:** run `df -h` and `docker system df`. `docker image prune -f` and `docker builder prune -f` usually free the most; old dumps in `/var/backups/ogserc` are the next place to look.
    - **Backup:** read `/var/backups/ogserc/backup.log`.
+
+**Error and sign-in alerts (D-152):** a third Healthchecks.io check, fed every 15 minutes by `deploy/check-alerts.sh`. Over the last hour it counts server errors (HTTP 5xx) in Caddy's visit log, and failed staff sign-ins (wrong passwords, refused two-factor codes, attempts stopped by the rate limit) and locked accounts in the audit log. It sends `/fail` at **20 server errors**, **10 failed sign-ins** or **any locked account**, and Healthchecks.io emails and alerts the phone app. The ping carries counts only, never names or addresses. Set up once, as `deploy` in `/opt/ogserc`:
+1. In Healthchecks.io, *Add Check*: `OGSERC errors and sign-ins`, Period 15 minutes, Grace 30 minutes.
+2. Add its ping URL to `.env` with `vi .env`: `HC_ALERTS_PING_URL=https://hc-ping.com/…`
+3. Schedule it and run it once:
+   ```sh
+   (crontab -l 2>/dev/null | grep -v check-alerts; echo '*/15 * * * * /opt/ogserc/deploy/check-alerts.sh > /dev/null 2>&1') | crontab -
+   /opt/ogserc/deploy/check-alerts.sh          # "last 60 min: 0 server errors (limit 20), ..."; the check turns green
+   ```
+4. **If it alerts**, the last ping's body in Healthchecks.io says which count was high:
+   - **Server errors:** `docker compose -f docker-compose.prod.yml logs --since 1h app` shows the app's error lines; check the uptime monitors too. If a deploy started it, go back to the previous commit and deploy (Section 5).
+   - **Failed sign-ins or a locked account:** in the admin panel, *Audit log*, filter by *Sign-in failed* and *Account locked* to see which accounts and from which addresses. A staff member who forgot their password: `pnpm auth:unlock` (Section 4.1). Many accounts or unknown names: someone is guessing, and the rate limits already slow them (D-081). If a password may be known to someone else, follow Section 8.1.
+   - The check turns green again by itself after an hour without trouble.
 
 **Server log report (D-079):** each night `deploy/log-report.sh` turns Caddy's visit log for the last 14 days into one GoAccess page. It shows file and PDF downloads, crawlers (Googlebot included), 404s and other errors, suspicious requests and bandwidth: everything the visitor statistics cannot see.
 - **Install once**, as `deploy`:
@@ -633,6 +646,45 @@ docker compose -f docker-compose.prod.yml logs --since 168h app | grep '\[csp-re
 2. **Bing Webmaster Tools** (bing.com/webmasters): choose *Import from Google Search Console*. Bing also serves DuckDuckGo and Yahoo.
 3. **Check monthly:** use Search Console's *Pages* report for pages Google could not index, and its *Performance* report for the search words people use. These complement the visitor statistics.
 
+### 8.1 Incident response (NFR-SEC-17)
+
+For anything that may harm the site, its data or its visitors: the site defaced or showing wrong regulatory content, a leaked password or key, a staff account used by someone else, a lost laptop or phone with access, or personal data exposed.
+
+**Roles** (OGSERC to name them, SRS open item 21; keep them current):
+
+| Role | Who | Deputy |
+|---|---|---|
+| Incident decision-maker: decides to take the site offline and what to tell the public | `<name, title>` | `<name>` |
+| Security contact: receives reports (`/.well-known/security.txt`, D-151) and coordinates | `<name>` | `<name>` |
+| Technical lead: runs the server steps below | `<name>` | `<name>` |
+| Data protection lead: decides, with legal advice, whether to notify the regulator and affected people | `<name>` | `<name>` |
+
+**1. Tell people.** Whoever notices tells the security contact and the technical lead at once, by phone, not only by email. Write down the time and what was seen. Do not delete evidence (server logs, the audit log, the wrong content): it shows what happened.
+
+**2. Contain.** The technical lead, with the decision-maker's agreement where time allows:
+- **Wrong or defaced content:** unpublish it in the admin panel, or restore an earlier version (*Versions*). The audit log shows who changed it.
+- **A staff account misused:** an administrator removes its roles or deletes it; `pnpm auth:reset-2fa` resets its two-factor sign-in (Section 4). Changing `PAYLOAD_SECRET` signs everyone out (step 3).
+- **Take the site offline:** as `deploy` in `/opt/ogserc`, `docker compose -f docker-compose.prod.yml stop app`. Visitors then see "The OGSERC website is temporarily unavailable" from Caddy (D-152). Bring it back with `docker compose -f docker-compose.prod.yml up -d app`.
+- **The server itself is suspect:** take the site offline as above, leave the server running for evidence, and rebuild on a new server from the backups (Section 6, "After losing the server").
+
+**3. Change secrets** that someone else may know. On the server, edit `.env` with `vi`, run `docker compose -f docker-compose.prod.yml up -d`, check the site, and store each new value in the password manager.
+
+| Secret | What changing it does |
+|---|---|
+| `PAYLOAD_SECRET` | Signs every staff member out. |
+| `POSTGRES_PASSWORD` | Change the database user's password first (`ALTER USER ogserc PASSWORD …` in `psql` inside the `db` container), then `.env`. |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | A new Backblaze application key for the site files bucket; delete the old key. |
+| `OFFSITE_*` keys | A new Backblaze key for the backup bucket. `OFFSITE_PASSWORD` itself only if it leaked (add the new one with restic's `key add` first). |
+| `JOBS_RUN_SECRET` | Scheduled publishing uses the new value at its next run. |
+| `UMAMI_APP_SECRET` | Signs statistics dashboard users out. |
+| `HC_*_PING_URL` | In Healthchecks.io, the check's settings, *Change ping URL*. |
+| Staff passwords | Each person changes their own; an administrator resets two-factor sign-in where a phone was lost. |
+| SSH keys, the GitHub deploy key | Remove the old public key from the `deploy` user's `authorized_keys` and from the repository's *Deploy keys*; add a new one. |
+
+**4. Notify.** If personal data may have been exposed (staff accounts, contact messages, the audit log's addresses), the data protection lead decides with OGSERC's legal advisers whether, when and how the Nigeria Data Protection Commission and the affected people must be told under the Nigeria Data Protection Act 2023. `<OGSERC's legal advisers to record the notification duties and deadlines here.>` Public statements come from the decision-maker only.
+
+**5. Recover and learn.** Bring the site back, check it (Section 5), and confirm every alert is green. Within two weeks, add a short note to `docs/DECISIONS.md`, with no personal data and no secrets: what happened, how it was found, and what changed so it does not happen again.
+
 ## 9. Account access and recovery
 
 Required by SRS Section 2.2 and NFR-HOST-01. The accounts behind the site may be held under whichever accounts the developer and OGSERC choose. This section records, for each one, who can administer it and how to recover or move it, so the site never depends on a single person being available.
@@ -652,18 +704,18 @@ Required by SRS Section 2.2 and NFR-HOST-01. The accounts behind the site may be
 | Account | Used for | Provider | Account holder | Administrators | Credentials stored in | Status |
 |---|---|---|---|---|---|---|
 | GitHub | Source code, CI, Dependabot | GitHub | `Ogserc-ICT` organisation (public repository, D-099) | `<name>`, `<name>` | `<password manager / vault>` | Active |
-| Hosting | Runs the website | `<Vercel or Docker host>` | `<account / team name>` | `<name>`, `<name>` | `<password manager / vault>` | Step 13 |
-| Database | PostgreSQL (dev branch, staging, production) | `<Neon / Supabase / other>` | `<account / project name>` | `<name>`, `<name>` | `<password manager / vault>` | Dev in use |
+| Hosting | Runs the website, its database and Umami (D-054) | Truehost VPS (AlmaLinux 8.10, 2 vCPU, 4 GB) | `<Truehost client account>`; on the server, user `deploy` with SSH keys | `<name>`, `<name>` | `<password manager / vault>` | Active since 2026-10-28; staying at launch (D-082) |
+| Database | Production: PostgreSQL 17 in Docker on the VPS. Development and tests: a hosted Neon project | VPS; Neon | Production: the server's `.env`; Neon: `<account / project name>` | `<name>`, `<name>` | `<password manager / vault>` | Active |
 | Domain registrar | Domain name registration | `<registrar>` | `<account>` | `<name>`, `<name>` | `<password manager / vault>` | `<domain to be confirmed>` |
-| DNS / CDN / WAF | DNS records, DDoS and bot protection, Turnstile | `<e.g. Cloudflare>` | `<account>` | `<name>`, `<name>` | `<password manager / vault>` | Step 5 / 13 |
-| File storage | Uploaded images and documents (D-086) | Backblaze B2 (EU Central), same account as backups | `<shared OGSERC IT mailbox>`, bucket `<name>`, key `ogserc-vps-site-files` (that bucket only, Read and Write) | `<name>`, `<name>` | `<password manager / vault>` | Being set up |
+| DNS / CDN / WAF | DNS records: the site's A records point at the VPS, mail at Microsoft 365. No CDN or WAF yet (decide after launch, Section 9.4); Turnstile not used (D-059) | `<DNS provider>` | `<account>` | `<name>`, `<name>` | `<password manager / vault>` | Active |
+| File storage | Uploaded images and documents (D-086) | Backblaze B2 (EU Central), same account as backups | `<shared OGSERC IT mailbox>`, bucket `<name>`, key `ogserc-vps-site-files` (that bucket only, Read and Write) | `<name>`, `<name>` | `<password manager / vault>` | Active |
 | Backup storage | Encrypted off-server backup copies (D-080) | Backblaze B2 (EU Central) | `<shared OGSERC IT mailbox>`, bucket `ogserc-backups-k7qm`, key `ogserc-vps-backup` (that bucket only, Read and Write) | `<name>`, `<name>` | `<password manager / vault>`, with `OFFSITE_PASSWORD` | Active since 2026-11-19; restore test passed 2026-11-19, next due 2027-02 |
-| Email sending | None in Phase 1: the site sends no email (D-085) | n/a | n/a | n/a | n/a | Not used; decide in Phase 2 |
+| Email sending | Contact form messages to OGSERC's inbox (Step 13 slice 3; Microsoft 365 chosen by the owner, 2026-12-17) | Microsoft 365 | `<sending mailbox>` | `<name>`, `<name>` | `<password manager / vault>` | Planned; until then the site sends no email (D-085) |
 | Receiving mailbox | OGSERC inbox for contact form messages | `<provider>` | `<OGSERC mailbox address>` | `<name>` | Held by OGSERC | Step 5 |
-| Error and uptime monitoring | Alerts on downtime and errors | UptimeRobot (free plan) | `<shared OGSERC IT mailbox>` | `<name>`, `<name>` | `<password manager / vault>` | Uptime active; error alerts step 13 |
+| Uptime monitoring | Alerts on downtime | UptimeRobot (free plan) | `<shared OGSERC IT mailbox>` | `<name>`, `<name>` | `<password manager / vault>` | Active |
 | Search engine consoles | Indexing reports, sitemap, search words (D-078) | Google Search Console, Bing Webmaster Tools | `<account>` | `<name>`, `<name>` | `<password manager / vault>` | Active |
-| Disk and backup alerts | Disk space and nightly backup checks (D-079) | Healthchecks.io (free plan) | `<shared OGSERC IT mailbox>` | `<name>`, `<name>` | `<password manager / vault>` | Being set up |
-| Analytics | Privacy-friendly site analytics (FR-WEB-07) | Umami, self-hosted on the VPS (D-077) | `stats.<domain>` (named accounts, two-factor sign-in) | `<name>`, `<name>` | `<password manager / vault>` | Being set up |
+| Disk, backup, error and sign-in alerts | Disk space and nightly backup (D-079); server errors and failed sign-ins (D-152) | Healthchecks.io (free plan) | `<shared OGSERC IT mailbox>` | `<name>`, `<name>` | `<password manager / vault>` | Disk and backup active; errors and sign-ins from Step 13 |
+| Analytics | Privacy-friendly site analytics (FR-WEB-07) | Umami, self-hosted on the VPS (D-077) | `stats.<domain>` (named accounts, two-factor sign-in) | `<name>`, `<name>` | `<password manager / vault>` | Active since 2026-11-18 |
 | Payment provider | Licence and application fees | `<to be agreed with OGSERC>` | — | — | — | Phase 3 only; do not create before then |
 
 ### 9.3 How to recover or move each account
@@ -699,17 +751,30 @@ Required by SRS Section 2.2 and NFR-HOST-01. The accounts behind the site may be
 - Move: create a bucket and key at the new S3-compatible provider, run `./deploy/offsite-backup.sh init` with the new `OFFSITE_REPOSITORY` and keys, and keep the old account until the new one holds 3 months of copies.
 
 **Email sending**
-- None in Phase 1 (D-085). When Phase 2 adds email, record the provider here, with its SPF, DKIM and DMARC records (NFR-SEC-15).
+- Microsoft 365, from Step 13 slice 3 (owner, 2026-12-17); until then the site sends no email (D-085). Record the sending mailbox here, and keep the domain's SPF, DKIM and DMARC records current (NFR-SEC-15, Section 9.4).
 
 **Receiving mailbox**
 - Held by OGSERC on Microsoft 365. The contact form's `mailto:` link names it (D-059); to change it, edit the address in the site's content and check the link opens a message to the new address.
 
 **Error and uptime monitoring / Analytics / Disk and backup alerts**
 - Recover: through another account member, or the provider's recovery process.
-- Move: create the new account and replace the site key or snippet configuration. Historic data usually stays with the old provider; export it first if it is needed. For Healthchecks.io, create the two checks again and replace `HC_DISK_PING_URL` and `HC_BACKUP_PING_URL` in the server's `.env`. Healthchecks.io is open source, so it can also be self-hosted.
+- Move: create the new account and replace the site key or snippet configuration. Historic data usually stays with the old provider; export it first if it is needed. For Healthchecks.io, create the three checks again and replace `HC_DISK_PING_URL`, `HC_BACKUP_PING_URL` and `HC_ALERTS_PING_URL` in the server's `.env`. Healthchecks.io is open source, so it can also be self-hosted.
 
 **Payment provider (Phase 3)**
 - Not set up in Phase 1. When it is, add its recovery and move steps here, including how webhook signing secrets are rotated (NFR-SEC-21).
+
+### 9.4 Spend limits and domain security (NFR-HOST-02, NFR-HOST-03, NFR-SEC-14, NFR-SEC-15)
+
+Check once before launch, then every three months with the rest of Section 9. Tick and date each line.
+
+- [ ] **Monthly budget approved by OGSERC** (NFR-HOST-02): `<amount>`, approved by `<name>` on `<date>`. Today's costs: the Truehost VPS (a fixed monthly price, `<amount>`) and the domain (yearly). Backblaze B2 (free up to 10 GB; the site uses megabytes), UptimeRobot, Healthchecks.io and GitHub Actions (free while the repository is public, D-099) cost nothing.
+- [ ] **Backblaze caps** (NFR-HOST-03): in *Caps & Alerts*, set the daily storage, download and transaction caps to `$0.10` or less, with an email alert at 75%. The site is far inside the free allowance, so reaching a cap means something is wrong.
+- [ ] **No card-billed usage anywhere else:** Truehost is a fixed price. If a payment card is on file with any provider, note which and its alert settings here.
+- [ ] **Registrar lock** on the domain, and two-factor sign-in on the registrar account (NFR-SEC-14).
+- [ ] **Two-factor sign-in** on Truehost's client area, Backblaze, GitHub, UptimeRobot, Healthchecks.io and the DNS provider, with recovery codes in the password manager (Section 9.1).
+- [ ] **DNSSEC** on at the registrar if it offers it for the domain; if not, write "not offered" and the date.
+- [ ] **Email authentication** (NFR-SEC-15): SPF (`v=spf1 include:spf.protection.outlook.com -all`) and DMARC (`p=quarantine`) are published (checked 2026-12-17). **DKIM is not set up yet:** in Microsoft 365 Defender, *Email authentication settings*, *DKIM*, add the two `selector1` and `selector2` CNAME records it shows at the DNS provider, then turn DKIM signing on (Step 13 slice 3).
+- [ ] **CDN or WAF** in front of the site (NFR-SEC-14, for example Cloudflare's free plan): decided `<yes or no, date>`. It changes DNS and HTTPS, so not in the launch week.
 
 ## 10. Planned upgrades
 

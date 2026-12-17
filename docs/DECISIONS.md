@@ -1517,9 +1517,21 @@ Above a limit the reply is a 429 with `Retry-After` and one fixed message ("Too 
 
 **Watch (re-check after Payload upgrades):** `beforeOperation` running before the password check for `login`, `forgotPassword` and `resetPassword`; `afterError` receiving the 401 with `req.data` parsed; the error route adding `req.responseHeaders` to its reply (Payload 3.90.2, `utilities/routeError.js`); `forgotPassword` answering 200 whether or not the account exists.
 
-## D-083 Audit log of sign-ins, account changes and images (2026-11-20)
+## D-082 Stay on the Truehost VPS, with images prepared before upload ("option A") (2026-11-18, confirmed 2026-12-17)
 
-(D-082 is reserved for the image-processing "option A" decision of 2026-11-18, still to be written.)
+**Decision (owner, 2026-11-18; confirmed for launch 2026-12-17, Step 13 plan decision 3):** the site stays on
+OGSERC's Truehost VPS (D-054) at launch, even though its virtual CPU lacks SSE4.1/SSE4.2 and so cannot run sharp,
+the library Next.js and Payload use to resize images (D-056: `IMAGE_PROCESSING=off`).
+- **Images are prepared before they reach the site:** images committed to the code are resized and converted first
+  (`scripts/optimise-images.mjs`, D-127, D-141); staff resize photos before uploading, within the CMS's tighter image
+  size limit, as the staff guidance says.
+- **The Truehost ticket stays open** asking for CPU type "host" or "x86-64-v2". When `/proc/cpuinfo` shows `sse4_2`,
+  follow D-056's undo list (RUNBOOK Section 11) and image processing comes back with no other change.
+- **Why:** moving host before launch would add cost, a migration and risk for one capability that the measures above
+  replace; mobile PageSpeed scores are already in the 90s (D-127, D-145). Revisit if Truehost cannot fix the CPU and
+  image handling becomes a burden for staff.
+
+## D-083 Audit log of sign-ins, account changes and images (2026-11-20)
 
 **Decision:** An `audit-log` collection (`src/collections/AuditLog.ts`), written only by server hooks (`src/lib/audit/`), records:
 
@@ -2773,4 +2785,29 @@ RUNBOOK Section 11 that do not wait on anyone.
 **Tested:** `tests/e2e/launch-cleanup.spec.ts` (each Mandate page at 360px and desktop: status, heading, `noindex`,
 axe, no sideways scrolling; unknown addresses 404; menu links and no "being prepared" link on the homepage; sitemap;
 slide links; security.txt fields and expiry; `/design-system` 404), `tests/unit/navigation-ready.spec.ts`.
+
+## D-152 Error and sign-in alerts, incident response, and the runbook finished (2026-12-17)
+
+**Decision (Step 13 slice 4, `docs/step-13-plan.md`, owner 2026-12-17):** the monitoring and handover items that do not
+need a new service. On-demand staging (slice 2) is parked by the owner.
+- **Error and sign-in alerts (NFR-SEC-16):** `deploy/check-alerts.sh`, by cron every 15 minutes, counts the last hour's
+  server errors (HTTP 5xx) in Caddy's visit log, and failed staff sign-ins (`login.failed`, `2fa.failed`,
+  `login.limited`) and lockouts (`account.locked`) in the audit log (`deploy/alert-counts.sql`, read-only). It pings a
+  third Healthchecks.io check, with `/fail` at 20 errors, 10 failed sign-ins or any lockout, so the same free service
+  as D-079 alerts by email and phone app, and alerts if the pings stop. The ping holds counts only, never names or
+  addresses (NFR-SEC-20). Only today's visit log is read (it rolls at midnight), so errors just before midnight count
+  only until then: acceptable for a spike alarm. No new account, library or tool.
+- **A message while the app is down:** Caddy answers 502/503/504 with "The OGSERC website is temporarily unavailable"
+  (503, `Retry-After`), so a deploy's restart or an incident's `stop app` shows a plain message, not a bare error.
+- **Incident response (NFR-SEC-17):** RUNBOOK Section 8.1: roles (OGSERC to name them, SRS open item 21), telling
+  people, containing (unpublish, disable an account, take the site offline), changing every secret with its effect,
+  notifying (OGSERC's legal advisers to record the Nigeria Data Protection Act 2023 duties: not written by us), and a
+  short note afterwards.
+- **Runbook:** Sections 5, 6 and 8 lose their "to be completed in step 13" marks; the account register (Section 9.2)
+  matches what runs (Truehost VPS, the database on it, Umami, B2, Microsoft 365 planned for the contact form); new
+  Section 9.4 is the spend-limit and domain-security checklist (budget, Backblaze caps, registrar lock, two-factor
+  everywhere, DNSSEC, SPF/DMARC present and DKIM missing, the CDN/WAF decision), ticked by the owner.
+
+**Tested:** `tests/e2e-db/audit-log.spec.ts` runs `deploy/alert-counts.sql` against the test database (counts only the
+window's failures and lockouts). The log parsing was checked on sample Caddy lines; CI validates the Caddyfile.
 
