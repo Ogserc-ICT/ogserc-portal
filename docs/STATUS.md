@@ -303,6 +303,6 @@ Updated 2026-12-17. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 ## Exact next step
 Live since 2026-12-15 (D-149): a week of reports. About 22 December the owner runs the RUNBOOK Section 8 command; if
 the only lines are the two live-check probes of 15 December (`img-src`, `data` and `example.com/ogserc-csp-live-probe.png`),
-a small PR sets `CSP_ENFORCED` to true. Meanwhile Step 12 slices 2 to 4 (`docs/step-12-plan.md`): critical-flow test
-list, security review, README and RUNBOOK. The meeting-held content PR (D-150) is merged and deployed with a backup
-first (data migration). OGSERC's review of the homepage is still to come.
+a small PR sets `CSP_ENFORCED` to true; that completes Step 12 (slices 2 to 4 merged: #137, #138, #139), then Step 13.
+The meeting-held content PR (D-150, #140) is deployed with a backup first (data migration). OGSERC's review of the
+homepage is still to come.
