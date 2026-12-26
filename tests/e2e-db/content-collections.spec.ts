@@ -573,7 +573,7 @@ test.describe('photo categories (D-154)', () => {
     return ((await response.json()) as { doc: { id: number; slug: string; title: string } }).doc
   }
 
-  test('all photos and each category in pages of 40; drafts never show; phones show 20 first', async ({ page }) => {
+  test('all photos and each category in pages of 20, 10 on phones; drafts never show', async ({ page }) => {
     test.setTimeout(300_000)
     const png = await sharp({ create: { width: 16, height: 12, channels: 3, background: '#1D7248' } }).png().toBuffer()
     const run = unique()
@@ -622,23 +622,27 @@ test.describe('photo categories (D-154)', () => {
       const categories = page.getByRole('navigation', { name: 'Photo categories' })
       await expect(categories.getByRole('link', { name: 'All Photos' })).toHaveAttribute('aria-current', 'page')
       const photos = page.getByRole('link', { name: /opens larger/ })
-      await expect(photos).toHaveCount(40)
+      await expect(photos).toHaveCount(20)
       await expect(photos.first()).toHaveAccessibleName(new RegExp(`${run} picture 1\\.`))
       for (const hidden of [draftCategory.title, empty.title, `${run} picture 47.`]) expect(await page.content(), hidden).not.toContain(hidden)
 
       await categories.getByRole('link', { name: category.title }).click()
       await expect(page).toHaveURL(new RegExp(`category=${category.slug}$`))
       await expect(page.getByRole('heading', { level: 2, name: category.title })).toBeVisible()
-      await expect(page.getByText('46 photos, page 1 of 2')).toBeVisible()
-      await expect(photos).toHaveCount(40)
-      await expect(page.getByRole('button', { name: /^Show \d+ more/ })).toBeHidden()
+      await expect(page.getByText('page 1 of 3')).toBeVisible()
+      await expect(page.getByText('page 1 of 5')).toBeHidden() // a phone's
+      await expect(photos).toHaveCount(20)
       expect((await (await axe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([])
 
       const pages = page.getByRole('navigation', { name: 'Photo pages' })
       await pages.getByRole('link', { name: 'Next page' }).click()
       await expect(page).toHaveURL(/page=2$/)
-      await expect(photos).toHaveCount(6)
+      await expect(photos).toHaveCount(20)
+      await expect(photos.first()).toHaveAccessibleName(/photo 21 of 46/)
       await expect(pages.getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
+      await pages.getByRole('link', { name: 'Next page' }).click()
+      await expect(page).toHaveURL(/page=3$/)
+      await expect(photos).toHaveCount(6)
 
       // The viewer names where the photo is from, and Tab stays inside it.
       await photos.last().click()
@@ -652,14 +656,19 @@ test.describe('photo categories (D-154)', () => {
       await page.keyboard.press('Escape')
       await expect(viewer).toBeHidden()
 
-      // On a phone: 20, then the rest, with focus on the first one uncovered.
+      // On a phone: pages of 10, each half of a page of 20, with their own numbers.
       await page.setViewportSize({ width: 360, height: 780 })
       await page.goto(`${PAGE}?category=${category.slug}`)
-      await expect(photos).toHaveCount(20) // hidden ones are not in the accessibility tree
-      await page.getByRole('button', { name: 'Show 20 more photos' }).click()
-      await expect(photos).toHaveCount(40)
-      await expect(photos.nth(20)).toBeFocused()
-      await expect(page.getByRole('button', { name: /^Show \d+ more/ })).toHaveCount(0)
+      await expect(photos).toHaveCount(10) // hidden ones are not in the accessibility tree
+      await expect(page.getByText('page 1 of 5')).toBeVisible()
+      await expect(page.getByText('page 1 of 3')).toBeHidden()
+      for (const [address, firstPhoto, count] of [[/&part=2$/, 11, 10], [/&page=2$/, 21, 10], [/&page=2&part=2$/, 31, 10], [/&page=3$/, 41, 6]] as const) {
+        await pages.getByRole('link', { name: 'Next page' }).click()
+        await expect(page).toHaveURL(address)
+        await expect(photos).toHaveCount(count)
+        await expect(photos.first()).toHaveAccessibleName(new RegExp(`photo ${firstPhoto} of 46`))
+      }
+      await expect(pages.getByRole('link', { name: 'Next page' })).toHaveCount(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
       expect((await (await axe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([])
 
@@ -670,11 +679,19 @@ test.describe('photo categories (D-154)', () => {
         await page.screenshot({ path: `${process.env.PHOTO_SHOTS}/desktop.png`, fullPage: true })
       }
 
-      // Without JavaScript every photo on the page shows.
+      // A phone's link opened on a wide screen shows the whole page it is part of.
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await page.goto(`${PAGE}?category=${category.slug}&page=2&part=2`)
+      await expect(photos).toHaveCount(20)
+      await expect(pages.getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
+
+      // The phone's pages need no JavaScript.
       const plain = await page.context().browser()!.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 780 }, extraHTTPHeaders: visitorAddress() })
       const plainPage = await plain.newPage()
       await plainPage.goto(new URL(`${PAGE}?category=${category.slug}`, page.url()).href)
-      await expect(plainPage.getByRole('link', { name: /opens larger/ })).toHaveCount(40)
+      await expect(plainPage.getByRole('link', { name: /opens larger/ })).toHaveCount(10)
+      await plainPage.getByRole('link', { name: 'Next page' }).click()
+      await expect(plainPage.getByRole('link', { name: /opens larger/ }).first()).toHaveAccessibleName(/photo 11 of 46/)
       await plain.close()
     } finally {
       // Dated 2099: out of the way of the other specs on this database.

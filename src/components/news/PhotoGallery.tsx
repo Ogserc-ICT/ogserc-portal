@@ -3,10 +3,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import { flushSync } from 'react-dom'
 
 import { trapTab } from '@/components/ui/trap-tab'
-import { buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import type { NewsPhoto } from '@/lib/cms/content'
 
@@ -22,37 +20,32 @@ const controlClasses =
  * only when shown. A photo's caption, where it has one (galleries, D-116), shows under its thumbnail
  * and in the viewer.
  *
- * On Photos & Videos (`library`, D-154) the grid is wider, captions show in the viewer only (with a
- * link to the gallery or story the photo is from), and phones show the first `firstOnPhones` photos
- * until "Show more" is pressed. The rest are hidden by CSS that needs scripting, so without
- * JavaScript every photo shows.
+ * On Photos & Videos (`library`, D-154) the grid is wider and captions show in the viewer only (with
+ * a link to the gallery or story the photo is from). The photos are one page of a longer list: they
+ * are numbered within it (`before` come earlier, of `total`), and CSS shows phones only their part of
+ * the page (`phonePart`, D-155). The viewer steps through the whole page.
  */
 export function PhotoGallery({
   photos,
   title,
   library = false,
-  firstOnPhones,
+  before = 0,
+  total = photos.length,
+  phonePart,
 }: {
   photos: NewsPhoto[]
   title: string
   library?: boolean
-  firstOnPhones?: number
+  before?: number
+  total?: number
+  phonePart?: { start: number; size: number }
 }) {
   const [index, setIndex] = useState<number | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const openerRef = useRef<HTMLAnchorElement | null>(null)
 
-  const [showAll, setShowAll] = useState(false)
-  const listRef = useRef<HTMLUListElement>(null)
-
   const count = photos.length
-  const held = firstOnPhones !== undefined && !showAll ? Math.max(0, count - firstOnPhones) : 0
-
-  // The button goes away when pressed, so focus moves to the first photo it uncovered.
-  const showMore = () => {
-    flushSync(() => setShowAll(true))
-    listRef.current?.children[count - held]?.querySelector('a')?.focus()
-  }
+  const offPhones = (i: number) => phonePart !== undefined && (i < phonePart.start || i >= phonePart.start + phonePart.size)
   const current = index === null ? null : photos[index]
 
   const open = (event: MouseEvent<HTMLAnchorElement>, i: number) => {
@@ -101,13 +94,12 @@ export function PhotoGallery({
   return (
     <>
       <ul
-        ref={listRef}
         className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${library ? 'xl:grid-cols-4' : ''}`}
       >
         {photos.map((photo, i) => (
           <li
             key={photo.full.src}
-            className={`space-y-1.5 ${held > 0 && i >= count - held ? '[@media(scripting:enabled)]:max-sm:hidden' : ''}`}
+            className={`space-y-1.5 ${offPhones(i) ? 'max-sm:hidden' : ''}`}
           >
             <a
               href={photo.full.src}
@@ -117,7 +109,7 @@ export function PhotoGallery({
             >
               <Image
                 src={photo.thumb}
-                alt={`${photo.alt} (photo ${i + 1} of ${count}, opens larger)`}
+                alt={`${photo.alt} (photo ${before + i + 1} of ${total}, opens larger)`}
                 sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 30vw, 45vw"
                 className={`aspect-4/3 w-full transition duration-200 group-hover:scale-105 motion-reduce:transition-none ${photo.whole ? 'object-contain' : 'object-cover'}`}
               />
@@ -126,13 +118,6 @@ export function PhotoGallery({
           </li>
         ))}
       </ul>
-      {held > 0 ? (
-        <p className="mt-6 hidden text-center [@media(scripting:enabled)]:max-sm:block">
-          <button type="button" onClick={showMore} className={buttonClasses('outline')}>
-            Show {held} more {held === 1 ? 'photo' : 'photos'}
-          </button>
-        </p>
-      ) : null}
 
       <dialog
         ref={dialogRef}
@@ -145,7 +130,7 @@ export function PhotoGallery({
           <div className="flex h-full flex-col">
             <div className="flex items-center justify-between gap-4 p-2 sm:p-4">
               <p aria-live="polite" className="pl-2 text-sm font-semibold text-green-50">
-                Photo {index + 1} of {count}
+                Photo {before + index + 1} of {total}
               </p>
               <button
                 type="button"

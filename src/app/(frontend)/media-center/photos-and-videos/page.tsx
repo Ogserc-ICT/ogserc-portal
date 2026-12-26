@@ -8,12 +8,14 @@ import { MediaCenterNav } from '@/components/layout/SectionNavs'
 import { PhotoGallery } from '@/components/news/PhotoGallery'
 import { Pagination } from '@/components/ui/Pagination'
 import {
-  PHOTOS_FIRST_ON_PHONES,
   PHOTOS_PER_PAGE,
+  PHOTOS_PER_PHONE_PAGE,
   type PhotoView,
   VIDEOS_PER_PAGE,
   pageOf,
   parsePhotoView,
+  phoneHref,
+  phonePage,
   photosHref,
 } from '@/lib/galleries/photos'
 import { photoLibrary } from '@/lib/galleries/store'
@@ -24,14 +26,16 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 /** The view the address asks for: its heading, and the page of photos or videos to show. */
 async function load(searchParams: Props['searchParams']) {
   const library = await photoLibrary()
-  const { page, ...view } = parsePhotoView(await searchParams, library.categories)
-  const photos = pageOf(view.videos ? [] : library.photos(view.category), page, PHOTOS_PER_PAGE)
+  const { view, page, part } = parsePhotoView(await searchParams, library.categories)
+  const all = view.videos ? [] : library.photos(view.category)
+  const photos = pageOf(all, page, PHOTOS_PER_PAGE)
+  const phone = pageOf(all, phonePage(page, part), PHOTOS_PER_PHONE_PAGE)
   const videos = pageOf(view.videos ? library.videos : [], page, VIDEOS_PER_PAGE)
-  const total = view.videos ? library.videos.length : library.photos(view.category).length
+  const total = view.videos ? library.videos.length : all.length
   const heading = view.videos
     ? 'Videos'
     : (library.categories.find(({ slug }) => slug === view.category)?.title ?? 'All Photos')
-  return { library, view, photos, videos, total, heading, shown: view.videos ? videos : photos }
+  return { library, view, photos, phone, videos, total, heading, shown: view.videos ? videos : photos }
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -79,10 +83,11 @@ function ViewLinks({ links, current }: { links: { label: string; view: PhotoView
 /**
  * Media Center > Photos & Videos (FR-NEWS-04, D-154): every published photo from the galleries and
  * news stories, newest first, by category and in pages. The view and page are in the address, so each
- * can be shared and works without JavaScript.
+ * can be shared and works without JavaScript. The server can't know the screen's width, so it sends a
+ * page of 20 with two sets of page numbers, and CSS shows phones their 10 and their own (D-155).
  */
 export default async function PhotosPage({ searchParams }: Props) {
-  const { library, view, photos, videos, total, heading, shown } = await load(searchParams)
+  const { library, view, photos, phone, videos, total, heading, shown } = await load(searchParams)
   const hasVideos = library.videos.length > 0
   const noun = view.videos ? 'video' : 'photo'
   const links = [
@@ -108,7 +113,8 @@ export default async function PhotosPage({ searchParams }: Props) {
                 </h2>
                 <p className="text-sm font-bold text-muted">
                   {total} {total === 1 ? noun : `${noun}s`}
-                  {shown.pages > 1 ? `, page ${shown.page} of ${shown.pages}` : ''}
+                  {shown.pages > 1 ? <span className={view.videos ? '' : 'max-sm:hidden'}>{`, page ${shown.page} of ${shown.pages}`}</span> : null}
+                  {phone.pages > 1 ? <span className="sm:hidden">{`, page ${phone.page} of ${phone.pages}`}</span> : null}
                 </p>
               </div>
               <div className="mt-4">
@@ -122,17 +128,20 @@ export default async function PhotosPage({ searchParams }: Props) {
                   </ul>
                 ) : (
                   <PhotoGallery
-                    // A new page or category starts afresh, with "Show more" back on phones.
-                    key={photosHref(view, shown.page)}
                     photos={photos.items}
                     title={heading}
                     library
-                    firstOnPhones={PHOTOS_FIRST_ON_PHONES}
+                    before={(photos.page - 1) * PHOTOS_PER_PAGE}
+                    total={total}
+                    phonePart={{ start: phone.page % 2 === 0 ? PHOTOS_PER_PHONE_PAGE : 0, size: PHOTOS_PER_PHONE_PAGE }}
                   />
                 )}
               </div>
-              <div className="mt-10">
+              <div className={`mt-10 ${view.videos ? '' : 'max-sm:hidden'}`}>
                 <Pagination page={shown.page} pages={shown.pages} hrefFor={(n) => photosHref(view, n)} label={view.videos ? 'Video pages' : 'Photo pages'} />
+              </div>
+              <div className="mt-8 sm:hidden">
+                <Pagination page={phone.page} pages={phone.pages} hrefFor={(n) => phoneHref(view, n)} label="Photo pages" />
               </div>
             </section>
           ) : (

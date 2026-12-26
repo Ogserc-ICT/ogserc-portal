@@ -2855,7 +2855,7 @@ member's first sign-in replaces their password hash; if any staff member cannot 
 - **What is included:** photos of published galleries, and of published news stories with a page of their own. Flyers and
   graphics marked "Show the whole image" (D-139) are shown whole in a gallery and left out when they come from a story. A
   picture used twice shows once. Newest first.
-- **Pages of 40** on every screen, so a link to a page shows the same photos everywhere. Phones (under 640px) show the
+- **Pages of 40** (replaced by D-155) on every screen, so a link to a page shows the same photos everywhere. Phones (under 640px) show the
   first 20 and a "Show 20 more photos" button. The rest are hidden by CSS under `@media (scripting: enabled)`, so without
   JavaScript, or in an older browser, all 40 show.
 - **The view and page are in the address** (`?category=...&page=2`, `?show=videos`) and only compared with what is
@@ -2876,3 +2876,17 @@ before uploading; photos below the screen load only when scrolled to.
 **Tested:** `tests/unit/photo-pages.spec.ts` (addresses, pages, page numbers, repeats); `tests/e2e/photos-and-videos.spec.ts`;
 `tests/e2e-db/content-collections.spec.ts` (46 photos over two pages, drafts and empty categories hidden, the viewer's
 link, phones, no JavaScript, axe).
+
+## D-155 Photos & Videos: 20 photos a page, 10 on phones (2026-12-26)
+
+**Decision (owner, 2026-12-26):** a page of photos is **20 on computers and tablets and 10 on phones** (under 640px), each
+with its own page numbers. This replaces D-154's 40 and its "Show more" button: with 27 photos the page was already a long
+scroll. Videos stay at 20 a page.
+- **How:** the server can't know the screen's width, so it sends the page of 20 with both sets of page numbers, and CSS
+  shows phones their half and their numbers. It needs no JavaScript, and photos a phone hides are not downloaded.
+- **Addresses:** a phone's page is a page and a part (`?page=2&part=2` is its fourth page). Opened on a wide screen, the
+  link shows the whole page of 20 with the same photos in it. The canonical link leaves the part out.
+- Photos are numbered within the whole list ("Photo 21 of 46"). The viewer's arrows go through the page of 20.
+
+**Tested:** `tests/unit/photo-pages.spec.ts` and `tests/e2e-db/content-collections.spec.ts` (46 photos: three pages, five on
+a phone, a phone's link on a wide screen, no JavaScript, axe).

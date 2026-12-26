@@ -1,20 +1,22 @@
 import { expect, test } from '@playwright/test'
 
-import { pageNumbers, pageOf, parsePhotoView, photosHref, uniqueBy } from '../../src/lib/galleries/photos'
+import { pageNumbers, pageOf, parsePhotoView, phoneHref, phonePage, photosHref, uniqueBy } from '../../src/lib/galleries/photos'
 
-// The Photos & Videos page's address and pages (D-154).
+// The Photos & Videos page's address and pages (D-154, D-155).
 
 const categories = [{ slug: 'stakeholders-meeting' }, { slug: 'visits' }]
 
 test('the address gives the view and page; anything unknown is ignored', () => {
-  expect(parsePhotoView({}, categories)).toEqual({ page: 1 })
-  expect(parsePhotoView({ category: 'visits', page: '3' }, categories)).toEqual({ category: 'visits', page: 3 })
-  expect(parsePhotoView({ show: 'videos', category: 'visits' }, categories)).toEqual({ videos: true, page: 1 })
-  expect(parsePhotoView({ category: ['visits', 'x'] }, categories)).toEqual({ category: 'visits', page: 1 })
-  expect(parsePhotoView({ category: 'no-such' }, categories)).toEqual({ page: 1 })
+  expect(parsePhotoView({}, categories)).toEqual({ view: {}, page: 1, part: 1 })
+  expect(parsePhotoView({ category: 'visits', page: '3' }, categories)).toEqual({ view: { category: 'visits' }, page: 3, part: 1 })
+  expect(parsePhotoView({ show: 'videos', category: 'visits' }, categories)).toEqual({ view: { videos: true }, page: 1, part: 1 })
+  expect(parsePhotoView({ category: ['visits', 'x'] }, categories)).toEqual({ view: { category: 'visits' }, page: 1, part: 1 })
+  expect(parsePhotoView({ category: 'no-such' }, categories)).toEqual({ view: {}, page: 1, part: 1 })
   for (const page of ['0', '-1', '1.5', 'abc', '1e3', '999999999', '']) {
-    expect(parsePhotoView({ page }, categories), page).toEqual({ page: 1 })
+    expect(parsePhotoView({ page }, categories), page).toEqual({ view: {}, page: 1, part: 1 })
   }
+  expect(parsePhotoView({ part: '2' }, categories).part).toBe(2)
+  for (const part of ['0', '1', '3', 'abc', '']) expect(parsePhotoView({ part }, categories).part, part).toBe(1)
 })
 
 test('addresses leave out page 1 and All Photos', () => {
@@ -22,6 +24,19 @@ test('addresses leave out page 1 and All Photos', () => {
   expect(photosHref({}, 2)).toBe('/media-center/photos-and-videos?page=2')
   expect(photosHref({ category: 'visits' }, 2)).toBe('/media-center/photos-and-videos?category=visits&page=2')
   expect(photosHref({ videos: true })).toBe('/media-center/photos-and-videos?show=videos')
+})
+
+test('a phone page is half a page, and its address leads back to it', () => {
+  expect([1, 2, 3, 4].map((n) => phoneHref({ category: 'visits' }, n).split('?')[1])).toEqual([
+    'category=visits',
+    'category=visits&part=2',
+    'category=visits&page=2',
+    'category=visits&page=2&part=2',
+  ])
+  for (let n = 1; n <= 6; n++) {
+    const { page, part } = parsePhotoView(Object.fromEntries(new URL(phoneHref({}, n), 'http://x').searchParams), categories)
+    expect(phonePage(page, part)).toBe(n)
+  }
 })
 
 test('a list is cut into pages, and a page past the end is the last one', () => {

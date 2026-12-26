@@ -3,10 +3,10 @@
 
 export const PHOTOS_PATH = '/media-center/photos-and-videos'
 
-/** Photos on a page, on every screen, so a link to a page shows the same photos everywhere. */
-export const PHOTOS_PER_PAGE = 40
-/** How many of them a phone shows before "Show more". */
-export const PHOTOS_FIRST_ON_PHONES = 20
+/** Photos on a page (D-155). */
+export const PHOTOS_PER_PAGE = 20
+/** Photos on a phone's page: half a page, so each page is two on a phone (`part` in the address). */
+export const PHOTOS_PER_PHONE_PAGE = PHOTOS_PER_PAGE / 2
 export const VIDEOS_PER_PAGE = 20
 
 type SearchParams = Record<string, string | string[] | undefined>
@@ -16,22 +16,33 @@ export type PhotoView = { category?: string; videos?: true }
 
 const first = (value: string | string[] | undefined): string => (Array.isArray(value) ? value[0] : value) ?? ''
 
-/** The view and page number in an address. An unknown category means all photos; a bad page, page 1. */
-export function parsePhotoView(params: SearchParams, categories: { slug: string }[]): PhotoView & { page: number } {
+/**
+ * The view, page and phone's part of the page in an address. An unknown category means all photos; a
+ * bad page or part, the first.
+ */
+export function parsePhotoView(params: SearchParams, categories: { slug: string }[]): { view: PhotoView; page: number; part: 1 | 2 } {
   const page = /^[1-9]\d{0,4}$/.test(first(params.page)) ? Number(first(params.page)) : 1
-  if (first(params.show) === 'videos') return { videos: true, page }
+  if (first(params.show) === 'videos') return { view: { videos: true }, page, part: 1 }
   const category = first(params.category)
-  return { ...(categories.some(({ slug }) => slug === category) ? { category } : {}), page }
+  const known = categories.some(({ slug }) => slug === category)
+  return { view: known ? { category } : {}, page, part: first(params.part) === '2' ? 2 : 1 }
 }
 
-/** The address of a view's page; page 1 and "all photos" are left out. */
-export function photosHref({ category, videos }: PhotoView, page = 1): string {
+/** The address of a view's page; page 1, part 1 and "all photos" are left out. */
+export function photosHref({ category, videos }: PhotoView, page = 1, part: 1 | 2 = 1): string {
   const query = new URLSearchParams({
     ...(videos ? { show: 'videos' } : category ? { category } : {}),
     ...(page > 1 ? { page: String(page) } : {}),
+    ...(part > 1 ? { part: String(part) } : {}),
   }).toString()
   return query ? `${PHOTOS_PATH}?${query}` : PHOTOS_PATH
 }
+
+/** The phone page an address means: page 2, part 1 is a phone's page 3. */
+export const phonePage = (page: number, part: 1 | 2): number => (page - 1) * 2 + part
+
+/** The address of a phone's page. Wider screens show the whole page it is part of. */
+export const phoneHref = (view: PhotoView, n: number): string => photosHref(view, Math.ceil(n / 2), n % 2 === 0 ? 2 : 1)
 
 /** One page of a list. A page past the end is the last one. */
 export function pageOf<T>(items: T[], page: number, perPage: number): { items: T[]; page: number; pages: number } {
