@@ -35,6 +35,12 @@ export const Galleries: CollectionConfig = contentCollection({
     { name: 'title', type: 'text', required: true, maxLength: 200 },
     slugField(),
     dayField('date', { required: true, index: true }),
+    {
+      name: 'category',
+      type: 'relationship',
+      relationTo: 'photo-categories',
+      admin: { description: 'Its photos show under this category on Photos & Videos. Without one they show under All Photos only.' },
+    },
     summaryField(),
     {
       name: 'photos',

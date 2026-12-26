@@ -19,6 +19,7 @@ import { Licencees } from './collections/Licencees'
 import { Media } from './collections/Media'
 import { News } from './collections/News'
 import { Pages } from './collections/Pages'
+import { PhotoCategories } from './collections/PhotoCategories'
 import { RateLimits } from './collections/RateLimits'
 import { SearchIndex } from './collections/SearchIndex'
 import { Reports } from './collections/Reports'
@@ -90,7 +91,7 @@ export const portalConfig = async ({
         baseDir: path.resolve(dirname),
       },
     },
-    collections: [Users, Documents, News, Announcements, Events, Tenders, Reports, Galleries, Faqs, LicenceCategories, Licencees, CustomerCategories, TariffSchedules, Pages, Media, DocumentFiles, AuditLog, RateLimits, SearchIndex, ...(withTestCollections ? TEST_COLLECTIONS : [])],
+    collections: [Users, Documents, News, Announcements, Events, Tenders, Reports, Galleries, PhotoCategories, Faqs, LicenceCategories, Licencees, CustomerCategories, TariffSchedules, Pages, Media, DocumentFiles, AuditLog, RateLimits, SearchIndex, ...(withTestCollections ? TEST_COLLECTIONS : [])],
     globals: [SiteSettings, AboutOgserc],
     editor: lexicalEditor(),
     // Scheduled publishing (FR-CMS-04, D-090): the admin panel queues a job; the server's cron job

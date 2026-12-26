@@ -75,6 +75,7 @@ export interface Config {
     tenders: Tender;
     reports: Report;
     galleries: Gallery;
+    'photo-categories': PhotoCategory;
     faqs: Faq;
     'licence-categories': LicenceCategory;
     licencees: Licencee;
@@ -103,6 +104,7 @@ export interface Config {
     tenders: TendersSelect<false> | TendersSelect<true>;
     reports: ReportsSelect<false> | ReportsSelect<true>;
     galleries: GalleriesSelect<false> | GalleriesSelect<true>;
+    'photo-categories': PhotoCategoriesSelect<false> | PhotoCategoriesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     'licence-categories': LicenceCategoriesSelect<false> | LicenceCategoriesSelect<true>;
     licencees: LicenceesSelect<false> | LicenceesSelect<true>;
@@ -446,6 +448,10 @@ export interface News {
    */
   photos?: (number | Media)[] | null;
   /**
+   * Optional. A story’s photos also show on Photos & Videos: under All Photos and, if you choose one, under this category.
+   */
+  photoCategory?: (number | null) | PhotoCategory;
+  /**
    * Files visitors can download with this item.
    */
   attachments?: (number | DocumentFile)[] | null;
@@ -460,6 +466,30 @@ export interface News {
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The buttons above the photos on Photos & Videos. A category shows once it is published and has published photos.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photo-categories".
+ */
+export interface PhotoCategory {
+  id: number;
+  /**
+   * For example "Stakeholders Meeting".
+   */
+  title: string;
+  /**
+   * Smaller numbers come first.
+   */
+  order?: number | null;
+  /**
+   * The end of the page address. Left empty, it is made from the title. Changing it breaks old links.
+   */
+  slug: string;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -729,6 +759,10 @@ export interface Gallery {
    */
   slug: string;
   date: string;
+  /**
+   * Its photos show under this category on Photos & Videos. Without one they show under All Photos only.
+   */
+  category?: (number | null) | PhotoCategory;
   /**
    * One or two sentences for cards, listings and search results.
    */
@@ -1139,6 +1173,7 @@ export interface AuditLog {
         | 'tariff-schedules'
         | 'pages'
         | 'galleries'
+        | 'photo-categories'
         | 'site-settings'
         | 'about-ogserc'
         | 'e2e-drafts'
@@ -1367,6 +1402,10 @@ export interface PayloadLockedDocument {
         value: number | Gallery;
       } | null)
     | ({
+        relationTo: 'photo-categories';
+        value: number | PhotoCategory;
+      } | null)
+    | ({
         relationTo: 'faqs';
         value: number | Faq;
       } | null)
@@ -1545,6 +1584,7 @@ export interface NewsSelect<T extends boolean = true> {
   featuredImage?: T;
   body?: T;
   photos?: T;
+  photoCategory?: T;
   attachments?: T;
   relatedDocuments?: T;
   relatedLinks?:
@@ -1691,6 +1731,7 @@ export interface GalleriesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   date?: T;
+  category?: T;
   summary?: T;
   photos?:
     | T
@@ -1706,6 +1747,18 @@ export interface GalleriesSelect<T extends boolean = true> {
         title?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photo-categories_select".
+ */
+export interface PhotoCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  order?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2488,6 +2541,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'galleries';
           value: number | Gallery;
+        } | null)
+      | ({
+          relationTo: 'photo-categories';
+          value: number | PhotoCategory;
         } | null)
       | ({
           relationTo: 'faqs';

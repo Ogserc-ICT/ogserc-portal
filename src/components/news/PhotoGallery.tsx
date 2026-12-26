@@ -1,8 +1,12 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { flushSync } from 'react-dom'
 
+import { trapTab } from '@/components/ui/trap-tab'
+import { buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import type { NewsPhoto } from '@/lib/cms/content'
 
@@ -17,13 +21,38 @@ const controlClasses =
  * scrolling is locked, and focus returns to the thumbnail that opened it. Full-size photos load
  * only when shown. A photo's caption, where it has one (galleries, D-116), shows under its thumbnail
  * and in the viewer.
+ *
+ * On Photos & Videos (`library`, D-154) the grid is wider, captions show in the viewer only (with a
+ * link to the gallery or story the photo is from), and phones show the first `firstOnPhones` photos
+ * until "Show more" is pressed. The rest are hidden by CSS that needs scripting, so without
+ * JavaScript every photo shows.
  */
-export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: string }) {
+export function PhotoGallery({
+  photos,
+  title,
+  library = false,
+  firstOnPhones,
+}: {
+  photos: NewsPhoto[]
+  title: string
+  library?: boolean
+  firstOnPhones?: number
+}) {
   const [index, setIndex] = useState<number | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const openerRef = useRef<HTMLAnchorElement | null>(null)
 
+  const [showAll, setShowAll] = useState(false)
+  const listRef = useRef<HTMLUListElement>(null)
+
   const count = photos.length
+  const held = firstOnPhones !== undefined && !showAll ? Math.max(0, count - firstOnPhones) : 0
+
+  // The button goes away when pressed, so focus moves to the first photo it uncovered.
+  const showMore = () => {
+    flushSync(() => setShowAll(true))
+    listRef.current?.children[count - held]?.querySelector('a')?.focus()
+  }
   const current = index === null ? null : photos[index]
 
   const open = (event: MouseEvent<HTMLAnchorElement>, i: number) => {
@@ -71,9 +100,15 @@ export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: st
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+      <ul
+        ref={listRef}
+        className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${library ? 'xl:grid-cols-4' : ''}`}
+      >
         {photos.map((photo, i) => (
-          <li key={photo.full.src} className="space-y-1.5">
+          <li
+            key={photo.full.src}
+            className={`space-y-1.5 ${held > 0 && i >= count - held ? '[@media(scripting:enabled)]:max-sm:hidden' : ''}`}
+          >
             <a
               href={photo.full.src}
               onClick={(event) => open(event, i)}
@@ -84,13 +119,20 @@ export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: st
                 src={photo.thumb}
                 alt={`${photo.alt} (photo ${i + 1} of ${count}, opens larger)`}
                 sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 30vw, 45vw"
-                className="aspect-4/3 w-full object-cover transition duration-200 group-hover:scale-105 motion-reduce:transition-none"
+                className={`aspect-4/3 w-full transition duration-200 group-hover:scale-105 motion-reduce:transition-none ${photo.whole ? 'object-contain' : 'object-cover'}`}
               />
             </a>
-            {photo.caption ? <p className="text-sm text-muted">{photo.caption}</p> : null}
+            {photo.caption && !library ? <p className="text-sm text-muted">{photo.caption}</p> : null}
           </li>
         ))}
       </ul>
+      {held > 0 ? (
+        <p className="mt-6 hidden text-center [@media(scripting:enabled)]:max-sm:block">
+          <button type="button" onClick={showMore} className={buttonClasses('outline')}>
+            Show {held} more {held === 1 ? 'photo' : 'photos'}
+          </button>
+        </p>
+      ) : null}
 
       <dialog
         ref={dialogRef}
@@ -147,27 +189,20 @@ export function PhotoGallery({ photos, title }: { photos: NewsPhoto[]; title: st
             {current.caption ? (
               <p className="px-4 pt-3 text-center text-sm text-green-50 sm:px-20">{current.caption}</p>
             ) : null}
+            {current.from ? (
+              <p className="px-4 pt-1 text-center text-sm text-green-50 sm:px-20">
+                <Link
+                  href={current.from.href}
+                  className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+                >
+                  From: {current.from.title}
+                </Link>
+              </p>
+            ) : null}
             <div aria-hidden="true" className="h-4 sm:h-8" />
           </div>
         ) : null}
       </dialog>
     </>
   )
-}
-
-/** Keeps Tab and Shift+Tab inside the viewer, wrapping at either end. */
-function trapTab(event: KeyboardEvent<HTMLDialogElement>) {
-  const focusable = Array.from(
-    event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled])'),
-  )
-  const first = focusable[0]
-  const last = focusable[focusable.length - 1]
-  if (!first || !last) return
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault()
-    first.focus()
-  }
 }

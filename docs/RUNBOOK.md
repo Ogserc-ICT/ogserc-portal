@@ -167,7 +167,7 @@ It prints only the host and database name. Make sure it is not your development 
 
 ### 3.2 Sample content (`pnpm seed`)
 
-`pnpm seed` fills a review or development database with clearly marked sample items of every content type (FR-CMS-08, D-094), so every page can be checked before OGSERC supplies real content: a document in each of the eleven Regulatory Instruments categories (one superseded), and three news stories, announcements, events, tenders, reports, galleries, FAQs and pages, with a sample PDF and three plain green sample images. Every title reads "[Sample …, OGSERC to supply]". In each type one item is a **draft whose title says it must never show on the site**: if it appears on any public page, search result or the sitemap, that is a bug.
+`pnpm seed` fills a review or development database with clearly marked sample items of every content type (FR-CMS-08, D-094), so every page can be checked before OGSERC supplies real content: a document in each of the eleven Regulatory Instruments categories (one superseded), and three news stories, announcements, events, tenders, reports, photo categories, galleries, FAQs and pages, with a sample PDF and three plain green sample images. Every title reads "[Sample …, OGSERC to supply]". In each type one item is a **draft whose title says it must never show on the site**: if it appears on any public page, search result or the sitemap, that is a bug.
 
 ```sh
 pnpm seed --show-target          # prints only the host and database name; connects to nothing

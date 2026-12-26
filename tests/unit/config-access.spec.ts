@@ -235,6 +235,7 @@ test.describe('two-factor sign-in', () => {
       'media.read',
       'news.read',
       'pages.read',
+      'photo-categories.read',
       'reports.read',
       'tariff-schedules.read',
       'tenders.read',

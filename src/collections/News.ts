@@ -59,6 +59,12 @@ export const News: CollectionConfig = contentCollection({
       hasMany: true,
       admin: { description: 'More photographs, shown as a gallery under the story.' },
     },
+    {
+      name: 'photoCategory',
+      type: 'relationship',
+      relationTo: 'photo-categories',
+      admin: { description: 'Optional. A story’s photos also show on Photos & Videos: under All Photos and, if you choose one, under this category.' },
+    },
     attachmentsField(),
     relatedDocumentsField(),
     relatedLinksField(),

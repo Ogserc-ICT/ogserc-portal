@@ -1,8 +1,11 @@
 # Project status
 
-Updated 2026-12-17. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-26. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **Photo categories (D-154, branch `feat/photo-categories`, 2026-12-26):** Photos & Videos shows every published photo
+  (galleries and news stories) with category buttons and pages of 40 (phones show 20 first). Two schema migrations: back
+  up first. After the deploy, staff add the categories (Photo categories), and set one on each gallery or story.
 - **Step 13 slice 4, monitoring and handover (D-152, branch `feat/step-13-monitoring`):** `deploy/check-alerts.sh`
   (server errors, failed sign-ins and lockouts to a third Healthchecks.io check; owner sets up the check, `.env` line and
   cron, RUNBOOK Section 8); Caddy's "temporarily unavailable" message (restart Caddy after the deploy); incident response
