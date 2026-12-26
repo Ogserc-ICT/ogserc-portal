@@ -5,6 +5,7 @@ import { type APIRequestContext, expect, request, test } from '@playwright/test'
 import sharp from 'sharp'
 
 import { pdf } from '../support/zip'
+import { axe } from '../e2e/support/axe'
 import { createStaff, loadAdminAccount, signIn, visitorAddress } from './support/auth'
 
 // The content collections after Documents (D-092, D-093) over HTTP on the running server: each
@@ -64,6 +65,7 @@ const COLLECTIONS: Record<string, (title: string) => Record<string, unknown>> = 
   licencees: (title) => ({ title }),
   'licence-categories': (title) => ({ title }),
   'customer-categories': (title) => ({ title }),
+  'photo-categories': (title) => ({ title }),
   galleries: (title) => ({
     title,
     date: '2026-11-23T00:00:00.000Z',
@@ -531,8 +533,8 @@ test.describe('photos and videos (D-116)', () => {
 
     const PAGE = '/media-center/photos-and-videos'
     const list = await (await visitor.get(PAGE)).text()
-    expect(list).toContain(shown.title)
-    expect(list).toContain('1 photo, 1 video')
+    expect(list).toContain('[Test] gallery photo')
+    expect(await (await visitor.get(`${PAGE}?show=videos`)).text()).toContain('[Test] gallery video')
     for (const words of [hidden.title, secret]) expect(list, words).not.toContain(words)
     expect((await visitor.get(`${PAGE}/${hidden.slug}`)).status()).toBe(404)
 
@@ -560,6 +562,127 @@ test.describe('photos and videos (D-116)', () => {
     await expect(player).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0')
     await expect.poll(() => youtube.some((url) => url.startsWith('https://www.youtube-nocookie.com/embed/'))).toBe(true)
     await expect(player).toBeFocused()
+  })
+})
+
+test.describe('photo categories (D-154)', () => {
+  const PAGE = '/media-center/photos-and-videos'
+  const post = async (collection: string, data: Record<string, unknown>, state: 'published' | 'draft' = 'published') => {
+    const response = await publisher.post(`/api/${collection}?depth=0${state === 'draft' ? '&draft=true' : ''}`, { data: { ...data, _status: state } })
+    expect(response.status(), await response.text()).toBe(201)
+    return ((await response.json()) as { doc: { id: number; slug: string; title: string } }).doc
+  }
+
+  test('all photos and each category in pages of 40; drafts never show; phones show 20 first', async ({ page }) => {
+    test.setTimeout(300_000)
+    const png = await sharp({ create: { width: 16, height: 12, channels: 3, background: '#1D7248' } }).png().toBuffer()
+    const run = unique()
+    const upload = async (alt: string) => {
+      const response = await publisher.post('/api/media?depth=0', {
+        multipart: { file: { name: `${unique()}-photo.png`, mimeType: 'image/png', buffer: png }, _payload: JSON.stringify({ alt }) },
+      })
+      expect(response.status(), await response.text()).toBe(201)
+      return ((await response.json()) as { doc: { id: number } }).doc.id
+    }
+    // 47 uploads, five at a time: 45 for the gallery, one for the story, one for the drafts.
+    const ids: number[] = []
+    for (let start = 0; start < 47; start += 5) {
+      const batch = Array.from({ length: Math.min(5, 47 - start) }, (_, i) => upload(`[Test] ${run} picture ${start + i + 1}.`))
+      ids.push(...(await Promise.all(batch)))
+    }
+    const [storyOnly, draftOnly] = ids.slice(45)
+    const category = await post('photo-categories', { title: `[Test] meeting ${run}`, order: 1 })
+    const empty = await post('photo-categories', { title: `[Test] empty ${run}` })
+    const draftCategory = await post('photo-categories', { title: `[Test] draft category ${run}` }, 'draft')
+    const gallery = (title: string, photos: number[], categoryId: number, date: string) => ({
+      title: `[Test] ${title} ${run}`,
+      date,
+      summary: '[Test] summary',
+      category: categoryId,
+      photos: photos.map((image) => ({ image })),
+    })
+    // Far in the future, so these photos come before any others in this database.
+    const album = await post('galleries', gallery('album', ids.slice(0, 45), category.id, '2099-02-01T00:00:00.000Z'))
+    await post('galleries', gallery('draft album', [draftOnly!], category.id, '2099-03-01T00:00:00.000Z'), 'draft')
+    const story = await post('news', {
+      title: `[Test] story ${run}`,
+      publishedDate: '2099-01-01T00:00:00.000Z',
+      summary: '[Test] summary',
+      body: text('[Test] story'),
+      // The first picture is in the album too, so it shows once.
+      photos: [ids[0], storyOnly],
+      photoCategory: category.id,
+    })
+    // A published gallery whose category is still a draft: under All Photos only, the name hidden.
+    await post('galleries', gallery('uncategorised', [ids[1]!], draftCategory.id, '2099-01-01T00:00:00.000Z'))
+
+    try {
+      await page.setExtraHTTPHeaders(visitorAddress())
+      await page.goto(PAGE)
+      const categories = page.getByRole('navigation', { name: 'Photo categories' })
+      await expect(categories.getByRole('link', { name: 'All Photos' })).toHaveAttribute('aria-current', 'page')
+      const photos = page.getByRole('link', { name: /opens larger/ })
+      await expect(photos).toHaveCount(40)
+      await expect(photos.first()).toHaveAccessibleName(new RegExp(`${run} picture 1\\.`))
+      for (const hidden of [draftCategory.title, empty.title, `${run} picture 47.`]) expect(await page.content(), hidden).not.toContain(hidden)
+
+      await categories.getByRole('link', { name: category.title }).click()
+      await expect(page).toHaveURL(new RegExp(`category=${category.slug}$`))
+      await expect(page.getByRole('heading', { level: 2, name: category.title })).toBeVisible()
+      await expect(page.getByText('46 photos, page 1 of 2')).toBeVisible()
+      await expect(photos).toHaveCount(40)
+      await expect(page.getByRole('button', { name: /^Show \d+ more/ })).toBeHidden()
+      expect((await (await axe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([])
+
+      const pages = page.getByRole('navigation', { name: 'Photo pages' })
+      await pages.getByRole('link', { name: 'Next page' }).click()
+      await expect(page).toHaveURL(/page=2$/)
+      await expect(photos).toHaveCount(6)
+      await expect(pages.getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
+
+      // The viewer names where the photo is from, and Tab stays inside it.
+      await photos.last().click()
+      const viewer = page.getByRole('dialog')
+      await expect(viewer.getByRole('link', { name: `From: ${story.title}` })).toHaveAttribute('href', `/media-center/news/${story.slug}`)
+      await viewer.getByRole('button', { name: 'Previous photo' }).click()
+      await expect(viewer.getByRole('link', { name: `From: ${album.title}` })).toHaveAttribute('href', `${PAGE}/${album.slug}`)
+      await viewer.getByRole('link').focus()
+      await page.keyboard.press('Tab')
+      await expect(viewer.getByRole('button', { name: 'Close photos' })).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(viewer).toBeHidden()
+
+      // On a phone: 20, then the rest, with focus on the first one uncovered.
+      await page.setViewportSize({ width: 360, height: 780 })
+      await page.goto(`${PAGE}?category=${category.slug}`)
+      await expect(photos).toHaveCount(20) // hidden ones are not in the accessibility tree
+      await page.getByRole('button', { name: 'Show 20 more photos' }).click()
+      await expect(photos).toHaveCount(40)
+      await expect(photos.nth(20)).toBeFocused()
+      await expect(page.getByRole('button', { name: /^Show \d+ more/ })).toHaveCount(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+      expect((await (await axe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([])
+
+      if (process.env.PHOTO_SHOTS) {
+        await page.screenshot({ path: `${process.env.PHOTO_SHOTS}/phone.png` })
+        await page.setViewportSize({ width: 1440, height: 1000 })
+        await page.goto(PAGE)
+        await page.screenshot({ path: `${process.env.PHOTO_SHOTS}/desktop.png`, fullPage: true })
+      }
+
+      // Without JavaScript every photo on the page shows.
+      const plain = await page.context().browser()!.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 780 }, extraHTTPHeaders: visitorAddress() })
+      const plainPage = await plain.newPage()
+      await plainPage.goto(new URL(`${PAGE}?category=${category.slug}`, page.url()).href)
+      await expect(plainPage.getByRole('link', { name: /opens larger/ })).toHaveCount(40)
+      await plain.close()
+    } finally {
+      // Dated 2099: out of the way of the other specs on this database.
+      for (const [collection, field] of [['galleries', 'title'], ['news', 'title']] as const) {
+        const { docs } = (await (await publisher.get(`/api/${collection}?depth=0&draft=true&where[${field}][contains]=${run}`)).json()) as { docs: { id: number }[] }
+        for (const { id } of docs) await admin.delete(`/api/${collection}/${id}`)
+      }
+    }
   })
 })
 

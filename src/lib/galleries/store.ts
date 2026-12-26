@@ -1,8 +1,9 @@
 import { cache } from 'react'
 
-import { type ImageSource, altOf, cms, imageOf } from '@/lib/cms/content'
-import type { Gallery } from '@/payload-types'
+import { type NewsPhoto, altOf, cms, imageOf, newsHref, showsWhole } from '@/lib/cms/content'
+import type { Gallery, News } from '@/payload-types'
 
+import { PHOTOS_PATH, uniqueBy } from './photos'
 import { type GalleryVideo, galleryVideo } from './videos'
 
 // Photo and video galleries from the CMS (FR-NEWS-04, D-116), read as a visitor (`overrideAccess:
@@ -10,59 +11,114 @@ import { type GalleryVideo, galleryVideo } from './videos'
 
 const PUBLIC = { overrideAccess: false } as const
 
-export const GALLERIES_PATH = '/media-center/photos-and-videos'
-export const galleryHref = (slug: string) => `${GALLERIES_PATH}/${slug}`
+export const galleryHref = (slug: string) => `${PHOTOS_PATH}/${slug}`
 
-export type GalleryPhoto = { full: ImageSource; thumb: ImageSource; alt: string; caption?: string }
+export type GalleryPhoto = NewsPhoto
 
-export type GalleryCard = {
-  id: string
+export type GalleryPage = {
   slug: string
   title: string
   date: string
   summary: string
-  cover?: { image: ImageSource; alt: string }
-  photoCount: number
-  videoCount: number
+  photos: GalleryPhoto[]
+  videos: GalleryVideo[]
 }
 
-export type GalleryPage = GalleryCard & { photos: GalleryPhoto[]; videos: GalleryVideo[] }
+export type PhotoCategoryOption = { slug: string; title: string }
+
+/** Everything on Photos & Videos: photos and videos newest first, and the categories that have photos. */
+export type PhotoLibrary = {
+  categories: PhotoCategoryOption[]
+  /** The photos of one category (by its slug), or all of them; each picture once. */
+  photos: (category?: string) => GalleryPhoto[]
+  videos: GalleryVideo[]
+}
 
 function photosOf(doc: Gallery): GalleryPhoto[] {
   return (doc.photos ?? []).flatMap((row) => {
     const full = imageOf(row.image)
     if (!full) return []
     const caption = row.caption?.trim()
-    return [{ full, thumb: imageOf(row.image, 'card') ?? full, alt: altOf(row.image), ...(caption ? { caption } : {}) }]
+    return [{ full, thumb: imageOf(row.image, 'card') ?? full, alt: altOf(row.image), ...(showsWhole(row.image) ? { whole: true } : {}), ...(caption ? { caption } : {}) }]
   })
 }
 
 const videosOf = (doc: Gallery): GalleryVideo[] => (doc.videos ?? []).flatMap((row) => galleryVideo(row.url, row.title) ?? [])
 
-function toCard(doc: Gallery, photos: GalleryPhoto[], videos: GalleryVideo[]): GalleryCard {
-  const cover = photos[0] ? { image: photos[0].thumb, alt: photos[0].alt } : undefined
+const toPage = (doc: Gallery): GalleryPage => ({
+  slug: doc.slug ?? '',
+  title: doc.title,
+  date: (doc.date ?? '').slice(0, 10),
+  summary: doc.summary,
+  photos: photosOf(doc),
+  videos: videosOf(doc),
+})
+
+/** A news story's own photographs. Flyers and graphics (D-139) are left to the story itself. */
+const newsPhotosOf = (doc: News): GalleryPhoto[] =>
+  [doc.featuredImage, ...(doc.photos ?? [])].flatMap((value) => {
+    const full = imageOf(value)
+    return full && !showsWhole(value) ? [{ full, thumb: imageOf(value, 'card') ?? full, alt: altOf(value) }] : []
+  })
+
+const idOf = (value: unknown): string => String((value && typeof value === 'object' ? (value as { id?: unknown }).id : value) ?? '')
+
+/**
+ * The photos of every published gallery and news story, and the galleries' videos (D-154). A story
+ * that only links elsewhere has no photographs of its own. Categories are matched against the
+ * published ones, so a draft category's name never shows; its photos are then under All Photos only.
+ */
+export const photoLibrary = cache(async (): Promise<PhotoLibrary> => {
+  const payload = await cms()
+  const [categories, galleries, news] = await Promise.all([
+    payload.find({ collection: 'photo-categories', ...PUBLIC, sort: ['order', 'title'], limit: 100, depth: 0 }),
+    payload.find({
+      collection: 'galleries',
+      ...PUBLIC,
+      sort: ['-date', '-createdAt'],
+      limit: 500,
+      depth: 1,
+      select: { title: true, slug: true, date: true, createdAt: true, category: true, photos: true, videos: true },
+    }),
+    payload.find({
+      collection: 'news',
+      ...PUBLIC,
+      where: { or: [{ link: { exists: false } }, { link: { equals: '' } }] },
+      sort: ['-publishedDate', '-createdAt'],
+      limit: 500,
+      depth: 1,
+      select: { title: true, slug: true, link: true, publishedDate: true, createdAt: true, photoCategory: true, featuredImage: true, photos: true },
+    }),
+  ])
+
+  const sources = [
+    ...(galleries.docs as Gallery[]).map((doc) => ({
+      date: doc.date ?? '',
+      category: idOf(doc.category),
+      photos: photosOf(doc).map((photo) => ({ ...photo, from: { title: doc.title, href: galleryHref(doc.slug ?? '') } })),
+    })),
+    ...(news.docs as News[]).map((doc) => ({
+      date: doc.publishedDate ?? '',
+      category: idOf(doc.photoCategory),
+      photos: newsPhotosOf(doc).map((photo) => ({ ...photo, from: { title: doc.title, href: newsHref(doc) } })),
+    })),
+    // Newest day first; on the same day galleries come first (the sort keeps their order).
+  ].sort((a, b) => b.date.slice(0, 10).localeCompare(a.date.slice(0, 10)))
+
+  const photosIn = (id?: string) =>
+    uniqueBy(
+      sources.filter((source) => id === undefined || source.category === id).flatMap((source) => source.photos),
+      (photo) => photo.full.src,
+    )
+  const withPhotos = categories.docs.filter((doc) => doc.slug && photosIn(String(doc.id)).length > 0)
   return {
-    id: String(doc.id),
-    slug: doc.slug ?? '',
-    title: doc.title,
-    date: (doc.date ?? '').slice(0, 10),
-    summary: doc.summary,
-    ...(cover ? { cover } : {}),
-    photoCount: photos.length,
-    videoCount: videos.length,
+    categories: withPhotos.map((doc) => ({ slug: doc.slug ?? '', title: doc.title })),
+    photos: (slug) => {
+      const category = slug === undefined ? undefined : withPhotos.find((doc) => doc.slug === slug)
+      return photosIn(category && String(category.id))
+    },
+    videos: uniqueBy((galleries.docs as Gallery[]).flatMap(videosOf), (video) => video.url),
   }
-}
-
-function toPage(doc: Gallery): GalleryPage {
-  const photos = photosOf(doc)
-  const videos = videosOf(doc)
-  return { ...toCard(doc, photos, videos), photos, videos }
-}
-
-/** Every published gallery, newest first. */
-export const listGalleries = cache(async (): Promise<GalleryCard[]> => {
-  const { docs } = await (await cms()).find({ collection: 'galleries', ...PUBLIC, sort: ['-date', '-createdAt'], limit: 500, depth: 1 })
-  return docs.filter((doc) => doc.slug).map((doc) => toCard(doc, photosOf(doc), videosOf(doc)))
 })
 
 /** A published gallery by its address, or null. */

@@ -57,6 +57,7 @@ export const AUDIT_TARGET_TYPES = [
   { value: 'tariff-schedules', label: 'Tariff schedule' },
   { value: 'pages', label: 'Page' },
   { value: 'galleries', label: 'Gallery' },
+  { value: 'photo-categories', label: 'Photo category' },
   { value: 'site-settings', label: 'Site settings' },
   { value: 'about-ogserc', label: 'About OGSERC pages' },
   // Test-only collection (src/collections/test); its tables exist in every database, empty.

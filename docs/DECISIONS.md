@@ -2844,3 +2844,35 @@ PR #63 (3.96.0, opened 2026-11-23 and out of date). Seven releases of fixes, inc
 **Watch:** the lists in D-051, D-052 and D-053 now refer to Payload 3.97.0 behaviour. After deploying, each staff
 member's first sign-in replaces their password hash; if any staff member cannot sign in, check the app log for
 "Failed to update the stored password hash" (RUNBOOK 4.1 covers unlocking).
+
+## D-154 Photos & Videos: every photo in one place, by category, in pages (2026-12-26)
+
+**Decision (owner, 2026-12-26):** Media Center > Photos & Videos shows the photos themselves, not a list of galleries
+(this replaces D-116's cards; FR-NEWS-04). Buttons above the photos choose **All Photos**, a category, or **Videos**.
+- **Categories** are a new collection, `photo-categories` (name, order, web address), so staff add them without a
+  developer. A gallery or a news story names one; it is optional, and without one the photos show under All Photos only.
+  A category with no published photos, or still a draft, is not shown (D-049).
+- **What is included:** photos of published galleries, and of published news stories with a page of their own. Flyers and
+  graphics marked "Show the whole image" (D-139) are shown whole in a gallery and left out when they come from a story. A
+  picture used twice shows once. Newest first.
+- **Pages of 40** on every screen, so a link to a page shows the same photos everywhere. Phones (under 640px) show the
+  first 20 and a "Show 20 more photos" button. The rest are hidden by CSS under `@media (scripting: enabled)`, so without
+  JavaScript, or in an older browser, all 40 show.
+- **The view and page are in the address** (`?category=...&page=2`, `?show=videos`) and only compared with what is
+  published. Unknown values show All Photos; a page past the end shows the last one. Each view has its own canonical link.
+- **Even rows**, four across on wide screens and two on phones, not the staggered layout of the owner's example, which
+  leaves gaps at the bottom.
+- **A gallery's own page** stays at its address. The photo viewer (D-069) names and links the gallery or story each photo
+  is from; captions show in the viewer.
+
+**Migrations:** `20261124_103356_photo_categories` (tables and columns; dated early by the D-103 rule) and
+`20261226_142350_constraint_names`, which renames four foreign keys to the names Payload 3.97 (D-153) gives them; without
+it the next generated migration would look for names the database does not have.
+
+**Watch:** the page reads every published gallery and story on each visit (up to 500 of each), which is fine for thousands
+of photos but not tens of thousands. The VPS serves photos at their uploaded size (D-056), so staff must resize them
+before uploading; photos below the screen load only when scrolled to.
+
+**Tested:** `tests/unit/photo-pages.spec.ts` (addresses, pages, page numbers, repeats); `tests/e2e/photos-and-videos.spec.ts`;
+`tests/e2e-db/content-collections.spec.ts` (46 photos over two pages, drafts and empty categories hidden, the viewer's
+link, phones, no JavaScript, axe).

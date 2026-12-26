@@ -42,7 +42,16 @@ export type Notice = {
   href: string
   summary: string
 }
-export type NewsPhoto = { full: ImageSource; thumb: ImageSource; alt: string; caption?: string }
+export type NewsPhoto = {
+  full: ImageSource
+  thumb: ImageSource
+  alt: string
+  caption?: string
+  /** A flyer or graphic with text: shown whole in its frame (D-139). */
+  whole?: boolean
+  /** The gallery or story the photo is from, linked in the viewer (D-154). */
+  from?: { title: string; href: string }
+}
 export type HeroSlide = {
   id: string
   headline: string

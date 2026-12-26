@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { axe } from './support/axe'
 
-// Media Center > Photos & Videos (D-116). The public test database has no galleries, so this checks
-// the empty page; tests/e2e-db/content-collections.spec.ts checks published and draft galleries and
-// that videos load only on play.
+// Media Center > Photos & Videos (D-116, D-154). The public test database has no galleries, but its
+// news stories have photographs, which show here; tests/e2e-db/content-collections.spec.ts checks
+// categories, pages of photos, drafts, and that videos load only on play.
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const PAGE = '/media-center/photos-and-videos'
@@ -19,10 +19,22 @@ for (const width of [360, 1280]) {
   })
 }
 
-test('with no galleries, the page says so', async ({ page }) => {
+test('all photos shows the news stories’ photographs, each linking to its story', async ({ page }) => {
   await page.goto(PAGE)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Photos & Videos')
-  await expect(page.getByText('No photos or videos have been published yet.')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'All Photos' })).toBeVisible()
+  const photo = page.getByRole('link', { name: /opens larger/ }).first()
+  await photo.click()
+  const viewer = page.getByRole('dialog')
+  await expect(viewer.getByRole('link', { name: /^From: / })).toHaveAttribute('href', /^\/media-center\/news\//)
+  await page.keyboard.press('Escape')
+  await expect(photo).toBeFocused()
+})
+
+test('an unknown category or page shows all photos', async ({ page }) => {
+  const response = await page.goto(`${PAGE}?category=no-such&page=999`)
+  expect(response?.status()).toBe(200)
+  await expect(page.getByRole('heading', { level: 2, name: 'All Photos' })).toBeVisible()
 })
 
 test('an unknown gallery is a 404', async ({ page }) => {

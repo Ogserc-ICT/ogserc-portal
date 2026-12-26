@@ -197,6 +197,11 @@ export function sampleItems(ids: { file: number | string; images: (number | stri
       ...(n === 2 ? { images: ids.images } : {}),
       _status: status(n),
     })),
+    'photo-categories': three((n) => ({
+      title: sample(`photo category ${n}${note(n)}`),
+      order: n * 10,
+      _status: status(n),
+    })),
     galleries: three((n) => ({
       title: sample(`gallery ${n}${note(n)}`),
       date: day(`2026-10-${10 + n}`),
@@ -282,6 +287,7 @@ export const SEEDED_COLLECTIONS = [
   'events',
   'tenders',
   'reports',
+  'photo-categories',
   'galleries',
   'faqs',
   'licence-categories',

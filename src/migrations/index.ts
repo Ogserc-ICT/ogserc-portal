@@ -16,6 +16,8 @@ import * as migration_20261124_103351_hero_first_slide_only from './20261124_103
 import * as migration_20261124_103352_search_index from './20261124_103352_search_index';
 import * as migration_20261124_103353_document_file_text from './20261124_103353_document_file_text';
 import * as migration_20261124_103354_homepage_redesign_fields from './20261124_103354_homepage_redesign_fields';
+import * as migration_20261124_103355_media_show_whole from './20261124_103355_media_show_whole';
+import * as migration_20261124_103356_photo_categories from './20261124_103356_photo_categories';
 import * as migration_20261124_103400_real_content from './20261124_103400_real_content';
 import * as migration_20261125_090000_repair_content_photos from './20261125_090000_repair_content_photos';
 import * as migration_20261125_135837_step5_about_global from './20261125_135837_step5_about_global';
@@ -40,10 +42,10 @@ import * as migration_20261208_110100_hold_meeting_slide from './20261208_110100
 import * as migration_20261209_085200_queue_search_rebuild from './20261209_085200_queue_search_rebuild';
 import * as migration_20261209_160000_queue_file_text from './20261209_160000_queue_file_text';
 import * as migration_20261211_201200_hero_highlight from './20261211_201200_hero_highlight';
-import * as migration_20261124_103355_media_show_whole from './20261124_103355_media_show_whole';
 import * as migration_20261212_010000_flyers_show_whole from './20261212_010000_flyers_show_whole';
 import * as migration_20261217_090000_meeting_held from './20261217_090000_meeting_held';
 import * as migration_20261217_120000_hero_slide_links from './20261217_120000_hero_slide_links';
+import * as migration_20261226_142350_constraint_names from './20261226_142350_constraint_names';
 
 export const migrations = [
   {
@@ -140,6 +142,11 @@ export const migrations = [
     up: migration_20261124_103355_media_show_whole.up,
     down: migration_20261124_103355_media_show_whole.down,
     name: '20261124_103355_media_show_whole',
+  },
+  {
+    up: migration_20261124_103356_photo_categories.up,
+    down: migration_20261124_103356_photo_categories.down,
+    name: '20261124_103356_photo_categories',
   },
   {
     up: migration_20261124_103400_real_content.up,
@@ -275,5 +282,10 @@ export const migrations = [
     up: migration_20261217_120000_hero_slide_links.up,
     down: migration_20261217_120000_hero_slide_links.down,
     name: '20261217_120000_hero_slide_links',
+  },
+  {
+    up: migration_20261226_142350_constraint_names.up,
+    down: migration_20261226_142350_constraint_names.down,
+    name: '20261226_142350_constraint_names',
   },
 ];

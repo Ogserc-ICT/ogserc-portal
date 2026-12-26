@@ -88,11 +88,15 @@ async function main(): Promise<void> {
     )
   }
 
+  /** Published galleries go in the first (published) sample photo category (D-154). */
+  const withPhotoCategory = (collection: string, item: Record<string, unknown>, ids: Record<string, (number | string)[]>) =>
+    collection === 'galleries' ? { ...item, category: ids['photo-categories']?.[0] } : item
+
   const items = seed.sampleItems({ file, images })
   const seeded: Record<string, (number | string)[]> = {}
   for (const collection of seed.SEEDED_COLLECTIONS) {
     for (const item of items[collection] ?? []) {
-      const id = await ensure(collection, 'title', item.title, () => api.create({ collection, data: item, draft: item._status === 'draft' }))
+      const id = await ensure(collection, 'title', item.title, () => api.create({ collection, data: withPhotoCategory(collection, item, seeded), draft: item._status === 'draft' }))
       ;(seeded[collection] ??= []).push(id)
     }
   }
