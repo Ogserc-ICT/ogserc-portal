@@ -1,8 +1,11 @@
 # Project status
 
-Updated 2026-12-26. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-27. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **Step 13 slice 3, contact form email (D-156, branch `feat/contact-form-email`, 2026-12-27):** built through Microsoft
+  Graph with hourly limits; off until the four settings are on the server. No migration, no new dependency. Next: OGSERC's
+  Microsoft 365 administrator does RUNBOOK 9.5, then the owner adds the settings, deploys and sends a test message.
 - **Shorter photo pages (D-155, branch `feat/photo-page-size`, 2026-12-26):** 20 photos a page, 10 on phones, each with
   page numbers. No migration.
 - **Photo categories (D-154):** PR #147 (`eeccd2b`; merge `1e555f1`) merged, deployed and checked live 2026-12-26: All
@@ -63,8 +66,9 @@ Updated 2026-12-26. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   local document pages fail with "column documents.version does not exist". Run `pnpm migrate` locally after checking the
   local `.env` storage settings point at the development bucket (the migrations upload files).
 - The consultation paper PDF still prints the old dates (comments 7 December, hearing 16 December are correct).
-- Contact form email: Microsoft 365 chosen (2026-12-17). Slice 3 needs a sending mailbox and whether SMTP AUTH can be
-  enabled for it (Microsoft is retiring basic SMTP authentication); DKIM to switch on (RUNBOOK 9.4).
+- Contact form email: the sending mailbox and app registration (RUNBOOK 9.5). DKIM records are published (checked
+  2026-12-27); confirm signing is on with a test email to Gmail (RUNBOOK 9.4).
+- `.env.example` needs the four `GRAPH_*`/`EMAIL_FROM` lines (owner to add).
 - OGSERC to confirm: the slide 2 and 3 headlines, the contact page introduction and department descriptions, the weekend
   closure, and the sitemap wording change (D-061) at sign-off.
 
@@ -73,7 +77,7 @@ Updated 2026-12-26. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   `IMAGE_PROCESSING=off` from the VPS `.env`, redeploy, and follow D-056's undo list (RUNBOOK Section 11).
 - PDF size limit (25 MB ceiling until then); audit-log IP retention (NFR-SEC-19); homepage review; real content.
 - Photo licences; permission for the Ogun State crest; confirmation that OGSERC owns the logo; legal advice on
-  hosting personal data outside Nigeria, before Phase 2. Microsoft 365 DKIM for the domain is not set up (step 13).
+  hosting personal data outside Nigeria, before Phase 2.
 
 ## Notes
 - Never compare an error's `name` or class (CLAUDE.md, D-051). The login reply is decided by endpoint and status (D-052).

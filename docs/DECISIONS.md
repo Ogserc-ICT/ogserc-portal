@@ -2890,3 +2890,28 @@ scroll. Videos stay at 20 a page.
 
 **Tested:** `tests/unit/photo-pages.spec.ts` and `tests/e2e-db/content-collections.spec.ts` (46 photos: three pages, five on
 a phone, a phone's link on a wide screen, no JavaScript, axe).
+
+## D-156 The contact form sends through Microsoft Graph (2026-12-27)
+
+**Decision (Step 13 slice 3; owner, 2026-12-27):** messages from the contact form go to the contact email in Site settings
+(FR-CNT-02) through Microsoft Graph, from one dedicated mailbox in OGSERC's Microsoft 365. This replaces the plan's SMTP
+route and its library (`@payloadcms/email-nodemailer`), and completes D-059.
+
+**Why Graph, not SMTP:** Microsoft turns password-based SMTP sending off by default for existing customers in January 2027
+and will remove it later. Graph uses the site's own key, which Exchange limits to the one mailbox (RUNBOOK 9.5), and needs
+only two HTTPS requests, so no new dependency and no outbound mail port on the VPS.
+- **Settings:** `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`, `EMAIL_FROM`. Without all four the form keeps
+  its email link. Half set is a startup warning, not a refusal: a mistake there should not take the site down.
+- **The email** is plain text, with *Reply* addressed to the visitor and a line saying the details are unchecked. No copy is
+  kept in the sending mailbox, so personal data is held once.
+- **Limits** (deferred in D-059): 10 messages an hour from one address (mobile networks share addresses, so not lower) and
+  100 an hour in all, counted in `rate_limits` (D-081). If the limits can't be read, nothing is sent.
+- **When sending fails** the visitor keeps the message and gets the email link. The log has the step and Microsoft's code
+  only, never the message, addresses or key.
+- **Still off:** Payload's own email, including password resets (D-085).
+- **Portability:** the provider is one small file (`src/lib/email/graph.ts`).
+
+**Cost:** the key expires and must be renewed (RUNBOOK 9.5).
+
+**Tested:** `tests/unit/contact-email.spec.ts`; `tests/e2e-db/contact-email.spec.ts` (the real form and limits against a
+stand-in for Microsoft; `GRAPH_TEST_ORIGIN` accepts only http on localhost). Not yet tested against Microsoft itself.

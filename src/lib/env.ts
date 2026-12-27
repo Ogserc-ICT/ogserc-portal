@@ -1,6 +1,7 @@
 // Startup checks for server configuration. Pure, so the rules can be unit tested; messages name
 // the variable but never include its value.
 
+import { graphSettings, graphTestOrigin } from './email/graph-settings'
 import { s3Settings } from './uploads/s3-settings'
 
 export type EnvCheck = { errors: string[]; warnings: string[] }
@@ -89,6 +90,16 @@ export function checkServerEnv(env: Env): EnvCheck {
     errors.push(`JOBS_RUN_SECRET must be at least ${MIN_JOBS_SECRET_LENGTH} characters.`)
   } else if (!jobsSecret && production && !isBuildPhase(env)) {
     warnings.push('JOBS_RUN_SECRET is not set: scheduled publishing will not run (D-090).')
+  }
+
+  // Contact form email (D-156). Half set is a warning, not an error: the form falls back to its
+  // email link, and a mistake there should not take the whole site down.
+  const graph = graphSettings(env)
+  if (graph && 'missing' in graph) {
+    warnings.push(`Contact form email is half configured, so the form sends nothing: set ${graph.missing.join(', ')} too.`)
+  }
+  if (!graphTestOrigin(env).valid) {
+    errors.push('GRAPH_TEST_ORIGIN is for tests and must be http on localhost. Leave it unset on servers.')
   }
 
   if (env.PASSWORD_BREACH_CHECK === 'off' && production && !isBuildPhase(env)) {

@@ -18,7 +18,9 @@ Every setting comes from environment variables. The full list, with explanations
 | `MEDIA_DIR` | No | Local folder for uploads when the `S3_*` settings are not set (development, tests). Default `media`; document files go in `document-files`, or in `document-files/` inside `MEDIA_DIR`. |
 | `S3_*` | Yes in production | S3-compatible file storage for uploads (D-086): images, and document files under the `document-files/` prefix. |
 | `JOBS_RUN_SECRET` | Yes on the VPS | Key that `deploy/run-jobs.sh` sends to carry out scheduled publishing (D-090). At least 32 characters (`openssl rand -hex 32`). Without it nothing scheduled is published; the server warns at startup in production. |
-| `SMTP_*`, `EMAIL_FROM`, `CONTACT_FORM_TO` | Not used | The site sends no email (D-085); the contact form uses a `mailto:` link (D-059). |
+| `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`, `EMAIL_FROM` | For contact form email | Sending through Microsoft Graph from the mailbox in `EMAIL_FROM` (D-156, Section 9.5). All four or none: without them the form offers an email link, and the server warns at startup if only some are set. Messages go to the contact email in Site settings. |
+| `GRAPH_TEST_ORIGIN` | Tests only | Sends to a stand-in on this machine instead of Microsoft. The server refuses to start if it is not `http` on localhost. |
+| `SMTP_*`, `CONTACT_FORM_TO` | Not used | Replaced by the settings above (D-156). |
 | `TURNSTILE_*` | Not used | The owner chose invisible spam checks for the contact form (a trap field and a signed, timed token) instead of Cloudflare Turnstile (D-059). |
 | `MEDIA_STORAGE` | CI only | `local` lets a production build keep uploads on its own disk; only CI sets it. A real server refuses to start without the `S3_*` settings (D-086). |
 | `IMAGE_PROCESSING` | VPS only, for now | `off` while the VPS's CPU cannot run sharp (D-056): images are served unoptimised. Needed at build time. Remove at the planned upgrade (Section 10). |
@@ -225,7 +227,7 @@ Every staff account signs in with a password **and** a 6-digit code from an auth
 
 ### 4.3 Forgotten passwords
 
-The site sends no email (D-085), so "Forgot password?" in the admin panel answers: *Password resets by email are switched off. Ask an administrator to set a new password for you.*
+The admin panel sends no email (D-085), so "Forgot password?" in the admin panel answers: *Password resets by email are switched off. Ask an administrator to set a new password for you.*
 
 1. **An administrator** opens the person's account in the admin panel, sets a new temporary password (at least 12 characters; the usual password rules apply), and saves. This signs the person out everywhere.
 2. **Tell them the temporary password in person or by phone,** never by email or chat.
@@ -710,7 +712,7 @@ Required by SRS Section 2.2 and NFR-HOST-01. The accounts behind the site may be
 | DNS / CDN / WAF | DNS records: the site's A records point at the VPS, mail at Microsoft 365. No CDN or WAF yet (decide after launch, Section 9.4); Turnstile not used (D-059) | `<DNS provider>` | `<account>` | `<name>`, `<name>` | `<password manager / vault>` | Active |
 | File storage | Uploaded images and documents (D-086) | Backblaze B2 (EU Central), same account as backups | `<shared OGSERC IT mailbox>`, bucket `<name>`, key `ogserc-vps-site-files` (that bucket only, Read and Write) | `<name>`, `<name>` | `<password manager / vault>` | Active |
 | Backup storage | Encrypted off-server backup copies (D-080) | Backblaze B2 (EU Central) | `<shared OGSERC IT mailbox>`, bucket `ogserc-backups-k7qm`, key `ogserc-vps-backup` (that bucket only, Read and Write) | `<name>`, `<name>` | `<password manager / vault>`, with `OFFSITE_PASSWORD` | Active since 2026-11-19; restore test passed 2026-11-19, next due 2027-02 |
-| Email sending | Contact form messages to OGSERC's inbox (Step 13 slice 3; Microsoft 365 chosen by the owner, 2026-12-17) | Microsoft 365 | `<sending mailbox>` | `<name>`, `<name>` | `<password manager / vault>` | Planned; until then the site sends no email (D-085) |
+| Email sending | Contact form messages to OGSERC's inbox (Step 13 slice 3; Microsoft 365 chosen by the owner, 2026-12-17) | Microsoft 365 (Graph, D-156) | `<sending mailbox>`; key expires `<date>` | `<name>`, `<name>` | `<password manager / vault>` | Built; on once Section 9.5 is done |
 | Receiving mailbox | OGSERC inbox for contact form messages | `<provider>` | `<OGSERC mailbox address>` | `<name>` | Held by OGSERC | Step 5 |
 | Uptime monitoring | Alerts on downtime | UptimeRobot (free plan) | `<shared OGSERC IT mailbox>` | `<name>`, `<name>` | `<password manager / vault>` | Active |
 | Search engine consoles | Indexing reports, sitemap, search words (D-078) | Google Search Console, Bing Webmaster Tools | `<account>` | `<name>`, `<name>` | `<password manager / vault>` | Active |
@@ -751,10 +753,10 @@ Required by SRS Section 2.2 and NFR-HOST-01. The accounts behind the site may be
 - Move: create a bucket and key at the new S3-compatible provider, run `./deploy/offsite-backup.sh init` with the new `OFFSITE_REPOSITORY` and keys, and keep the old account until the new one holds 3 months of copies.
 
 **Email sending**
-- Microsoft 365, from Step 13 slice 3 (owner, 2026-12-17); until then the site sends no email (D-085). Record the sending mailbox here, and keep the domain's SPF, DKIM and DMARC records current (NFR-SEC-15, Section 9.4).
+- Microsoft 365 through Microsoft Graph (D-156). Set-up, key renewal and faults: Section 9.5. To move to another provider, replace `src/lib/email/graph.ts`. Record the sending mailbox in the register, and keep the domain's SPF, DKIM and DMARC records current (NFR-SEC-15, Section 9.4).
 
 **Receiving mailbox**
-- Held by OGSERC on Microsoft 365. The contact form's `mailto:` link names it (D-059); to change it, edit the address in the site's content and check the link opens a message to the new address.
+- Held by OGSERC on Microsoft 365. The contact form sends to the contact email in Site settings, and its `mailto:` link names it (D-059, D-156); to change it, edit it there and send a test message.
 
 **Error and uptime monitoring / Analytics / Disk and backup alerts**
 - Recover: through another account member, or the provider's recovery process.
@@ -773,8 +775,44 @@ Check once before launch, then every three months with the rest of Section 9. Ti
 - [ ] **Registrar lock** on the domain, and two-factor sign-in on the registrar account (NFR-SEC-14).
 - [ ] **Two-factor sign-in** on Truehost's client area, Backblaze, GitHub, UptimeRobot, Healthchecks.io and the DNS provider, with recovery codes in the password manager (Section 9.1).
 - [ ] **DNSSEC** on at the registrar if it offers it for the domain; if not, write "not offered" and the date.
-- [ ] **Email authentication** (NFR-SEC-15): SPF (`v=spf1 include:spf.protection.outlook.com -all`) and DMARC (`p=quarantine`) are published (checked 2026-12-17). **DKIM is not set up yet:** in Microsoft 365 Defender, *Email authentication settings*, *DKIM*, add the two `selector1` and `selector2` CNAME records it shows at the DNS provider, then turn DKIM signing on (Step 13 slice 3).
+- [ ] **Email authentication** (NFR-SEC-15): SPF (`v=spf1 include:spf.protection.outlook.com -all`) and DMARC (`p=quarantine`) are published (checked 2026-12-17). The two DKIM records (`selector1._domainkey`, `selector2._domainkey`) are published (checked 2026-12-27). Still to confirm: signing is on in Microsoft 365 Defender (*Email authentication settings*, *DKIM*), and a test email to Gmail shows `DKIM: 'PASS' with domain ogserc.org.ng` under *Show original*.
 - [ ] **CDN or WAF** in front of the site (NFR-SEC-14, for example Cloudflare's free plan): decided `<yes or no, date>`. It changes DNS and HTTPS, so not in the launch week.
+
+### 9.5 Contact form email through Microsoft 365 (D-156)
+
+**Set-up (a Microsoft 365 administrator, once)**
+
+1. **Sending mailbox:** in the Microsoft 365 admin center, create a shared mailbox, for example `website@ogserc.org.ng`.
+2. **App registration:** in the Microsoft Entra admin center (`https://entra.microsoft.com`), *App registrations*, *New registration*. Name `OGSERC website contact form`, this organisation only, no redirect address. Note the *Directory (tenant) ID* and *Application (client) ID*.
+3. **Key:** in that app, *Certificates & secrets*, *New client secret*. Choose an expiry, copy the **Value** (shown once) into the password manager, and put a reminder in two people's calendars a month before it expires.
+4. **Do not add the `Mail.Send` permission in Entra.** It would let the site send as every mailbox. Step 5 allows one mailbox only.
+5. **Allow the one mailbox:** in *Enterprise applications*, open the same app and copy its **Object ID** (not the one under *App registrations*, which is different). Then in PowerShell with the Exchange Online module:
+
+```powershell
+Connect-ExchangeOnline
+New-ServicePrincipal -AppId <application-id> -ObjectId <object-id> -DisplayName "OGSERC website contact form"
+New-ManagementScope -Name "Website mailbox only" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'website@ogserc.org.ng'"
+New-ManagementRoleAssignment -Name "Website contact form send" -App <object-id> -Role "Application Mail.Send" -CustomResourceScope "Website mailbox only"
+Test-ServicePrincipalAuthorization -Identity <object-id> -Resource website@ogserc.org.ng
+Test-ServicePrincipalAuthorization -Identity <object-id> -Resource info@ogserc.org.ng
+```
+
+   The first test must show `InScope` **True** and the second **False**. Microsoft can take up to 2 hours to apply it.
+
+**On the server:** add the four settings to `.env` (Section 1), redeploy (Section 5), then send a test message from `/contact` and check that it arrives in the inbox and that *Reply* is addressed to the visitor.
+
+**Renewing the key:** create a second client secret, replace `GRAPH_CLIENT_SECRET` in `.env`, redeploy, send a test message, then delete the old secret in Entra.
+
+**If messages stop:** visitors see "your message could not be sent" with an email link, so nothing is lost. The app's log has a `[contact-email]` line with the step and Microsoft's code, never the message:
+
+| Log line says | Meaning |
+|---|---|
+| `sign-in answered 401 (7000222)` | The key has expired: renew it. |
+| `sign-in answered 401 (7000215)` | The key is wrong (often the secret's ID was copied instead of its Value). |
+| `sendMail answered 403` | The app may not send from `EMAIL_FROM`: check step 5, or wait for Microsoft to apply it. |
+| `sendMail answered 404` | `EMAIL_FROM` is not a mailbox. |
+| `could not be reached` | The server has no outbound HTTPS to `login.microsoftonline.com` or `graph.microsoft.com`, or Microsoft is down. |
+| `the hourly limit for the whole site was reached` | More than 100 messages in an hour: probably spam. |
 
 ## 10. Planned upgrades
 
@@ -817,7 +855,7 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 - [x] Contact section map added, loading from Google only on request (D-058). The Content Security Policy allows `frame-src https://www.google.com` (D-149).
 - [x] `src/lib/documents/catalogue.ts` deleted: the four documents are in the Documents collection, their PDFs in object storage, and `public/documents/` gone; the old addresses redirect (step 6 slice 1, D-102).
 - [x] `src/lib/forms/registration.ts` deleted: the registration forms in the Documents collection, the guide in Pages, and `public/forms/` gone; the old addresses redirect (step 6 slice 2, D-103).
-- [ ] The contact form sends email, with rate limiting, a configurable inbox and SPF/DKIM/DMARC; until then it offers a `mailto:` link (D-059).
+- [ ] The contact form sends email (D-156): built with rate limits and the inbox from Site settings; needs Section 9.5 done and a test message received. Until then it offers a `mailto:` link (D-059).
 - [x] `src/app/(frontend)/design-system/` (the review page) deleted (D-031; Step 13 slice 1, D-151).
 - [x] No menu entry in `src/lib/navigation.ts` still has `ready: false`, and `/being-prepared` is removed or unused (D-027): Whistleblowing, Petitions and Hearings & Dispute Resolution are Pages-backed information pages, homepage slides 2 and 3 lead to their pages, and `/being-prepared` stays only as an unlinked fallback; a unit test keeps every menu link ready (D-151).
 - [ ] The Whistleblowing, Petitions and Hearings & Dispute Resolution text supplied by OGSERC and published in Pages (D-151); until then each says "This section is being prepared".

@@ -189,6 +189,15 @@ export function ContactForm({ token, inbox, enquiryTypes }: ContactFormProps) {
   )
 }
 
+/** Why the message was not sent, in the visitor's terms. */
+function notSentReason({ status, retryMinutes = 1 }: ContactFormState): string {
+  if (status === 'failed') return 'Sorry, your message could not be sent.'
+  if (status === 'limited') {
+    return `Too many messages have been sent from your connection. Try again in ${retryMinutes} minute${retryMinutes === 1 ? '' : 's'}.`
+  }
+  return 'Sorry, the online form cannot send messages yet.'
+}
+
 type NoticeProps = {
   state: ContactFormState
   inbox: string
@@ -237,7 +246,7 @@ function Notice({ state, inbox, noticeRef }: NoticeProps) {
     )
   }
 
-  if (state.status === 'unavailable') {
+  if (state.status === 'unavailable' || state.status === 'failed' || state.status === 'limited') {
     return (
       <div
         ref={noticeRef}
@@ -246,10 +255,10 @@ function Notice({ state, inbox, noticeRef }: NoticeProps) {
         className={`${box} border-gold-500 bg-surface-raised`}
       >
         <p className="font-semibold text-heading">
-          Sorry, the online form cannot send messages yet.
+          {notSentReason(state)}
         </p>
         <p className="mt-2">
-          Please email your message to{' '}
+          {state.status === 'limited' ? 'If it cannot wait, email' : 'Please email'} your message to{' '}
           <a href={`mailto:${inbox}`} className="text-accent underline underline-offset-4">
             {inbox}
           </a>

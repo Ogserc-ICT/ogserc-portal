@@ -22,6 +22,8 @@ process.env.E2E_SERVER_MODE = serverMode
 const testDatabase = assertWipeableTestDatabase(process.env)
 const port = Number(process.env.E2E_DB_PORT ?? 3100)
 const baseURL = `http://localhost:${port}`
+// Where tests/e2e-db/contact-email.spec.ts stands in for Microsoft (D-156); workers inherit it.
+const graphOrigin = (process.env.E2E_GRAPH_ORIGIN ??= 'http://127.0.0.1:3190')
 
 if (!process.env.E2E_DB_IDENTITY_FILE) {
   console.log(`[e2e-db] Test database: ${describeDatabase(testDatabase)}`)
@@ -67,6 +69,7 @@ export default defineConfig({
     { name: 'energy-caps', testMatch: 'energy-caps.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'forms-cms', testMatch: 'forms-cms.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'content-collections', testMatch: 'content-collections.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
+    { name: 'contact-email', testMatch: 'contact-email.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     { name: 'search-index', testMatch: 'search-index.spec.ts', dependencies: ['first-user'], use: { ...devices['Desktop Chrome'] } },
     {
       name: 'document-files',
@@ -129,6 +132,12 @@ export default defineConfig({
       // Each sign-in helper sends its own made-up address here, so tests do not share one
       // sign-in limit; the rate-limit tests send a fixed one (D-081).
       CLIENT_IP_HEADER: 'X-Forwarded-For',
+      // Contact form email goes to a stand-in on this machine, never to Microsoft (D-156).
+      GRAPH_TEST_ORIGIN: graphOrigin,
+      GRAPH_TENANT_ID: 'test-tenant',
+      GRAPH_CLIENT_ID: 'test-client',
+      GRAPH_CLIENT_SECRET: 'made-up-for-tests',
+      EMAIL_FROM: 'website@example.org',
       // Local dev server only: build into .next-e2e (next.config.ts). CI uses the production build.
       ...(isCI ? {} : { E2E_TEST_SERVER: 'true' }),
     },

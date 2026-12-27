@@ -45,6 +45,12 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY in .env}
       # Key for the job runner that carries out scheduled publishing, sent by deploy/run-jobs.sh (D-090).
       JOBS_RUN_SECRET: ${JOBS_RUN_SECRET:?Set JOBS_RUN_SECRET in .env}
+      # Contact form email through Microsoft Graph (D-156, RUNBOOK 9.5). Without them the form
+      # offers an email link instead.
+      GRAPH_TENANT_ID: ${GRAPH_TENANT_ID:-}
+      GRAPH_CLIENT_ID: ${GRAPH_CLIENT_ID:-}
+      GRAPH_CLIENT_SECRET: ${GRAPH_CLIENT_SECRET:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
     depends_on:
       db:
         condition: service_healthy

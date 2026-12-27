@@ -1,14 +1,44 @@
 'use server'
 
+import { headers } from 'next/headers'
+import type { PayloadRequest } from 'payload'
+
+import { clientAddress, postgresStore, rateKey, RULES } from '@/lib/auth/rate-limit'
+import { cms, contactDetails } from '@/lib/cms/content'
+import { deliverEnquiry, type Delivery } from '@/lib/contact/deliver'
 import {
   HONEYPOT_FIELD,
   emptyEnquiry,
   readEnquiry,
   validateEnquiry,
   type ContactFormState,
+  type EnquiryValues,
 } from '@/lib/contact/enquiry'
 import { checkFormToken, issueFormToken } from '@/lib/contact/form-token'
 import { enquiryTypes } from '@/lib/contact/enquiry-types'
+import { sendGraphMail } from '@/lib/email/graph'
+import { graphSettings } from '@/lib/email/graph-settings'
+
+/** Sends to the inbox in Site settings, through Microsoft Graph once it is set up (D-156). */
+async function deliver(values: EnquiryValues): Promise<Delivery> {
+  const settings = graphSettings(process.env)
+  if (!settings || 'missing' in settings) return { status: 'unavailable' }
+  try {
+    const payload = await cms()
+    const store = postgresStore({ payload } as PayloadRequest)
+    return await deliverEnquiry(values, {
+      send: (email) => sendGraphMail(settings, email),
+      inbox: (await contactDetails()).email,
+      address: clientAddress(await headers()),
+      hit: (rule, value) => store.hit(rateKey(rule, value, payload.secret), RULES[rule].windowSeconds),
+      log: (line) => console.error(line),
+    })
+  } catch {
+    // The database is unreachable. The visitor keeps their message and gets the email link.
+    console.error('[contact-email] A message was not sent: the site settings could not be read.')
+    return { status: 'failed' }
+  }
+}
 
 /**
  * Contact form submission (FR-CNT-02, D-059). Everything is checked here on the server; the
@@ -40,7 +70,11 @@ export async function submitEnquiry(
     return { status: 'resend', values, errors: {}, token: nextToken, submission }
   }
 
-  // Sending email is not set up yet (owner's choice, D-059): the form offers the visitor an
-  // email link carrying their message instead. The sending slice adds rate limiting with it.
-  return { status: 'unavailable', values, errors: {}, token, submission }
+  const delivery = await deliver(values)
+  if (delivery.status === 'sent') {
+    return { status: 'sent', values: emptyEnquiry(), errors: {}, token, submission }
+  }
+  // Not sent: the form keeps the message and offers an email link carrying it.
+  const retryMinutes = delivery.status === 'limited' ? delivery.minutes : undefined
+  return { status: delivery.status, values, errors: {}, token, submission, retryMinutes }
 }

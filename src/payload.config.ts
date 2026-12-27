@@ -103,7 +103,7 @@ export const portalConfig = async ({
       // The search index's rebuild (D-120) and reading older PDFs' text (D-122), queued by migrations.
       tasks: [rebuildSearchIndexTask, extractFileTextTask],
     },
-    // The site sends no email (D-085); this also keeps Payload from writing emails to the log.
+    // Payload sends no email (D-085; the contact form sends its own, D-156); this also keeps Payload from writing emails to the log.
     email: noSendEmail,
     secret: requireEnv('PAYLOAD_SECRET'),
     typescript: {
