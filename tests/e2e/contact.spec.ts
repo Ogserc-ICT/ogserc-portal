@@ -3,8 +3,9 @@ import { axe } from './support/axe'
 
 import { checkFormToken, issueFormToken } from '@/lib/contact/form-token'
 
-// SRS 6.12 / D-059: contact page and enquiry form. Email sending is not set up yet, so a valid
-// message ends with the "email us instead" notice.
+// SRS 6.12 / D-059: contact page and enquiry form. This server has no email
+// settings, so a valid message ends with the "email us instead" notice; sending itself is tested in
+// tests/e2e-db/contact-email.spec.ts (D-156).
 
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 

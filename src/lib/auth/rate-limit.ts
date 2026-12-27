@@ -29,6 +29,10 @@ export const RULES = {
   totpUsed: { limit: 1, windowSeconds: 90 },
   /** Content Security Policy reports logged from one address; more are accepted but not logged (D-149). */
   cspReportIp: { limit: 30, windowSeconds: 10 * 60 },
+  /** Contact form messages from one address (D-156). Mobile networks share addresses, so not lower. */
+  contactIp: { limit: 10, windowSeconds: 60 * 60 },
+  /** Contact form messages from everyone together, so a flood cannot fill OGSERC's inbox (D-156). */
+  contactAll: { limit: 100, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, Rule>
 
 export type RuleName = keyof typeof RULES

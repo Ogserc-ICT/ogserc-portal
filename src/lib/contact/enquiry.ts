@@ -97,7 +97,7 @@ export function mailtoFor(inbox: string, values: EnquiryValues): string {
   return `mailto:${inbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
 
-export type ContactFormStatus = 'idle' | 'invalid' | 'resend' | 'unavailable' | 'sent'
+export type ContactFormStatus = 'idle' | 'invalid' | 'resend' | 'unavailable' | 'failed' | 'limited' | 'sent'
 
 export type ContactFormState = {
   status: ContactFormStatus
@@ -107,4 +107,6 @@ export type ContactFormState = {
   token: string
   /** Counts submissions, so the form re-renders with the values just sent. */
   submission: number
+  /** With status "limited": minutes until the form accepts another message. */
+  retryMinutes?: number
 }

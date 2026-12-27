@@ -1,7 +1,7 @@
 # Step 13: Staging, launch checklist and handover
 
 **Status: approved by the owner 2026-12-17. Slice 1 done (D-151); slice 2 (staging) parked by the owner; slice 4 in
-progress (D-152); slice 3 next, through Microsoft 365. All decisions made.** Step 12 ends when the Content
+progress (D-152); slice 3 built (D-156), waiting for the Microsoft 365 set-up. All decisions made.** Step 12 ends when the Content
 Security Policy is enforced (~22 December, D-149); Step 13 can start before that, because slice 1 does not touch it.
 
 Requirements: CLAUDE.md build order step 13 (staging deploy, backup restore test, monitoring, spend limits, email
@@ -48,7 +48,8 @@ going straight to the live site after green CI, with a backup first when there i
 - One script starts it from the latest backup and one stops it. RUNBOOK Section 5 says which releases need it.
 - NFR-OPS-03 ("every change is tested there first") changes to match, recorded as a decision.
 
-**3. Contact form email** (D-059, D-085; decision 2)
+**3. Contact form email** (D-059, D-085; decision 2). *Built through Microsoft Graph instead of SMTP, with no new
+dependency (owner, 2026-12-27, D-156).*
 - Payload's own email adapter sending through the chosen route, the contact form delivering to a configurable inbox
   (Site settings), with the rate limit deferred in D-059 (per address, as for other forms) and the existing spam traps.
 - Needs one new dependency (`@payloadcms/email-nodemailer`, Payload's official adapter); I will justify it in the PR.
