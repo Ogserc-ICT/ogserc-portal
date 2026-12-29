@@ -22,6 +22,8 @@ export type Download = {
   href: string
   /** The file's name as uploaded, for example "Tender-ITB-2026-01.pdf". */
   name: string
+  /** "PDF", "Word", "Excel" or "file". */
+  kind: string
   /** "PDF, 406 KB". */
   summary: string
 }
@@ -31,10 +33,12 @@ export function downloadOf(value: unknown): Download | undefined {
   const file = asFile(value)
   const href = documentFilePath(file?.url)
   if (!file || !href) return undefined
+  const kind = FILE_KINDS[file.mimeType ?? '']
   return {
     href,
     name: file.filename ?? '',
-    summary: `${FILE_KINDS[file.mimeType ?? ''] ?? 'File'}, ${sizeOf(file.filesize ?? 0)}`,
+    kind: kind ?? 'file',
+    summary: `${kind ?? 'File'}, ${sizeOf(file.filesize ?? 0)}`,
   }
 }
 

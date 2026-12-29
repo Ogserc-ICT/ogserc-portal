@@ -2915,3 +2915,17 @@ only two HTTPS requests, so no new dependency and no outbound mail port on the V
 
 **Tested:** `tests/unit/contact-email.spec.ts`; `tests/e2e-db/contact-email.spec.ts` (the real form and limits against a
 stand-in for Microsoft; `GRAPH_TEST_ORIGIN` accepts only http on localhost). Not yet tested against Microsoft itself.
+
+## D-157 Notices and news stories show their attached files; a notice's PDF is open on its page (2026-12-29)
+
+**Problem:** staff could attach files to notices and news stories, but the pages never showed them. On phones a notice's
+details also came after its whole text.
+
+**Decision (owner, 2026-12-29):**
+- Each attached PDF has **View** and **Download** buttons in the details panel; Word and Excel files only download.
+- On a notice's page the first attached PDF is open above the text, because the signed copy carries the signature. It uses
+  the documents' preview (D-060), so from 1024px only: most phone browsers cannot show a PDF inside a page.
+- Below 1280px the notice's details come before its text, and its Questions panel after it. The page's order is the same
+  for screen readers and the keyboard.
+
+**Tested:** `tests/e2e-db/content-collections.spec.ts` (wide screen, 360px, news, axe).

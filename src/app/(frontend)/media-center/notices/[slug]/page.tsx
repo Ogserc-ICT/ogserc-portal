@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+import { FileDownloads, FilePreviews } from '@/components/content/FileDownloads'
 import { RichText } from '@/components/content/RichText'
 import { PageBand } from '@/components/layout/PageBand'
 import { SectionBody } from '@/components/layout/SectionBody'
@@ -15,6 +16,7 @@ import { buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
 import { altOf, categoryLabel, findNotice, imageOf } from '@/lib/cms/content'
+import { downloadsOf } from '@/lib/cms/files'
 import { formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
 import { safeHref } from '@/lib/safe-href'
@@ -59,7 +61,9 @@ const day = (value: string | null | undefined) => (value ? value.slice(0, 10) : 
 
 /**
  * An announcement's own page (FR-NEWS-03, D-065, D-096): the notice as issued, its payment details
- * if any, then who signed it; beside it the notice's details, its links and where questions go.
+ * if any, then who signed it; beside it the notice's details with its downloads and links, and where
+ * questions go. An attached PDF is open above the text on wide screens; on narrower ones the details
+ * come first, with buttons to view and download it (D-157).
  */
 export default async function NoticePage({ params }: Props) {
   const notice = await load(params)
@@ -76,6 +80,7 @@ export default async function NoticePage({ params }: Props) {
   const enquiries = notice.enquiries
   const signOff = notice.signOff
   const meeting = notice.meeting
+  const files = downloadsOf(notice.attachments)
   const flyers = (notice.flyers ?? []).flatMap((value) => {
     const src = imageOf(value)
     return src ? [{ src, alt: altOf(value) }] : []
@@ -117,60 +122,8 @@ export default async function NoticePage({ params }: Props) {
       </PageBand>
 
       <SectionBody nav={<MediaCenterNav currentPath={routes.notices.path} />}>
-        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
-          <article
-            aria-labelledby="notice-title"
-            className="min-w-0 space-y-10 rounded-3xl rounded-br-md border border-edge bg-surface p-5 text-lg leading-relaxed sm:p-8"
-          >
-            {meeting?.date ? <MeetingDetails meeting={{ ...meeting, date: meeting.date }} /> : null}
-
-            <RichText data={notice.body} className="space-y-4" />
-
-            {flyers.length > 0 ? (
-              <section aria-labelledby="flyers" className="space-y-4">
-                <h2 id="flyers" className="text-xl font-bold text-heading sm:text-2xl">
-                  {flyers.length === 1 ? 'Flyer' : 'Flyers'}
-                </h2>
-                <ul className="grid gap-6 sm:grid-cols-2">
-                  {flyers.map((flyer) => (
-                    <li key={flyer.src.src}>
-                      <a href={flyer.src.src} className="group block rounded-md focus-visible:outline-offset-4">
-                        <Image
-                          src={flyer.src}
-                          alt={flyer.alt}
-                          sizes="(min-width: 80rem) 26rem, (min-width: 40rem) 45vw, 100vw"
-                          className="h-auto w-full rounded-md border border-edge"
-                        />
-                        <span className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent underline underline-offset-4 group-hover:no-underline">
-                          <Icon name="arrowRight" className="size-4" />
-                          Open full size
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            {accounts.length > 0 ? (
-              <section aria-labelledby="payment" className="space-y-4">
-                <h2 id="payment" className="text-xl font-bold text-heading sm:text-2xl">
-                  Payment details
-                </h2>
-                {notice.payment?.intro ? <p>{notice.payment.intro}</p> : null}
-                <BankAccounts accounts={accounts} />
-              </section>
-            ) : null}
-
-            {signOff?.closing || signOff?.signatories ? (
-              <footer className="space-y-2 border-t border-divider pt-6">
-                {signOff.closing ? <p>{signOff.closing}</p> : null}
-                {signOff.signatories ? <p className="font-semibold text-heading">{signOff.signatories}</p> : null}
-              </footer>
-            ) : null}
-          </article>
-
-          <aside aria-label="About this notice" className="min-w-0 space-y-6">
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem] xl:grid-rows-[auto_1fr]">
+          <aside aria-label="About this notice" className="min-w-0 xl:col-start-2">
             <Panel id="notice-details" title="Notice details">
               <dl className="space-y-3 text-sm">
                 <DetailRow label="Type">
@@ -181,6 +134,7 @@ export default async function NoticePage({ params }: Props) {
                 </DetailRow>
                 {underRef ? <DetailRow label={(underLabel ?? '').replace(/\s*No\.?$/, '') || 'Under'}>{underRef}</DetailRow> : null}
               </dl>
+              <FileDownloads files={files} />
               {links.map((link, n) => (
                 <Link
                   key={link.id ?? link.href}
@@ -192,7 +146,65 @@ export default async function NoticePage({ params }: Props) {
                 </Link>
               ))}
             </Panel>
-            {enquiries?.note || enquiries?.email ? (
+          </aside>
+
+          <div className="min-w-0 space-y-8 xl:col-start-1 xl:row-span-2 xl:row-start-1">
+            <FilePreviews files={files} />
+            <article
+              aria-labelledby="notice-title"
+              className="min-w-0 space-y-10 rounded-3xl rounded-br-md border border-edge bg-surface p-5 text-lg leading-relaxed sm:p-8"
+            >
+              {meeting?.date ? <MeetingDetails meeting={{ ...meeting, date: meeting.date }} /> : null}
+
+              <RichText data={notice.body} className="space-y-4" />
+
+              {flyers.length > 0 ? (
+                <section aria-labelledby="flyers" className="space-y-4">
+                  <h2 id="flyers" className="text-xl font-bold text-heading sm:text-2xl">
+                    {flyers.length === 1 ? 'Flyer' : 'Flyers'}
+                  </h2>
+                  <ul className="grid gap-6 sm:grid-cols-2">
+                    {flyers.map((flyer) => (
+                      <li key={flyer.src.src}>
+                        <a href={flyer.src.src} className="group block rounded-md focus-visible:outline-offset-4">
+                          <Image
+                            src={flyer.src}
+                            alt={flyer.alt}
+                            sizes="(min-width: 80rem) 26rem, (min-width: 40rem) 45vw, 100vw"
+                            className="h-auto w-full rounded-md border border-edge"
+                          />
+                          <span className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent underline underline-offset-4 group-hover:no-underline">
+                            <Icon name="arrowRight" className="size-4" />
+                            Open full size
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
+              {accounts.length > 0 ? (
+                <section aria-labelledby="payment" className="space-y-4">
+                  <h2 id="payment" className="text-xl font-bold text-heading sm:text-2xl">
+                    Payment details
+                  </h2>
+                  {notice.payment?.intro ? <p>{notice.payment.intro}</p> : null}
+                  <BankAccounts accounts={accounts} />
+                </section>
+              ) : null}
+
+              {signOff?.closing || signOff?.signatories ? (
+                <footer className="space-y-2 border-t border-divider pt-6">
+                  {signOff.closing ? <p>{signOff.closing}</p> : null}
+                  {signOff.signatories ? <p className="font-semibold text-heading">{signOff.signatories}</p> : null}
+                </footer>
+              ) : null}
+            </article>
+          </div>
+
+          {enquiries?.note || enquiries?.email ? (
+            <aside aria-label="Questions about this notice" className="min-w-0 xl:col-start-2">
               <Panel id="notice-questions" title="Questions?">
                 {enquiries.note ? <p className="text-sm text-muted">{enquiries.note}</p> : null}
                 {enquiries.email ? (
@@ -205,8 +217,8 @@ export default async function NoticePage({ params }: Props) {
                   </a>
                 ) : null}
               </Panel>
-            ) : null}
-          </aside>
+            </aside>
+          ) : null}
         </div>
       </SectionBody>
     </>
