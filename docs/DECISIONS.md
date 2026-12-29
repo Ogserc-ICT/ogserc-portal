@@ -2929,3 +2929,18 @@ details also came after its whole text.
   for screen readers and the keyboard.
 
 **Tested:** `tests/e2e-db/content-collections.spec.ts` (wide screen, 360px, news, axe).
+
+## D-158 Homepage slides: "Show this slide longer" (2026-12-29)
+
+**Decision (owner, 2026-12-29):** an announcement can join the homepage slideshow and stay up longer than the other slides,
+instead of holding the homepage alone (D-112, still available).
+- **Site Settings > Homepage slides:** each slide has a tick box, **Show this slide longer**. A ticked slide shows for 15
+  seconds (`HERO_LONG_INTERVAL_MS`), the others for 6 (`HERO_INTERVAL_MS`). Put first with the three photo slides, it is up
+  for 15 of every 33 seconds. This replaces the single interval of D-130.
+- **How:** one timer per slide instead of a steady interval; the gold progress bar takes the slide's own time. Pause, hover,
+  focus and reduced motion are unchanged.
+- **Migration:** schema `20261124_103357_hero_slide_longer`, dated early by the D-103 rule, with the column added to the newest
+  snapshot (`20261226_142350_constraint_names.json`). No slide is ticked by it.
+
+**Tested:** `tests/e2e-db/hero-hold.spec.ts` (15 seconds, then 6, 6 and 15 again, and the bar's time);
+`tests/e2e/hero-carousel.spec.ts` still checks 6 seconds for unmarked slides.

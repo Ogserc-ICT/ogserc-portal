@@ -15,6 +15,11 @@ type Slide = HeroSlide & { image: StaticImageData }
 /** How long each slide shows before the next one fades in. Change it here only. */
 export const HERO_INTERVAL_MS = 6000
 
+/** How long a slide staff marked "Show this slide longer" shows, such as an announcement (D-158). */
+export const HERO_LONG_INTERVAL_MS = 15000
+
+const durationOf = (slide: Slide) => (slide.showLonger ? HERO_LONG_INTERVAL_MS : HERO_INTERVAL_MS)
+
 /**
  * Homepage hero carousel (FR-WEB-08, D-037, D-130, D-138), following the WAI-ARIA carousel pattern.
  *
@@ -29,13 +34,13 @@ export const HERO_INTERVAL_MS = 6000
  *   added after the page's load event.
  * - Autoplay is off for users who prefer reduced motion. It pauses while the pointer is over the
  *   carousel, and stops when keyboard focus enters it, until the user presses Play.
- * - An interval advances the slides; the gold bar is only a picture of it, restarted with it.
+ * - A timer for each slide advances them; the gold bar is only a picture of it, restarted with it.
  */
 export function HeroCarousel({ slides }: { slides: Slide[] }) {
   const [active, setActive] = useState(0)
   const [loadAll, setLoadAll] = useState(false)
   const [hovering, setHovering] = useState(false)
-  // Counts the visitor's choices in the strip, to restart the interval.
+  // Counts the visitor's choices in the strip, to restart the timer.
   const [chosen, setChosen] = useState(0)
   // null until the user presses Pause/Play (or focus enters); then their choice wins.
   const [userPaused, setUserPaused] = useState<boolean | null>(null)
@@ -56,16 +61,17 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
     return () => window.removeEventListener('load', load)
   }, [])
 
-  // A steady interval; choosing a slide (`chosen`) or leaving the hero starts it again, so the
-  // slide showing always gets a full interval, as its progress bar shows.
+  // One timer per slide; choosing a slide (`chosen`) or leaving the hero starts it again, so the
+  // slide showing always gets its full time, as its progress bar shows.
+  const duration = durationOf(slides[active])
   useEffect(() => {
     if (!running) return
-    const id = setInterval(() => {
+    const id = setTimeout(() => {
       setLoadAll(true)
       setActive((i) => (i + 1) % slides.length)
-    }, HERO_INTERVAL_MS)
-    return () => clearInterval(id)
-  }, [running, chosen, slides.length])
+    }, duration)
+    return () => clearTimeout(id)
+  }, [running, active, chosen, duration, slides.length])
 
   // Keyboard focus entering the carousel stops rotation (except on the Pause/Play button itself).
   const onFocus = (event: FocusEvent<HTMLElement>) => {
@@ -229,7 +235,7 @@ function SlideStrip({ slides, active, hydrated, running, playing, onShow, onTogg
                   // Keyed by slide and state, so the bar starts again whenever the timer does.
                   key={`${active}-${running}`}
                   className={`hero-progress absolute top-0 left-6 h-[3px] w-[calc(100%-3rem)] max-w-56 rounded-full bg-gold-400 lg:left-8 ${running ? 'is-running' : ''}`}
-                  style={{ animationDuration: `${HERO_INTERVAL_MS}ms` }}
+                  style={{ animationDuration: `${durationOf(slide)}ms` }}
                 />
               ) : null}
               <span aria-hidden="true" className="text-[0.8125rem] font-bold tracking-[0.06em] text-accent">

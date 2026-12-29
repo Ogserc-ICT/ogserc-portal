@@ -58,6 +58,8 @@ export type HeroSlide = {
   /** The headline's last words, shown on their own line in the accent colour (D-138). */
   highlight?: string
   text?: string
+  /** Shows for longer than the others, such as an announcement (D-158). */
+  showLonger: boolean
   action: { label: string; context?: string; href: string }
   image?: ImageSource
 }
@@ -261,6 +263,7 @@ export async function heroSlides(): Promise<HeroSlide[]> {
     headline: slide.headline,
     highlight: highlightOf(slide.headline, slide.headlineHighlight),
     text: slide.text ?? undefined,
+    showLonger: slide.showLonger ?? false,
     action: {
       label: slide.actionLabel,
       context: slide.actionContext ?? undefined,
