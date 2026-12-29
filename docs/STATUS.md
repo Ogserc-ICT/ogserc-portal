@@ -1,8 +1,11 @@
 # Project status
 
-Updated 2026-12-27. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-29. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **Attached files on notices and news (D-157, branch `fix/notice-news-attachments`, 2026-12-29):** View and Download buttons, a
+  notice's PDF open on its page on wide screens, and its details before its text on phones. No migration. After the deploy,
+  staff attach the PDF to the enforcement notice and remove its manual "Download the notice (PDF)" link.
 - **Step 13 slice 3, contact form email (D-156, branch `feat/contact-form-email`, 2026-12-27):** built through Microsoft
   Graph with hourly limits; off until the four settings are on the server. No migration, no new dependency. Next: OGSERC's
   Microsoft 365 administrator does RUNBOOK 9.5, then the owner adds the settings, deploys and sends a test message.

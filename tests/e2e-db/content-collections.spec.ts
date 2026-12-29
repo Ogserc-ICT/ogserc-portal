@@ -866,3 +866,54 @@ test.describe('FAQs page (D-119)', () => {
     }
   })
 })
+
+test.describe('attached files on notices and news stories (D-157)', () => {
+  const create = async (slug: 'announcements' | 'news', extra: Record<string, unknown> = {}) => {
+    const response = await publisher.post(`/api/${slug}?depth=0`, {
+      data: { ...COLLECTIONS[slug]!(`[Test] ${slug} with a file ${unique()}`), attachments: [fileId], _status: 'published', ...extra },
+    })
+    expect(response.status(), await response.text()).toBe(201)
+    return ((await response.json()).doc as { slug: string }).slug
+  }
+
+  test('a notice shows its PDF open on a wide screen, with View and Download', async ({ page }) => {
+    await page.goto(`/media-center/notices/${await create('announcements')}`)
+    const preview = page.locator('iframe#attachment-preview-1')
+    await expect(preview).toBeVisible()
+    await expect(preview).toHaveAttribute('src', /^\/api\/document-files\/file\/.+\.pdf/)
+    const details = page.getByRole('region', { name: 'Notice details' })
+    const view = details.getByRole('link', { name: /^View PDF/ })
+    await expect(details.getByRole('link', { name: /^Download PDF/ })).toHaveAttribute('download', '')
+    const file = await visitor.get((await view.getAttribute('href'))!)
+    expect(file.status()).toBe(200)
+    expect(file.headers()['content-type']).toBe('application/pdf')
+    // An attachment disposition would download the file instead of showing it.
+    expect(file.headers()['content-disposition'] ?? '').not.toContain('attachment')
+    // Beside the text, not above it.
+    const box = (await details.boundingBox())!
+    const article = (await page.getByRole('article').boundingBox())!
+    expect(box.x).toBeGreaterThan(article.x + article.width - 1)
+    expect((await (await axe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([])
+  })
+
+  test('on a phone the notice details and their buttons come before the text', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    await page.goto(`/media-center/notices/${await create('announcements', { enquiries: { email: 'notices@example.com' } })}`)
+    const details = page.getByRole('region', { name: 'Notice details' })
+    await expect(details.getByRole('link', { name: /^View PDF/ })).toBeVisible()
+    await expect(page.locator('iframe')).toHaveCount(0)
+    const top = async (name: string) => (await page.getByRole('region', { name }).boundingBox())!.y
+    const text = (await page.getByRole('article').boundingBox())!.y
+    expect(await top('Notice details')).toBeLessThan(text)
+    expect(await top('Questions?')).toBeGreaterThan(text)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+    expect((await (await axe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([])
+  })
+
+  test('a news story offers its files too', async ({ page }) => {
+    await page.goto(`/media-center/news/${await create('news')}`)
+    const details = page.getByRole('region', { name: 'Story details' })
+    await expect(details.getByRole('link', { name: /^View PDF/ })).toBeVisible()
+    await expect(details.getByRole('link', { name: /^Download PDF/ })).toBeVisible()
+  })
+})

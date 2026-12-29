@@ -10,9 +10,11 @@ import { PhotoGallery } from '@/components/news/PhotoGallery'
 import { buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
+import { FileDownloads } from '@/components/content/FileDownloads'
 import { RichText } from '@/components/content/RichText'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { findStory, storyPhotos } from '@/lib/cms/content'
+import { downloadsOf } from '@/lib/cms/files'
 import { formatDate } from '@/lib/format-date'
 import { routes } from '@/lib/navigation'
 import { socialMetadata } from '@/lib/social'
@@ -132,6 +134,7 @@ export default async function NewsArticlePage({ params }: Props) {
                   <dd className="text-right font-semibold">{photos.length}</dd>
                 </div>
               </dl>
+              <FileDownloads files={downloadsOf(article.attachments)} />
               {gallery.length > 0 ? (
                 <a href="#photos" className={buttonClasses('outline', 'mt-6 w-full')}>
                   <Icon name="eye" className="size-4" />
