@@ -187,6 +187,16 @@ export const SiteSettings: GlobalConfig = {
                     { name: 'actionLink', label: 'Button link', type: 'text', required: true, validate: validateSiteLink },
                   ],
                 },
+                {
+                  name: 'showLonger',
+                  label: 'Show this slide longer',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  admin: {
+                    description:
+                      'Shows this slide for 15 seconds instead of 6, for example for an announcement. Put it first so visitors see it when the page opens.',
+                  },
+                },
               ],
             },
           ],

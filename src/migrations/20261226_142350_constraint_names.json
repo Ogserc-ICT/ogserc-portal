@@ -14765,6 +14765,13 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
+        },
+        "show_longer": {
+          "name": "show_longer",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         }
       },
       "indexes": {
@@ -15407,6 +15414,13 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
+        },
+        "show_longer": {
+          "name": "show_longer",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         },
         "_uuid": {
           "name": "_uuid",

@@ -2154,6 +2154,10 @@ export interface SiteSetting {
          */
         actionContext?: string | null;
         actionLink: string;
+        /**
+         * Shows this slide for 15 seconds instead of 6, for example for an announcement. Put it first so visitors see it when the page opens.
+         */
+        showLonger?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -2362,6 +2366,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         actionLabel?: T;
         actionContext?: T;
         actionLink?: T;
+        showLonger?: T;
         id?: T;
       };
   registrationNotice?:

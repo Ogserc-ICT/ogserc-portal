@@ -3,6 +3,9 @@
 Updated 2026-12-29. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **"Show this slide longer" (D-158, branch `feat/longer-hero-slide`, 2026-12-29):** a tick box on each homepage slide keeps
+  it up for 15 seconds instead of 6. Schema migration: back up first. Next: the owner supplies the announcement (headline,
+  sentence, link, image, end date) and it goes in as the first slide.
 - **Attached files on notices and news (D-157, branch `fix/notice-news-attachments`, 2026-12-29):** View and Download buttons, a
   notice's PDF open on its page on wide screens, and its details before its text on phones. No migration. After the deploy,
   staff attach the PDF to the enforcement notice and remove its manual "Download the notice (PDF)" link.
