@@ -118,6 +118,7 @@ Update 2026-12-01, an advisory published overnight:
 
 - **GHSA-ghv9-86vm-4v8m** (critical, `cross-spawn` command injection on Windows when spawning batch files), through ESLint, which accepts `^7.0.6`. It only affects development tools, not the site, but it fails the audit, so `cross-spawn` is forced to 7.1.2, a minor release in the same range. **Remove the override** when ESLint's lockfile resolution reaches 7.1.0 or later on its own.
 - 2026-12-06: two new high advisories in Payload's dependencies fail the audit: **GHSA-37g9-w4hg-h9qr** (`ws` memory exhaustion via unbounded pongs, fixed in 8.23.0; through the rich-text editor) and **GHSA-hrxw-jjj6-2g2j** (`dompurify` SAFE_FOR_TEMPLATES bypass, fixed in 3.5.0; through the admin's code editor). `ws` is forced to 8.23.1 and the `dompurify` override moves from 3.4.17 to 3.5.1, both minor releases in the same major. **Remove each override** when Payload's own dependencies reach the fixed versions.
+- 2026-12-31: new high advisories fail the audit: four denial-of-service flaws in `ws` (**GHSA-rx28-c24h-x234**, **GHSA-w7p6-25gg-jppr**, **GHSA-8862-65x6-997w**, **GHSA-25qv-j4h4-x525**, all fixed by 8.23.4) and one in `js-yaml` (**GHSA-2xrw-5p2q-h55j**, fixed in 4.3.3; through ESLint and Payload's type generator). The `ws` override moves from 8.23.1 to 8.23.4 and `js-yaml` is forced to 4.3.3, both patch releases. **Remove each override** when the packages that pull them in reach the fixed versions.
 
 ## D-013 File storage adapter added in build step 4 (2026-10-08)
 
