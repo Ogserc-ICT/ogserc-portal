@@ -825,7 +825,7 @@ Then send a test message from `/contact` and check that it arrives in the inbox 
 | `sign-in answered 401 (7000215)` | The key is wrong (often the secret's ID was copied instead of its Value). |
 | `sendMail answered 403` | The app may not send from `EMAIL_FROM`: check step 5, or wait for Microsoft to apply it. |
 | `sendMail answered 404` | `EMAIL_FROM` is not a mailbox. |
-| `could not be reached` | The server has no outbound HTTPS to `login.microsoftonline.com` or `graph.microsoft.com`, or Microsoft is down. |
+| `could not be reached` | The server has no outbound HTTPS to `login.microsoftonline.com` or `graph.microsoft.com`, or Microsoft is down. If it comes and goes with `(ETIMEDOUT)`, connections are slow: check that the app still runs with the `NODE_OPTIONS` of the `Dockerfile` (D-159). |
 | `the hourly limit for the whole site was reached` | More than 100 messages in an hour: probably spam. |
 
 ## 10. Planned upgrades

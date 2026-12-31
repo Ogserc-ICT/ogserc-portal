@@ -37,8 +37,11 @@ RUN pnpm build
 # 3. Small runtime image, running as a non-root user.
 FROM node:22-alpine AS runner
 WORKDIR /app
+# Node gives each address of a server 250ms to connect, which is less than Microsoft Graph needs from
+# OGSERC's VPS, so contact form messages failed. Allow 2 seconds (D-159).
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
+    NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2000 \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 

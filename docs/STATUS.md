@@ -12,7 +12,9 @@ Updated 2026-12-31. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 - **Step 13 slice 3, contact form email (D-156, branch `feat/contact-form-email`, 2026-12-27):** built through Microsoft
   Graph with hourly limits; off until the four settings are on the server. No migration, no new dependency. PR #149 merged and
   deployed. **Live since 2026-12-31:** the mailbox, app and one-mailbox limit are set up, DKIM passes, and a test message
-  from `/contact` reached the inbox. Open: renewal reminders for the key and the Microsoft 365 subscription.
+  from `/contact` reached the inbox. Reply
+  goes to the visitor. Sending failed on and off because connections to Microsoft are slow from the VPS: fixed in D-159
+  (branch `fix/slow-connection-timeout`; deploy, then test again). Open: renewal reminders for the key and the Microsoft 365 subscription.
 - **Shorter photo pages (D-155, branch `feat/photo-page-size`, 2026-12-26):** 20 photos a page, 10 on phones, each with
   page numbers. No migration.
 - **Photo categories (D-154):** PR #147 (`eeccd2b`; merge `1e555f1`) merged, deployed and checked live 2026-12-26: All
