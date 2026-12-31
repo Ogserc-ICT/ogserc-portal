@@ -118,9 +118,9 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
               } ${i === active ? 'opacity-100' : 'opacity-0'}`}
             >
               <h2
-                className={`hero-rise [--rise-delay:80ms] text-[2.75rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:leading-none lg:tracking-[-0.04em] ${
+                className={`hero-rise [--rise-delay:80ms] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:leading-none lg:tracking-[-0.04em] ${
                   isLong(slide) ? 'lg:text-[5rem]' : 'lg:text-[6.5rem]'
-                }`}
+                } ${isVeryLong(slide) ? 'text-[1.875rem]' : 'text-[2.75rem]'}`}
               >
                 <Headline slide={slide} />
               </h2>
@@ -157,6 +157,12 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
  * desktop; longer ones at 80px, so the slide strip stays on the first screen.
  */
 const isLong = (slide: Slide) => slide.headline.length > 34
+
+/**
+ * Headlines over 50 characters show at 30px on phones instead of 44px. Every slide takes the height
+ * of the tallest, so one six-line headline would leave the others mostly empty (D-160).
+ */
+const isVeryLong = (slide: Slide) => slide.headline.length > 50
 
 /** The headline, with its highlighted ending on its own line in the accent colour (D-138). */
 function Headline({ slide }: { slide: Slide }) {

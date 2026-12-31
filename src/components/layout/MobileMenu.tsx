@@ -77,7 +77,7 @@ export function MobileMenu({
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={show}
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-gold-500 bg-gold-400 px-[11px] font-bold text-green-900 hover:bg-gold-500 min-[22.5rem]:px-4"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-gold-500 bg-gold-400 px-[11px] font-bold text-green-900 hover:bg-gold-500 min-[24rem]:px-4"
       >
         {/* Icon and target in pixels, so they stay 44px when the text is enlarged (D-148). */}
         <Icon name="menu" className="size-[20px]" />

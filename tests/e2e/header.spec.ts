@@ -49,6 +49,18 @@ test.describe('Header pill', () => {
     await expect(header(page).locator('.header-pill-glass')).toHaveCSS('opacity', '1')
   })
 
+  test('on phones everything in the pill stays inside it', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'The Menu button shows below 1024px')
+    await page.goto('/')
+    for (const width of [320, 359, 360, 375, 383, 384, 390, 430]) {
+      await page.setViewportSize({ width, height: 780 })
+      const pill = (await header(page).locator('.header-pill').boundingBox())!
+      const menu = (await header(page).getByRole('button', { name: 'Menu' }).boundingBox())!
+      expect(menu.x + menu.width, `at ${width}px`).toBeLessThanOrEqual(pill.x + pill.width - 7)
+      expect(Math.min(menu.width, menu.height), `at ${width}px`).toBeGreaterThanOrEqual(44)
+    }
+  })
+
   test('has no WCAG 2.1 AA violations, scrolled or not', async ({ page }) => {
     await page.goto('/')
     for (const y of [0, 400]) {
