@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-29. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2026-12-31. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
 - **"Show this slide longer" (D-158, branch `feat/longer-hero-slide`, 2026-12-29):** a tick box on each homepage slide keeps
@@ -10,8 +10,9 @@ Updated 2026-12-29. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   notice's PDF open on its page on wide screens, and its details before its text on phones. No migration. After the deploy,
   staff attach the PDF to the enforcement notice and remove its manual "Download the notice (PDF)" link.
 - **Step 13 slice 3, contact form email (D-156, branch `feat/contact-form-email`, 2026-12-27):** built through Microsoft
-  Graph with hourly limits; off until the four settings are on the server. No migration, no new dependency. Next: OGSERC's
-  Microsoft 365 administrator does RUNBOOK 9.5, then the owner adds the settings, deploys and sends a test message.
+  Graph with hourly limits; off until the four settings are on the server. No migration, no new dependency. PR #149 merged and
+  deployed. **Live since 2026-12-31:** the mailbox, app and one-mailbox limit are set up, DKIM passes, and a test message
+  from `/contact` reached the inbox. Open: renewal reminders for the key and the Microsoft 365 subscription.
 - **Shorter photo pages (D-155, branch `feat/photo-page-size`, 2026-12-26):** 20 photos a page, 10 on phones, each with
   page numbers. No migration.
 - **Photo categories (D-154):** PR #147 (`eeccd2b`; merge `1e555f1`) merged, deployed and checked live 2026-12-26: All

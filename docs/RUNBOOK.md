@@ -799,14 +799,28 @@ Test-ServicePrincipalAuthorization -Identity <object-id> -Resource info@ogserc.o
 
    The first test must show `InScope` **True** and the second **False**. Microsoft can take up to 2 hours to apply it.
 
-**On the server:** add the four settings to `.env` (Section 1), redeploy (Section 5), then send a test message from `/contact` and check that it arrives in the inbox and that *Reply* is addressed to the visitor.
+**On the server** (as `deploy`): add `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID` and `EMAIL_FROM` to `/opt/ogserc/.env`. Then enter the key without showing it. Run the first line on its own, paste the **Value** and press Enter:
 
-**Renewing the key:** create a second client secret, replace `GRAPH_CLIENT_SECRET` in `.env`, redeploy, send a test message, then delete the old secret in Entra.
+```sh
+read -rs KEY
+```
+```sh
+cd /opt/ogserc
+if [ "${#KEY}" -ge 30 ]; then sed -i '/^GRAPH_CLIENT_SECRET=/d' .env && printf "\nGRAPH_CLIENT_SECRET='%s'\n" "$KEY" >> .env && echo "saved, ${#KEY} characters"; else echo "NOT saved"; fi
+unset KEY
+docker compose -f docker-compose.prod.yml up -d --force-recreate app    # `restart` does not read .env again
+```
+
+Then send a test message from `/contact` and check that it arrives in the inbox and that *Reply* is addressed to the visitor.
+
+**Renewing the key:** create a second client secret, replace `GRAPH_CLIENT_SECRET` with the commands above, send a test message, then delete the old secret in Entra.
 
 **If messages stop:** visitors see "your message could not be sent" with an email link, so nothing is lost. The app's log has a `[contact-email]` line with the step and Microsoft's code, never the message:
 
 | Log line says | Meaning |
 |---|---|
+| No line, and the form says it "cannot send messages yet" | The app is missing one of the four settings: check `.env`, then recreate the app as above. |
+| `sign-in answered 400 (90002)` | `GRAPH_TENANT_ID` is wrong: copy the *Directory (tenant) ID* from the app's *Overview* page. |
 | `sign-in answered 401 (7000222)` | The key has expired: renew it. |
 | `sign-in answered 401 (7000215)` | The key is wrong (often the secret's ID was copied instead of its Value). |
 | `sendMail answered 403` | The app may not send from `EMAIL_FROM`: check step 5, or wait for Microsoft to apply it. |
