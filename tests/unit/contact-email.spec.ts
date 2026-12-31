@@ -98,6 +98,11 @@ test.describe('sending', () => {
       [[json(200, { access_token: 'x' }), json(500, { error: { code: 'has spaces visitor@example.com' } })], 'sendMail answered 500'],
       [[new Error(KEY)], 'sign-in could not be reached'],
       [[json(200, { access_token: 'x' }), new Error(KEY)], 'sendMail could not be reached'],
+      [
+        [json(200, { access_token: 'x' }), new Error(KEY, { cause: { code: 'ETIMEDOUT' } })],
+        'sendMail could not be reached (ETIMEDOUT)',
+      ],
+      [[new Error(KEY, { cause: { code: `failed: ${KEY}` } })], 'sign-in could not be reached'],
     ]
     for (const [replies, reason] of cases) {
       expect(await sendGraphMail(settings, email, answers(...replies).request)).toEqual({ ok: false, reason })

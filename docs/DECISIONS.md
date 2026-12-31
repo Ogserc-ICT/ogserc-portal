@@ -2945,3 +2945,21 @@ instead of holding the homepage alone (D-112, still available).
 
 **Tested:** `tests/e2e-db/hero-hold.spec.ts` (15 seconds, then 6, 6 and 15 again, and the bar's time);
 `tests/e2e/hero-carousel.spec.ts` still checks 6 seconds for unmarked slides.
+
+## D-159 Two seconds, not 250ms, to connect to another server (2026-12-31)
+
+**Decision:** the production image and `pnpm start` run Node with `--network-family-autoselection-attempt-timeout=2000`.
+
+**Why:** Node tries a server's addresses in turn and gives each 250ms to connect. From OGSERC's VPS, Microsoft Graph often
+takes about 265ms, so contact form messages (D-156) failed on and off with "could not be reached". Measured on the server on
+2026-12-31, 20 connections each: 8 worked with 250ms, all 20 with 3 seconds. An address that refuses, or a network without
+IPv6, still fails at once, so nothing else waits longer. The setting covers every request the app makes, such as the file
+storage and the breached-password check. The form's own limit of 10 seconds in all is unchanged.
+
+**Not chosen:** sending again automatically. After a timeout the first message may already have been accepted, so staff
+could receive it twice.
+
+**Also:** the log line now ends with the connection's code, for example `(ETIMEDOUT)`, never the error's text.
+
+**Tested:** `tests/unit/contact-email.spec.ts` (the code is logged, anything else in the error is not). The setting itself
+can only be checked on the server.

@@ -29,6 +29,13 @@ async function errorCode(response: Response): Promise<string> {
   }
 }
 
+/** The connection's short code, such as ETIMEDOUT. The error's own text could repeat the request. */
+function connectionCode(error: unknown): string {
+  const cause = error instanceof Error ? (error.cause as { code?: unknown } | undefined) : undefined
+  const code = cause?.code
+  return typeof code === 'string' && /^[A-Z][A-Z_]{1,40}$/.test(code) ? ` (${code})` : ''
+}
+
 const refused = async (step: string, response: Response): Promise<SendResult> => ({
   ok: false,
   reason: `${step} answered ${response.status}${await errorCode(response)}`,
@@ -82,8 +89,8 @@ export async function sendGraphMail(
       },
     )
     return sent.ok ? { ok: true } : await refused(step, sent)
-  } catch {
-    // No connection or no answer in time. The error's own text could repeat the request.
-    return { ok: false, reason: `${step} could not be reached` }
+  } catch (error) {
+    // No connection or no answer in time.
+    return { ok: false, reason: `${step} could not be reached${connectionCode(error)}` }
   }
 }
