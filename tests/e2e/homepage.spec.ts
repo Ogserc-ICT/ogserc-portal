@@ -268,12 +268,18 @@ test.describe('Homepage', () => {
     }
   })
 
-  test('the hero fills most of a phone screen', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile', 'The taller hero applies to phones only')
+  test('on phones the hero ends soon after its tallest slide (D-161)', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'Desktop keeps the slide strip')
     const hero = page.getByRole('region', { name: 'Highlights' })
-    const height = (await hero.boundingBox())?.height ?? 0
-    const viewport = page.viewportSize()?.height ?? 0
-    expect(height).toBeGreaterThanOrEqual(viewport * 0.69)
+    const { gap, height } = await hero.evaluate((section) => {
+      const bottoms = [...section.querySelectorAll('[aria-roledescription="slide"]')].map(
+        (slide) => slide.lastElementChild!.getBoundingClientRect().bottom,
+      )
+      const box = section.getBoundingClientRect()
+      return { gap: box.bottom - Math.max(...bottoms), height: box.height }
+    })
+    expect(gap).toBeLessThanOrEqual(80) // the bars and pause button, and a little space
+    expect(height).toBeLessThan(page.viewportSize()!.height)
   })
 
   test('the page does not scroll sideways', async ({ page }) => {

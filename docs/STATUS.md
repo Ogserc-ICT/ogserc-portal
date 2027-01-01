@@ -3,9 +3,12 @@
 Updated 2026-12-31. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **Phone header and hero (D-160, branch `fix/phone-header-and-hero`, 2026-12-31):** the Menu button stays inside the header
+  pill, and headlines over 50 characters are smaller on phones so the hero is shorter. The slide cards show from 1024px only; phones have a
+  row of short bars instead (D-161). No migration.
 - **"Show this slide longer" (D-158, branch `feat/longer-hero-slide`, 2026-12-29):** a tick box on each homepage slide keeps
-  it up for 15 seconds instead of 6. Schema migration: back up first. Next: the owner supplies the announcement (headline,
-  sentence, link, image, end date) and it goes in as the first slide.
+  it up for 15 seconds instead of 6. Schema migration: back up first. PR #151 merged and deployed. The
+  enforcement notice slide was added in the admin panel on 2026-12-31 and checked live; the owner is to move it to first place.
 - **Attached files on notices and news (D-157, branch `fix/notice-news-attachments`, 2026-12-29):** View and Download buttons, a
   notice's PDF open on its page on wide screens, and its details before its text on phones. No migration. After the deploy,
   staff attach the PDF to the enforcement notice and remove its manual "Download the notice (PDF)" link.
@@ -14,7 +17,7 @@ Updated 2026-12-31. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   deployed. **Live since 2026-12-31:** the mailbox, app and one-mailbox limit are set up, DKIM passes, and a test message
   from `/contact` reached the inbox. Reply
   goes to the visitor. Sending failed on and off because connections to Microsoft are slow from the VPS: fixed in D-159
-  (branch `fix/slow-connection-timeout`; deploy, then test again). Open: renewal reminders for the key and the Microsoft 365 subscription.
+  (PR #154, merged and deployed 2026-12-31; five of five test messages arrived). Open: renewal reminders for the key and the Microsoft 365 subscription.
 - **Shorter photo pages (D-155, branch `feat/photo-page-size`, 2026-12-26):** 20 photos a page, 10 on phones, each with
   page numbers. No migration.
 - **Photo categories (D-154):** PR #147 (`eeccd2b`; merge `1e555f1`) merged, deployed and checked live 2026-12-26: All

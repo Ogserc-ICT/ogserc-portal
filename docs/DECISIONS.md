@@ -2963,3 +2963,30 @@ could receive it twice.
 
 **Tested:** `tests/unit/contact-email.spec.ts` (the code is logged, anything else in the error is not). The setting itself
 can only be checked on the server.
+
+## D-160 Phones: a smaller size for very long slide headlines, and the header pill's contents fit (2026-12-31)
+
+**Decision (owner, 2026-12-31):** two fixes to the homepage and header on phones.
+- **Very long headlines:** every slide takes the height of the tallest one, so the 72-letter enforcement headline (six lines
+  at 44px) stretched the hero to 890px on a 390px-wide phone and left the other slides mostly empty. Headlines over 50
+  characters now show at 30px below 640px wide; the hero is 712px there. Shorter headlines, and wider screens, are unchanged.
+- **Menu button:** from 360px to 376px wide it stuck out of the header pill by up to 9px. Below 384px the pill's items sit
+  closer together and the button has less side padding. Its target stays at least 44x44px.
+
+**Not chosen:** giving each slide its own height. The page below would jump each time the slide changes.
+
+**Tested:** `tests/e2e-db/hero-hold.spec.ts` (headline sizes, and the long slide close to the others' height at 360px and
+390px); `tests/e2e/header.spec.ts` (the button stays inside the pill from 320px to 430px).
+
+## D-161 No slide cards on phones and tablets (2026-12-31)
+
+**Decision (owner, 2026-12-31):** below 1024px the hero has no slide cards (D-130) and ends just after the slides' buttons. Wide
+screens keep the strip.
+- **In their place:** one 44px row with a short bar for each slide, the one showing filled in gold, and the pause/play button.
+  WCAG 2.2.2 requires the pause button. The bars let visitors choose a slide, which matters where the slideshow does not play
+  by itself (reduced motion, or after keyboard focus). Each bar is a button named after its slide.
+- **No minimum height:** the design's 70% of the screen on phones (D-138) is gone.
+- **Without JavaScript** phones show the first slide only; the other slides' pages are all in the menu.
+
+**Tested:** `tests/e2e/hero-carousel.spec.ts` (bars on phones, strip on desktop, both choose slides); `tests/e2e/homepage.spec.ts`
+(the hero ends within 80px of its tallest slide, and is shorter than the screen).

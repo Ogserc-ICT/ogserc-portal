@@ -31,7 +31,7 @@ export async function SiteHeader() {
         <HeaderScroll />
         <UtilityBar />
         <Container className="pt-4 pb-2 lg:pt-1">
-          <div className="relative isolate flex h-15 items-center gap-2 pr-2 pl-3 sm:gap-3 lg:h-18 lg:pr-3 lg:pl-5">
+          <div className="relative isolate flex h-15 items-center gap-1 pr-2 pl-3 min-[24rem]:gap-2 sm:gap-3 lg:h-18 lg:pr-3 lg:pl-5">
             <span aria-hidden="true" className="header-pill absolute inset-0 -z-10">
               <span className="header-pill-solid absolute inset-0 rounded-full border border-edge bg-surface/95 shadow-sm" />
               <span className="header-pill-glass absolute inset-0 rounded-full border border-edge bg-surface/75 shadow-md backdrop-blur-md" />
