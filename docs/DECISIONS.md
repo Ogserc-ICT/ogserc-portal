@@ -2990,3 +2990,19 @@ screens keep the strip.
 
 **Tested:** `tests/e2e/hero-carousel.spec.ts` (bars on phones, strip on desktop, both choose slides); `tests/e2e/homepage.spec.ts`
 (the hero ends within 80px of its tallest slide, and is shorter than the screen).
+
+## D-162 HTTPS rule (HSTS): two years for each address, not for every subdomain (2027-01-01)
+
+**Decision:** the site, `www.` and `stats.` each send `Strict-Transport-Security: max-age=63072000` (two years). The app sends it
+for the site (`next.config.ts`) and Caddy for the other two. This replaces D-054's one-day setting for the preview.
+
+**Without `includeSubDomains` or `preload`:** D-054 planned the full header once every subdomain served HTTPS. Checked today,
+`autodiscover.` (Microsoft's mail set-up address, which OGSERC does not control) does not answer over HTTPS, and a future
+subdomain might not either. `preload` also lets anyone submit the domain to browsers' built-in lists, which is slow to undo.
+
+**Consequence:** these addresses must keep serving HTTPS. That was already the case: Caddy renews the certificates itself and
+plain HTTP only redirects. A new subdomain that serves HTTPS needs its own header.
+
+**Also:** `docs/launch-checklist.md` lists each SRS Section 14 criterion with its evidence, for OGSERC's sign-off.
+
+**Tested:** `tests/e2e/smoke.spec.ts` (the exact header); the Caddyfile checked with `caddy validate`.
