@@ -55,7 +55,7 @@ test('"Show this slide longer" keeps that slide up for 15 seconds and the others
     await expect(hero.getByRole('button', { name: 'Pause slideshow' })).toBeVisible()
     await page.mouse.move(5, 5) // hovering would hold the slideshow
     const active = hero.locator('[aria-roledescription="slide"]:not([inert])')
-    const bar = hero.locator('.hero-progress')
+    const bar = hero.getByRole('list', { name: 'Slides' }).locator('.hero-progress') // the visible one (D-161)
     await expect(bar).toHaveCSS('animation-duration', '15s')
 
     // Choosing nothing, only time passes: still on slide 1 at 13 seconds, on slide 2 by 15.
