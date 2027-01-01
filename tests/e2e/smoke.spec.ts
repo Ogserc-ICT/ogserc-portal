@@ -26,7 +26,8 @@ test.describe('Smoke', () => {
   test('responses carry baseline security headers', async ({ request }) => {
     const response = await request.get('/')
     const headers = response.headers()
-    expect(headers['strict-transport-security']).toContain('max-age=')
+    // Two years, and never for subdomains, which do not all serve HTTPS (D-162).
+    expect(headers['strict-transport-security']).toBe('max-age=63072000')
     expect(headers['x-content-type-options']).toBe('nosniff')
     expect(headers['x-frame-options']).toBe('SAMEORIGIN')
     expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin')

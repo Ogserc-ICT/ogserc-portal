@@ -1,9 +1,12 @@
 # Project status
 
-Updated 2026-12-31. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
+Updated 2027-01-01. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
-- **Phone header and hero (D-160, branch `fix/phone-header-and-hero`, 2026-12-31):** the Menu button stays inside the header
+- **Launch checklist and long HTTPS rule (D-162, branch `feat/launch-checklist`, 2027-01-01):** `docs/launch-checklist.md` maps
+  every SRS Section 14 criterion to its evidence; HSTS goes from one day to two years for each address. No migration;
+  restart Caddy after the deploy. Live checks found no tariffs and no FAQs published: OGSERC to supply.
+- **Phone header and hero (D-160, PR #155, `5b0c85e`, 2026-12-31):** merged, deployed and checked live 2027-01-01. The Menu button stays inside the header
   pill, and headlines over 50 characters are smaller on phones so the hero is shorter. The slide cards show from 1024px only; phones have a
   row of short bars instead (D-161). No migration.
 - **"Show this slide longer" (D-158, branch `feat/longer-hero-slide`, 2026-12-29):** a tick box on each homepage slide keeps
@@ -333,8 +336,6 @@ Updated 2026-12-31. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   With slices 1 to 3 this completes Step 12, apart from enforcing the CSP (~22 Dec).
 
 ## Exact next step
-Live since 2026-12-15 (D-149): a week of reports. About 22 December the owner runs the RUNBOOK Section 8 command; if
-the only lines are the two live-check probes of 15 December (`img-src`, `data` and `example.com/ogserc-csp-live-probe.png`),
-a small PR sets `CSP_ENFORCED` to true; that completes Step 12 (slices 2 to 4 merged: #137, #138, #139), then Step 13.
-The meeting-held content PR (D-150, #140) is deployed with a backup first (data migration). OGSERC's review of the
-homepage is still to come.
+`docs/launch-checklist.md` lists everything left. Next: the owner sends the RUNBOOK Section 8 Content Security Policy report and runs
+`deploy/test-restore.sh`. If the reports are clean (ignore the 15 December probes and browser extensions), merge the PR that
+sets `CSP_ENFORCED` to true. Then OGSERC's content, permissions and sign-off.

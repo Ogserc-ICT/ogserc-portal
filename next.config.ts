@@ -8,7 +8,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 // Baseline headers for every response. The Content Security Policy is set per page in src/proxy.ts
 // (D-149), because it carries a nonce that is new for every request.
 const securityHeaders = [
-  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+  // Two years, for the address that sends it only: not every subdomain serves HTTPS (D-162).
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   // SAMEORIGIN rather than DENY so Payload's admin live preview can frame our own pages.
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
