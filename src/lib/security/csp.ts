@@ -2,10 +2,10 @@
 // carrying it run, plus what they load themselves ('strict-dynamic'). Next.js reads the nonce from
 // the request's policy header and puts it on its own scripts; the layout puts it on ours.
 //
-// The policy is sent as Report-Only first: browsers block nothing and report what they would have
-// blocked to REPORT_PATH. Once a week of reports is clean, CSP_ENFORCED becomes true (D-149).
+// Enforced: browsers block what the policy does not allow and report it to REPORT_PATH. If it ever
+// breaks a page, false sends it as Report-Only again, which blocks nothing (D-149).
 
-export const CSP_ENFORCED = false
+export const CSP_ENFORCED: boolean = true
 
 export const CSP_HEADER = CSP_ENFORCED ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only'
 

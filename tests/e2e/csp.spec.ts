@@ -2,9 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { waitForSettledPage } from './support/settle'
 
-// Content Security Policy (D-149). While it is Report-Only, browsers still fire a
-// securitypolicyviolation event for everything the policy would block; these tests fail on any,
-// so the policy can be enforced without breaking a page.
+// Content Security Policy (D-149), enforced. Browsers fire a securitypolicyviolation event for
+// everything the policy blocks; these tests fail on any, so the policy never breaks a page.
 
 const pageTypes = [
   '/',
@@ -59,14 +58,15 @@ test.describe('Content Security Policy', () => {
   test('every page sends the policy with a nonce of its own, and its scripts carry it', async ({ request }) => {
     const first = await request.get('/')
     const second = await request.get('/')
-    const policy = first.headers()['content-security-policy-report-only']
+    const policy = first.headers()['content-security-policy']
+    expect(first.headers()['content-security-policy-report-only']).toBeUndefined()
     expect(policy).toContain("'strict-dynamic'")
     expect(policy).toContain('report-uri /api/csp-report')
 
     const nonceOf = (value: string | undefined) => value?.match(/'nonce-([^']+)'/)?.[1]
     const nonce = nonceOf(policy)
     expect(nonce).toBeTruthy()
-    expect(nonceOf(second.headers()['content-security-policy-report-only'])).not.toBe(nonce)
+    expect(nonceOf(second.headers()['content-security-policy'])).not.toBe(nonce)
 
     // Every script in the page carries the nonce, except structured data, which never runs (D-125).
     const html = await first.text()
@@ -107,6 +107,19 @@ test.describe('Content Security Policy', () => {
     await map.getByRole('button', { name: 'Show map' }).click()
     await expect(map.locator('iframe')).toBeAttached()
     expect(await violations(page)).toEqual([])
+  })
+
+  test('an injected script without the nonce does not run', async ({ page }) => {
+    await page.route('/contact', async (route) => {
+      const response = await route.fetch()
+      const html = (await response.text()).replace('</body>', '<script>window.__injected = true</script></body>')
+      await route.fulfill({ response, body: html })
+    })
+    await watchViolations(page)
+    await page.goto('/contact')
+    await waitForSettledPage(page)
+    expect(await page.evaluate(() => '__injected' in window)).toBe(false)
+    expect((await violations(page)).map((v) => v.directive)).toContain('script-src-elem')
   })
 
   test('the report endpoint answers 204 to reports and to anything else', async ({ request }) => {

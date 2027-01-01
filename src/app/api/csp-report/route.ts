@@ -4,8 +4,7 @@ import { cms } from '@/lib/cms/content'
 import { clientAddress, postgresStore, rateKey, RULES } from '@/lib/auth/rate-limit'
 import { parseReports } from '@/lib/security/csp'
 
-// Browsers post here what the Content Security Policy blocked, or would have blocked while it is
-// Report-Only (D-149). Each violation is written to the server log as one line starting
+// Browsers post here what the Content Security Policy blocked (D-149). Each violation is written to the server log as one line starting
 // "[csp-report]": the directive, the blocked address, the page and script file without query
 // strings, and no visitor address. Nothing is stored. The reply is always 204, so a browser never
 // retries and nobody learns anything from it.

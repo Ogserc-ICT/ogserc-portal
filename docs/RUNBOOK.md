@@ -625,14 +625,12 @@ When an alert arrives, run `docker compose -f docker-compose.prod.yml ps` and `l
   ```
 - **Delete the downloaded copy afterwards.** It contains visitors' IP addresses, which the server keeps for only 14 days.
 
-**Content Security Policy reports (D-149):** browsers report anything the policy blocks, or would block while it is
-Report-Only, and the app writes each one to its log as a line starting `[csp-report]`. No visitor address is logged.
+**Content Security Policy reports (D-149):** browsers report anything the policy blocks, and the app writes each one to its log as a line starting `[csp-report]`. No visitor address is logged.
 On the server, as `deploy` in `/opt/ogserc`:
 ```sh
 docker compose -f docker-compose.prod.yml logs --since 168h app | grep '\[csp-report\]' | sort | uniq -c | sort -rn | head -30
 ```
-- **Nothing printed:** no page broke the policy in the last week (168 hours). While it is Report-Only, that is the
-  signal to enforce it (D-149).
+- **Nothing printed:** nothing was blocked in the last week (168 hours), or since the app was last deployed.
 - **Lines printed:** each shows the rule (`directive`), what was stopped (`blocked`) and the page. Send them to the
   developer. Browser extensions cause some reports (`blocked` starting `chrome-extension:` or `moz-extension:`, or
   scripts from sites the pages never use); those are not the site's problem.
@@ -865,7 +863,7 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 - [ ] `docs/ASSET-CREDITS.md` has no "TO CONFIRM" left: every image's source, licence and permission recorded (D-034).
 - [x] Hero slide headlines and action wording: slide 1 is OGSERC's tagline; the slide 2 and 3 headlines were drafted for the owner (D-057). OGSERC to confirm them before launch.
 - [x] The inline splash script runs under the Content Security Policy: it carries each page's nonce (D-038, D-149).
-- [ ] The Content Security Policy enforced, not Report-Only: `CSP_ENFORCED` true in `src/lib/security/csp.ts` after a week of clean reports (Section 8, D-149).
+- [x] The Content Security Policy enforced, not Report-Only: `CSP_ENFORCED` true in `src/lib/security/csp.ts` (Section 8, D-149).
 - [x] Contact section map added, loading from Google only on request (D-058). The Content Security Policy allows `frame-src https://www.google.com` (D-149).
 - [x] `src/lib/documents/catalogue.ts` deleted: the four documents are in the Documents collection, their PDFs in object storage, and `public/documents/` gone; the old addresses redirect (step 6 slice 1, D-102).
 - [x] `src/lib/forms/registration.ts` deleted: the registration forms in the Documents collection, the guide in Pages, and `public/forms/` gone; the old addresses redirect (step 6 slice 2, D-103).
