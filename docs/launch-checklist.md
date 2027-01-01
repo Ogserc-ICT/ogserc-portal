@@ -12,7 +12,7 @@ Checked against the live site and the repository on **1 January 2027**. Update t
 | 3 | Site-wide search returns relevant results | Met | `tests/e2e/search.spec.ts`, including words inside PDFs |
 | 4 | The licence register and tariff lookup work on real data | **Partly** | The register lists 14 real entries. The tariff lookup is tested, but no tariff is published yet |
 | 5 | Mobile, accessibility and performance checks | Met | CI checks pages at 360px and desktop with axe; `docs/accessibility-review.md`; PageSpeed mobile on 14 December 2026: homepage 94, About 99, News 99. Repeat PageSpeed once content is final |
-| 6 | A backup restored successfully | **Repeat before launch** | Passed 19 and 20 November 2026 (RUNBOOK Section 6). Run `deploy/test-restore.sh` again |
+| 6 | A backup restored successfully | Met | `deploy/test-restore.sh` passed on 1 January 2027, and on 19 and 20 November 2026 (RUNBOOK Section 6) |
 | 7 | Accounts set up, access and recovery recorded | **Open: owner** | RUNBOOK Section 9. The Section 9.4 list is not ticked yet |
 | 8 | README and runbook delivered | Met | `README.md`, `docs/RUNBOOK.md` |
 | 9 | Two-factor sign-in enforced, security checklist passed | **One item open** | `docs/security-review.md`. Left: look at the session cookie in a real browser |
@@ -42,9 +42,9 @@ Checked against the live site and the repository on **1 January 2027**. Update t
 
 ## Technical steps
 
-- [x] Content Security Policy enforced (D-149).
+- [x] Content Security Policy enforced (D-149): live and checked 1 January 2027.
 - [x] HTTPS rule (HSTS) lengthened from one day to two years (D-162).
-- [ ] Restore test repeated (criterion 6).
+- [x] Restore test repeated (criterion 6): passed 1 January 2027.
 - [ ] RUNBOOK Section 9.4 ticked: two-factor sign-in on every account, registrar lock, DNSSEC (not on as of 1 January 2027),
       Backblaze caps.
 - [ ] Reminders set for renewing the contact form's key and the Microsoft 365 subscription (RUNBOOK Section 9.5).

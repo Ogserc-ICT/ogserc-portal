@@ -3,6 +3,9 @@
 Updated 2027-01-01. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **2027-01-01:** PRs #156 (library updates), #157 (D-162) and #158 (Content Security Policy enforced, D-149) merged, deployed and
+  checked live: nothing blocked on ten pages, and the owner checked the admin panel. Restore test passed. Steps 12 and 13 have
+  no code left.
 - **Launch checklist and long HTTPS rule (D-162, branch `feat/launch-checklist`, 2027-01-01):** `docs/launch-checklist.md` maps
   every SRS Section 14 criterion to its evidence; HSTS goes from one day to two years for each address. No migration;
   restart Caddy after the deploy. Live checks found no tariffs and no FAQs published: OGSERC to supply.
@@ -336,6 +339,6 @@ Updated 2027-01-01. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   With slices 1 to 3 this completes Step 12, apart from enforcing the CSP (~22 Dec).
 
 ## Exact next step
-Merge and deploy the PR that enforces the Content Security Policy (D-149, branch `feat/enforce-csp`), then check the live
-pages and the admin panel. PRs #156 (library updates) and #157 (D-162) are merged, deployed and checked live 2027-01-01. The owner runs
-`deploy/test-restore.sh`. After that, `docs/launch-checklist.md` lists what is left: OGSERC's content, permissions and sign-off.
+No code is waiting. `docs/launch-checklist.md` lists what is left: OGSERC's content (energy caps, FAQs, three "Coming soon" pages,
+the Consumer Complaint text), permissions and sign-off, and the owner's account checks (RUNBOOK Section 9.4). When the content is in,
+repeat the live checks (links, placeholder text, axe, PageSpeed) and date the checklist.
