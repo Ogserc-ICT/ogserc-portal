@@ -15,7 +15,7 @@ beyond the items in "Open items".
 | Every endpoint checks authorisation | Met | The two-factor reset needs an administrator (403 otherwise, D-084); the job runner needs `JOBS_RUN_SECRET`, compared in constant time (D-090); the old document and form addresses only redirect to public files (D-102, D-103); the CSP report endpoint is public by design and stores nothing (D-149) |
 | Staff accounts need two-factor; admin routes rate limited; no default or shared accounts | Met | `payload-totp` on every staff account (D-084). Sign-in, forgotten password, reset and code checks are limited per address and per email, with a lockout after 5 failures (D-081). The first administrator is created on the server (RUNBOOK Section 4); the seed creates no accounts |
 | Secure cookie flags | Met | Session cookie `HttpOnly`, `SameSite=Strict`, and `Secure` whenever `NODE_ENV` is production; the two-factor cookie takes the same flags. The token never appears in a response body (`removeTokenFromResponses`) |
-| Security headers | Met | HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`; no `X-Powered-By` (`e2e/smoke.spec.ts`). Content Security Policy with nonces, Report-Only until about 22 December (D-149). HSTS is two years for each address that serves the site (D-162) |
+| Security headers | Met | HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`; no `X-Powered-By` (`e2e/smoke.spec.ts`). Content Security Policy with nonces, enforced since 1 January 2027 (D-149). HSTS is two years for each address that serves the site (D-162) |
 | Uploads: type and size checked by content, stored outside the app, never run | Met | Images and documents each have an allow-list of types, checked by the file's own bytes, not its name (`unit/image-signature.spec.ts`, `unit/document-signature.spec.ts`, `e2e-db/document-files.spec.ts`); 25 MB limit; files go to S3-compatible storage (Backblaze B2) in production, never the container (D-013, D-086). Files are served, never executed |
 | Forms validated on the server, with spam protection and rate limiting | Met | The contact form checks every field on the server, with a hidden trap field and a timed, signed token (D-059, `e2e/contact.spec.ts`), and sends through Microsoft Graph with hourly limits (D-156) |
 | ORM or parameterised queries only | Met | The few direct queries use Drizzle's `sql` template, which sends every value as a parameter; no `sql.raw` anywhere outside migrations |
@@ -30,7 +30,6 @@ beyond the items in "Open items".
 
 | Item | When | Where recorded |
 |---|---|---|
-| Enforce the Content Security Policy after a week of clean reports | about 22 December 2026 | D-149, RUNBOOK Section 8 |
 | Manual check that the session cookie is `Strict` in the live browser | before launch | STATUS.md, Step 3 follow-ups |
 | Moderate dependency alerts (`fast-uri`, `happy-dom`, `esbuild`) | when Payload or Dependabot offers the update | this file |
 

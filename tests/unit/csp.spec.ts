@@ -22,9 +22,9 @@ const directive = (policy: string, name: string) =>
     .slice(1)
 
 test.describe('the policy', () => {
-  test('is Report-Only until a clean week of reports (D-149)', () => {
-    expect(CSP_ENFORCED).toBe(false)
-    expect(CSP_HEADER).toBe('Content-Security-Policy-Report-Only')
+  test('is enforced, not Report-Only (D-149)', () => {
+    expect(CSP_ENFORCED).toBe(true)
+    expect(CSP_HEADER).toBe('Content-Security-Policy')
   })
 
   test('nonces are 128 random bits and never repeat', () => {
