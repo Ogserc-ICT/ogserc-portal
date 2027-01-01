@@ -631,6 +631,11 @@ On the server, as `deploy` in `/opt/ogserc`:
 docker compose -f docker-compose.prod.yml logs --since 168h app | grep '\[csp-report\]' | sort | uniq -c | sort -rn | head -30
 ```
 - **Nothing printed:** nothing was blocked in the last week (168 hours), or since the app was last deployed.
+- **Further back:** each deploy clears the app's log. Caddy's visit log counts the reports of the last 14 days (not what was
+  blocked). Match the `uri`, as below: every page's headers also name the address.
+  ```sh
+  docker compose -f docker-compose.prod.yml exec -T caddy sh -c 'for f in /var/log/caddy/access*; do case $f in *.gz) zcat $f;; *) cat $f;; esac; done' < /dev/null | grep -c '"uri":"/api/csp-report'
+  ```
 - **Lines printed:** each shows the rule (`directive`), what was stopped (`blocked`) and the page. Send them to the
   developer. Browser extensions cause some reports (`blocked` starting `chrome-extension:` or `moz-extension:`, or
   scripts from sites the pages never use); those are not the site's problem.

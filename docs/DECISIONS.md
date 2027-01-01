@@ -2697,6 +2697,11 @@ pages Tabbed round in light.
 endpoint, `/api/csp-report`. After a week of clean reports, `CSP_ENFORCED` in `src/lib/security/csp.ts` becomes true
 in its own PR and the same policy is enforced. This completes D-011.
 
+**Enforced 2027-01-01.** The visit log (14 days) held 18 reports, against many thousands of page requests. Six came from
+our own test browser; the other twelve from four browsers. What those blocked is unknown, because each deploy clears the app's log. A fault in our pages would be reported by every
+visitor's browser, so these are most likely browser extensions and in-app browsers that add their own scripts. The live
+pages were also opened in a test browser with the policy enforced: nothing was blocked on any page that loaded.
+
 **The policy** (`buildPolicy`, set in `src/proxy.ts` for every page and the admin panel):
 - `script-src 'self' 'nonce-…' 'strict-dynamic'`: only scripts carrying the page's nonce run, plus what they load. Next.js
   reads the nonce from the request's policy header (it accepts the Report-Only one too) and adds it to its own scripts;

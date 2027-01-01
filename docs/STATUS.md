@@ -336,6 +336,6 @@ Updated 2027-01-01. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
   With slices 1 to 3 this completes Step 12, apart from enforcing the CSP (~22 Dec).
 
 ## Exact next step
-`docs/launch-checklist.md` lists everything left. Next: the owner sends the RUNBOOK Section 8 Content Security Policy report and runs
-`deploy/test-restore.sh`. If the reports are clean (ignore the 15 December probes and browser extensions), merge the PR that
-sets `CSP_ENFORCED` to true. Then OGSERC's content, permissions and sign-off.
+Merge and deploy the PR that enforces the Content Security Policy (D-149, branch `feat/enforce-csp`), then check the live
+pages and the admin panel. PRs #156 (library updates) and #157 (D-162) are merged, deployed and checked live 2027-01-01. The owner runs
+`deploy/test-restore.sh`. After that, `docs/launch-checklist.md` lists what is left: OGSERC's content, permissions and sign-off.

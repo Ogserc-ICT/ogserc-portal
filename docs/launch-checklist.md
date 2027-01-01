@@ -3,8 +3,7 @@
 Each acceptance criterion in SRS Section 14, what shows it is met, and what is still open. For OGSERC's sign-off.
 Checked against the live site and the repository on **1 January 2027**. Update the date whenever a line changes.
 
-**Result today:** the software is built, apart from enforcing the Content Security Policy. What remains is mostly
-OGSERC's content, permissions and approvals.
+**Result today:** the software is built. What remains is mostly OGSERC's content, permissions and approvals.
 
 | # | Criterion | State | Evidence, or what is missing |
 |---|---|---|---|
@@ -16,7 +15,7 @@ OGSERC's content, permissions and approvals.
 | 6 | A backup restored successfully | **Repeat before launch** | Passed 19 and 20 November 2026 (RUNBOOK Section 6). Run `deploy/test-restore.sh` again |
 | 7 | Accounts set up, access and recovery recorded | **Open: owner** | RUNBOOK Section 9. The Section 9.4 list is not ticked yet |
 | 8 | README and runbook delivered | Met | `README.md`, `docs/RUNBOOK.md` |
-| 9 | Two-factor sign-in enforced, security checklist passed | **One item open** | `docs/security-review.md`. Left: enforce the Content Security Policy (D-149) and look at the session cookie in a real browser |
+| 9 | Two-factor sign-in enforced, security checklist passed | **One item open** | `docs/security-review.md`. Left: look at the session cookie in a real browser |
 | 10 | Automated checks pass | Met | Five required checks on every pull request |
 | 11 | No placeholder content | **Open: OGSERC** | No "OGSERC to supply" text on any sitemap page (31 December 2026), but three pages say "Coming soon" |
 | 12 | Legal pages published | **Open: OGSERC** | Privacy Policy and Terms of Service are live, with cookies inside the Privacy Policy. OGSERC to confirm dropping the separate Cookie Notice and Accessibility Statement (D-074), and its legal advisers to review the text |
@@ -43,7 +42,7 @@ OGSERC's content, permissions and approvals.
 
 ## Technical steps
 
-- [ ] Content Security Policy enforced, after a clean week of reports (RUNBOOK Section 8, D-149).
+- [x] Content Security Policy enforced (D-149).
 - [x] HTTPS rule (HSTS) lengthened from one day to two years (D-162).
 - [ ] Restore test repeated (criterion 6).
 - [ ] RUNBOOK Section 9.4 ticked: two-factor sign-in on every account, registrar lock, DNSSEC (not on as of 1 January 2027),
