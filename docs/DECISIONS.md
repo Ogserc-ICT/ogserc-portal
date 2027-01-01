@@ -3011,3 +3011,20 @@ plain HTTP only redirects. A new subdomain that serves HTTPS needs its own heade
 **Also:** `docs/launch-checklist.md` lists each SRS Section 14 criterion with its evidence, for OGSERC's sign-off.
 
 **Tested:** `tests/e2e/smoke.spec.ts` (the exact header); the Caddyfile checked with `caddy validate`.
+
+## D-163 An Adire pattern behind the footer (2027-01-02)
+
+**Decision (owner, 2027-01-01):** the footer carries the designer's Adire (Yoruba resist-dyed cloth) pattern from the
+updated Figma file, on phones and desktop and in both themes. It changes no text, links or layout.
+
+- **How:** `src/components/layout/AdirePattern.tsx`, one tiny inline SVG. The design's 900 shapes are a single 180px tile of
+  circles and diamonds repeated, so the SVG draws one tile as a `<pattern>`. No image file and no JavaScript (FR-WEB-12).
+- **Look:** the design's line width and opacities, its faint gold glow on the right, and its fade to dark at the foot (one
+  new colour, `footer-deep`). The phone frame's opacity (40%) and the desktop's (38%) differ too little to see, so both use
+  38%. The pylon outline (D-131) stays where it was, from 768px.
+- **Rules kept:** `aria-hidden`, no pointer events, behind the text, clipped to the footer, left out of print.
+- **Contrast:** a unit test stacks a pattern line, the glow's centre and the pylon, before the fade darkens them, and
+  checks the footer's text, white and gold on the result at 4.5:1.
+
+**Tested:** `tests/e2e/footer.spec.ts` (both decorations, 360px and 1280px, axe), `tests/unit/theme-tokens.spec.ts`;
+captures `docs/design-review/footer-adire-*.png`, compared with the Figma frames.

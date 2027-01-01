@@ -158,6 +158,29 @@ for (const [name, values] of [
   }
 }
 
+// D-163: the footer's text over the lightest spot the decoration can make: an Adire line, the gold
+// glow at its centre and the pylon outline all on top of each other, before the fade darkens it.
+test('footer text over the lightest part of the Adire pattern is at least 4.5:1', () => {
+  const token = (name: string) => css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6});`))![1]
+  const over = (top: string, alpha: number, under: string) =>
+    `#${[1, 3, 5]
+      .map((i) =>
+        Math.round(
+          alpha * parseInt(top.slice(i, i + 2), 16) + (1 - alpha) * parseInt(under.slice(i, i + 2), 16),
+        )
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')}`
+  const line = over(token('footer-subtle'), 0.38 * 0.22, token('footer'))
+  const glow = over(token('gold-400'), 0.38 * 0.35 * 0.32, line)
+  const lightest = over('#ffffff', 0.05, glow)
+  for (const text of ['footer-text', 'gold-400']) {
+    expect(contrast(token(text), lightest), text).toBeGreaterThanOrEqual(4.5)
+  }
+  expect(contrast('#ffffff', lightest), 'white').toBeGreaterThanOrEqual(4.5)
+})
+
 test('the theme script applies a saved choice, ignores anything else, and survives blocked storage', () => {
   const run = (storage: { getItem: (key: string) => string | null }) => {
     const attributes: Record<string, string> = {}
