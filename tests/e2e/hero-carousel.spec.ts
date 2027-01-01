@@ -52,12 +52,18 @@ test.describe('Hero carousel', () => {
     test.skip(slides < 2, 'The homepage holds one slide (D-112)')
   })
 
-  test('has a strip button for each slide and a pause/play button with a 44px target and a visible focus ring', async ({
+  test('has a button for each slide and a pause/play button with a 44px target and a visible focus ring', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto('/')
     await expect(strip(page).getByRole('button')).toHaveCount(SLIDES)
-    await expect(strip(page).getByRole('link')).toHaveCount(SLIDES)
+    // Phones have short bars instead of the desktop strip's titles and links (D-161).
+    const phone = testInfo.project.name === 'mobile'
+    await expect(strip(page).getByRole('link')).toHaveCount(phone ? 0 : SLIDES)
+    await expect(strip(page).getByRole('button').first()).toHaveAccessibleName(
+      phone ? 'Slide 1: Electricity for all in Ogun State' : 'Electricity for all in Ogun State',
+    )
+    expect((await strip(page).getByRole('button').first().boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await expect(hero(page).getByRole('button')).toHaveCount(SLIDES + 1)
     await expect(strip(page).getByRole('button').first()).toHaveAttribute('aria-current', 'true')
     await expect(pauseButton(page)).toBeVisible()
@@ -187,13 +193,14 @@ test.describe('Hero carousel', () => {
     expect(await activeLabel(page)).toBe(`1 of ${SLIDES}`)
   })
 
-  test('without JavaScript, slide 1 shows in full, the strip is plain links, and there is no button', async ({ browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false })
+  test('without JavaScript, slide 1 shows in full, the strip is plain links, and there is no button', async ({ browser }, testInfo) => {
+    const { viewport } = testInfo.project.use
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport })
     const page = await context.newPage()
     await page.goto('/')
     await expect(activeSlide(page)).toHaveAttribute('aria-label', `1 of ${SLIDES}`)
     await expect(activeSlide(page).getByRole('link')).toBeVisible()
-    await expect(strip(page).getByRole('link')).toHaveCount(SLIDES)
+    await expect(strip(page).getByRole('link')).toHaveCount(testInfo.project.name === 'mobile' ? 0 : SLIDES)
     await expect(hero(page).getByRole('button')).toHaveCount(0)
     await context.close()
   })

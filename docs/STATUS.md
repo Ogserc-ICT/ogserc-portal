@@ -4,7 +4,8 @@ Updated 2026-12-31. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for 
 
 ## Where things stand
 - **Phone header and hero (D-160, branch `fix/phone-header-and-hero`, 2026-12-31):** the Menu button stays inside the header
-  pill, and headlines over 50 characters are smaller on phones so the hero is shorter. No migration.
+  pill, and headlines over 50 characters are smaller on phones so the hero is shorter. The slide cards show from 1024px only; phones have a
+  row of short bars instead (D-161). No migration.
 - **"Show this slide longer" (D-158, branch `feat/longer-hero-slide`, 2026-12-29):** a tick box on each homepage slide keeps
   it up for 15 seconds instead of 6. Schema migration: back up first. PR #151 merged and deployed. The
   enforcement notice slide was added in the admin panel on 2026-12-31 and checked live; the owner is to move it to first place.

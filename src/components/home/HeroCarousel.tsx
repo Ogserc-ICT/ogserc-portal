@@ -25,9 +25,11 @@ const durationOf = (slide: Slide) => (slide.showLonger ? HERO_LONG_INTERVAL_MS :
  *
  * - The design's light hero: the photograph under a veil of the page colour, so text is dark in
  *   the light theme and light in the dark one. It runs up behind the header pill.
- * - A slide strip along the bottom lists every slide: its number, its title (a button that shows
- *   it) and its action link, with a gold bar that fills while it shows. Plus the pause/play button
- *   (WCAG 2.2.2). With one slide there is nothing to choose or rotate: no strip, no button (D-112).
+ * - From 1024px a slide strip along the bottom lists every slide: its number, its title (a button
+ *   that shows it) and its action link, with a gold bar that fills while it shows. Smaller screens
+ *   have only a row of short bars, one a slide, so the hero ends just after its button (D-161).
+ *   Plus the pause/play button (WCAG 2.2.2). With one slide there is nothing to choose or rotate:
+ *   no strip, no bars, no button (D-112).
  * - The server-rendered HTML shows slide 1 in full, and the strip's titles as plain text, so the
  *   page works without JavaScript.
  * - Only slide 1's photo loads with the page (preloaded, as the likely LCP image). The others are
@@ -93,14 +95,14 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
       // Dark in both themes, like the header (owner, D-147).
       data-theme="dark"
       // Pulled up behind the header pill (84px tall with its padding, at every width: D-138).
-      className="relative isolate -mt-21 flex min-h-[70svh] flex-col overflow-hidden bg-page text-heading sm:min-h-0"
+      className="relative isolate -mt-21 flex flex-col overflow-hidden bg-page text-heading"
       onPointerEnter={(event) => event.pointerType === 'mouse' && setHovering(true)}
       onPointerLeave={() => setHovering(false)}
       onFocus={onFocus}
     >
       <HeroBackground slides={slides} active={active} loadAll={loadAll} />
 
-      <Container className="flex flex-1 flex-col pt-32 pb-6 sm:pt-36 lg:pt-40 lg:pb-12">
+      <Container className="flex flex-1 flex-col pt-32 pb-4 sm:pt-36 lg:pt-40 lg:pb-12">
         <h1 className="hero-rise text-xs font-bold tracking-[0.12em] text-kicker uppercase sm:text-[0.8125rem]">
           Ogun State Electricity Regulatory Commission
         </h1>
@@ -217,30 +219,30 @@ type SlideStripProps = {
 }
 
 /**
- * The slide strip (D-130). On phones its items are cards that scroll sideways; from 1024px they
- * sit in one panel. Each title is a button (once the page runs; plain text before), and each
- * action is a separate link, so no link sits inside a button.
+ * The slide strip (D-130), one panel, from 1024px only (D-161). Each title is a button (once the
+ * page runs; plain text before), and each action is a separate link, so no link sits inside a
+ * button. Smaller screens get `SlideBars` instead. The pause/play button is shared by both.
  */
 function SlideStrip({ slides, active, hydrated, running, playing, onShow, onToggle }: SlideStripProps) {
   return (
-    <div className="hero-slide-in relative mt-auto pt-14 lg:pt-16">
+    <div className="hero-slide-in relative mt-auto pt-3 lg:pt-16">
       <ul
         aria-label="Slides"
-        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-0 lg:overflow-visible lg:rounded-[2rem] lg:rounded-br-md lg:border lg:border-edge lg:bg-surface/95 lg:px-0 lg:pr-16 lg:pb-0 lg:backdrop-blur-md"
+        className="hidden auto-cols-fr grid-flow-col rounded-[2rem] rounded-br-md border border-edge bg-surface/95 pr-16 backdrop-blur-md lg:grid"
       >
         {slides.map((slide, i) => {
           const current = i === active
           return (
             <li
               key={slide.id}
-              className="relative flex w-[78%] max-w-80 shrink-0 snap-start flex-col rounded-3xl rounded-br-md border border-edge bg-surface/95 px-6 py-5 backdrop-blur-md sm:w-[45%] lg:w-auto lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:px-8 lg:pt-6 lg:backdrop-blur-none lg:[&+&]:before:absolute lg:[&+&]:before:top-6 lg:[&+&]:before:bottom-6 lg:[&+&]:before:left-0 lg:[&+&]:before:w-px lg:[&+&]:before:bg-divider"
+              className="relative flex flex-col px-8 pt-6 pb-5 [&+&]:before:absolute [&+&]:before:top-6 [&+&]:before:bottom-6 [&+&]:before:left-0 [&+&]:before:w-px [&+&]:before:bg-divider"
             >
               {current ? (
                 <span
                   aria-hidden="true"
                   // Keyed by slide and state, so the bar starts again whenever the timer does.
                   key={`${active}-${running}`}
-                  className={`hero-progress absolute top-0 left-6 h-[3px] w-[calc(100%-3rem)] max-w-56 rounded-full bg-gold-400 lg:left-8 ${running ? 'is-running' : ''}`}
+                  className={`hero-progress absolute top-0 left-8 h-[3px] w-[calc(100%-3rem)] max-w-56 rounded-full bg-gold-400 ${running ? 'is-running' : ''}`}
                   style={{ animationDuration: `${durationOf(slide)}ms` }}
                 />
               ) : null}
@@ -273,13 +275,51 @@ function SlideStrip({ slides, active, hydrated, running, playing, onShow, onTogg
           )
         })}
       </ul>
-      {hydrated ? <RotationButton playing={playing} onToggle={onToggle} /> : null}
+      {/* Its height is kept before the page runs, so nothing below moves when the controls appear. */}
+      <div className="flex min-h-11 items-center justify-between gap-4 lg:contents">
+        {hydrated ? <SlideBars slides={slides} active={active} running={running} onShow={onShow} /> : null}
+        {hydrated ? <RotationButton playing={playing} onToggle={onToggle} /> : null}
+      </div>
     </div>
   )
 }
 
+type SlideBarsProps = Pick<SlideStripProps, 'slides' | 'active' | 'running' | 'onShow'>
+
 /**
- * The pause/play control (WCAG 2.2.2), above the strip on phones and in its corner from 1024px.
+ * Below 1024px: a short bar for each slide, the one showing filled in gold (D-161). Each is a button
+ * named after its slide, with a 44px tall target around the thin bar.
+ */
+function SlideBars({ slides, active, running, onShow }: SlideBarsProps) {
+  return (
+    <ul aria-label="Slides" className="-ml-1 flex min-w-0 flex-1 lg:hidden">
+      {slides.map((slide, i) => (
+        <li key={slide.id} className="max-w-11 min-w-0 flex-1">
+          <button
+            type="button"
+            aria-label={`Slide ${i + 1}: ${slide.headline}`}
+            aria-current={i === active ? 'true' : undefined}
+            onClick={() => onShow(i)}
+            className="flex h-11 w-full items-center px-1"
+          >
+            <span className="block h-1 w-full overflow-hidden rounded-full bg-heading/50">
+              {i === active ? (
+                <span
+                  key={`${active}-${running}`}
+                  className={`hero-progress block h-full rounded-full bg-gold-400 ${running ? 'is-running' : ''}`}
+                  style={{ animationDuration: `${durationOf(slide)}ms` }}
+                />
+              ) : null}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * The pause/play control (WCAG 2.2.2), beside the bars on phones and in the strip's corner from 1024px.
  * The target is 44x44px; the visible disc is smaller so it stays unobtrusive. The focus ring has a
  * halo of the page colour, so it shows over any photo.
  */
@@ -290,7 +330,7 @@ function RotationButton({ playing, onToggle }: { playing: boolean; onToggle: () 
       data-rotation-control
       onClick={onToggle}
       aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
-      className="group absolute top-2 right-0 z-10 inline-flex size-11 items-center justify-center rounded-full focus-visible:shadow-[0_0_0_7px_var(--color-page)] lg:top-auto lg:right-3 lg:bottom-11"
+      className="group relative z-10 -mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:shadow-[0_0_0_7px_var(--color-page)] lg:absolute lg:right-3 lg:bottom-11 lg:mr-0"
     >
       <span className="inline-flex size-9 items-center justify-center rounded-full bg-accent text-on-accent transition-colors group-hover:bg-heading group-hover:text-page">
         <Icon name={playing ? 'pause' : 'play'} className="size-4" />
