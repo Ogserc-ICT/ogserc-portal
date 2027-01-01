@@ -878,7 +878,7 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 - [ ] The Whistleblowing, Petitions and Hearings & Dispute Resolution text supplied by OGSERC and published in Pages (D-151); until then each says "This section is being prepared".
 - [x] `/.well-known/security.txt` published, with the contact email from Site settings (NFR-SEC-17, D-151). Replace that address with OGSERC's named security contact when there is one (SRS open item 21).
 - [x] `deploy/Caddyfile` has no `PREVIEW ONLY` block left (D-054): `/admin` and `/api` reopened (done 2026-11-23, D-087); `X-Robots-Tag: noindex` removed (done 2026-11-18, D-078); the one-day HSTS replaced by two years for each address (D-162).
-- [x] VPS backups copied off the server daily, and a restore tested (Section 6; first copy and restore test passed 2026-11-19). Rerun `deploy/test-restore.sh` before launch, and once Payload has created its tables so the site database check runs in full.
+- [x] VPS backups copied off the server daily, and a restore tested (Section 6; first copy and restore test passed 2026-11-19). Rerun before launch: passed 2027-01-01.
 - [x] Privacy Policy section 7 covers cookies and visitor statistics: wording approved by the owner on 2026-11-18 (D-077). OGSERC's legal advisers to review it with the rest of the policy (D-074).
 - [x] `stats.<domain>`'s one-day HSTS lengthened with the main site's (D-077, D-162).
 - [x] The monthly `deploy/prune-analytics.sh` cron job installed on the VPS, and its dry run clean (Section 6; done 2026-11-18).
