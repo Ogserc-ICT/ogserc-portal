@@ -255,7 +255,7 @@ The container listens on port 3000. Put it behind HTTPS (the host's load balance
 
 `docker-compose.prod.yml` runs three containers: the app, PostgreSQL 17 and Caddy. Caddy is the only one reachable from the internet (ports 80 and 443); it gets and renews the HTTPS certificate from Let's Encrypt and passes requests to the app. The image is built on the server (the build needs no database), so no registry token is stored there. Migrations run when the app starts.
 
-**Preview period.** `deploy/Caddyfile` shortens HSTS to one day for this host only, marked `PREVIEW ONLY` and listed in Section 11. It returned 404 for `/admin` and `/api` until the first administrators existed; both have been open since 2026-11-23 (D-087). Search engines have been allowed to list the site since 2026-11-18 (D-078).
+**HTTPS only (HSTS).** The site, `www.` and `stats.` each tell browsers to use HTTPS for two years. The rule is for those addresses only, never `includeSubDomains`, because Microsoft's `autodiscover.` address does not serve HTTPS (D-162). `/admin` and `/api` have been open since 2026-11-23 (D-087), and search engines have been allowed to list the site since 2026-11-18 (D-078).
 
 Commands run on the server over SSH. Never paste passwords, keys or the contents of `.env` into chat, tickets or commits.
 
@@ -869,15 +869,15 @@ Build step 2 added temporary placeholders so OGSERC could review the design befo
 - [x] Contact section map added, loading from Google only on request (D-058). The Content Security Policy allows `frame-src https://www.google.com` (D-149).
 - [x] `src/lib/documents/catalogue.ts` deleted: the four documents are in the Documents collection, their PDFs in object storage, and `public/documents/` gone; the old addresses redirect (step 6 slice 1, D-102).
 - [x] `src/lib/forms/registration.ts` deleted: the registration forms in the Documents collection, the guide in Pages, and `public/forms/` gone; the old addresses redirect (step 6 slice 2, D-103).
-- [ ] The contact form sends email (D-156): built with rate limits and the inbox from Site settings; needs Section 9.5 done and a test message received. Until then it offers a `mailto:` link (D-059).
+- [x] The contact form sends email (D-156): live since 2026-12-31, test messages received (D-159).
 - [x] `src/app/(frontend)/design-system/` (the review page) deleted (D-031; Step 13 slice 1, D-151).
 - [x] No menu entry in `src/lib/navigation.ts` still has `ready: false`, and `/being-prepared` is removed or unused (D-027): Whistleblowing, Petitions and Hearings & Dispute Resolution are Pages-backed information pages, homepage slides 2 and 3 lead to their pages, and `/being-prepared` stays only as an unlinked fallback; a unit test keeps every menu link ready (D-151).
 - [ ] The Whistleblowing, Petitions and Hearings & Dispute Resolution text supplied by OGSERC and published in Pages (D-151); until then each says "This section is being prepared".
 - [x] `/.well-known/security.txt` published, with the contact email from Site settings (NFR-SEC-17, D-151). Replace that address with OGSERC's named security contact when there is one (SRS open item 21).
-- [ ] `deploy/Caddyfile` has no `PREVIEW ONLY` block left (D-054): `/admin` and `/api` reopened (done 2026-11-23, D-087); `X-Robots-Tag: noindex` removed (done 2026-11-18, D-078); the HSTS override removed once every subdomain of the domain serves HTTPS.
+- [x] `deploy/Caddyfile` has no `PREVIEW ONLY` block left (D-054): `/admin` and `/api` reopened (done 2026-11-23, D-087); `X-Robots-Tag: noindex` removed (done 2026-11-18, D-078); the one-day HSTS replaced by two years for each address (D-162).
 - [x] VPS backups copied off the server daily, and a restore tested (Section 6; first copy and restore test passed 2026-11-19). Rerun `deploy/test-restore.sh` before launch, and once Payload has created its tables so the site database check runs in full.
 - [x] Privacy Policy section 7 covers cookies and visitor statistics: wording approved by the owner on 2026-11-18 (D-077). OGSERC's legal advisers to review it with the rest of the policy (D-074).
-- [ ] `stats.<domain>`'s one-day HSTS lengthened with the main site's (D-077).
+- [x] `stats.<domain>`'s one-day HSTS lengthened with the main site's (D-077, D-162).
 - [x] The monthly `deploy/prune-analytics.sh` cron job installed on the VPS, and its dry run clean (Section 6; done 2026-11-18).
 - [x] The monthly `deploy/prune-audit.sh` cron job installed on the VPS after the first deploy that includes Step 3, and its dry run clean (Section 6, D-083; done 2026-11-20).
 - [ ] `IMAGE_PROCESSING=off` gone from the VPS's `.env` once its CPU shows `sse4_1` and `sse4_2` (D-056), then the setting, its CI job and `scripts/block-sharp-binaries.mjs` removed from the code, and D-055's `@img/sharp-wasm32` reconsidered.
