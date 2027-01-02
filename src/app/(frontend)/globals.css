@@ -44,6 +44,14 @@
   --color-footer-muted: #bfd6c8; /* 9.2:1 on footer */
   --color-footer-subtle: #9db8a9; /* small print: 6.7:1 on footer */
   --color-footer-rule: #1f5a43; /* decorative divider */
+  /* Seasonal lights above the header (D-164): decoration only, never text. */
+  --color-light-wire: #5f8f78;
+  --color-light-cap: #2f4b3c;
+  --color-light-gold: #ffd45a;
+  --color-light-red: #e5483b;
+  --color-light-green: #2fbf71;
+  --color-light-flag-green: #0e9f55;
+  --color-light-flag-white: #f4f7f4;
   --color-table-head: #134732; /* table header rows in both themes: white text 10.6:1 (D-136) */
 }
 

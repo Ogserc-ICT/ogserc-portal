@@ -3,11 +3,13 @@ import { HeaderScroll } from '@/components/layout/HeaderScroll'
 import { Logo } from '@/components/layout/Logo'
 import { MainNav } from '@/components/layout/MainNav'
 import { MobileMenu } from '@/components/layout/MobileMenu'
+import { SeasonalLights } from '@/components/layout/SeasonalLights'
 import { ThemeSwitch } from '@/components/layout/ThemeSwitch'
 import { UtilityBar } from '@/components/layout/UtilityBar'
 import { Container } from '@/components/ui/Container'
 import { contactDetails as readContactDetails, phoneHref } from '@/lib/cms/content'
 import { mainMenu, utilityLinks } from '@/lib/navigation'
+import { SEASONAL_LIGHTS } from '@/lib/season'
 import { DARK_THEME_LIVE } from '@/lib/theme'
 
 /**
@@ -21,12 +23,20 @@ import { DARK_THEME_LIVE } from '@/lib/theme'
  *
  * The header (and so the menus and the phone menu inside it) is dark in both themes, like the hero
  * and the title bands it sits over (owner, D-147).
+ *
+ * When SEASONAL_LIGHTS is set, a string of lights hangs above it on desktop (D-164). The strip is
+ * 44px tall, so the scroll marker moves down by the same amount.
  */
 export async function SiteHeader() {
   const { phone, email } = await readContactDetails()
   return (
     <>
-      <div aria-hidden="true" data-scroll-marker className="pointer-events-none absolute top-10 left-0 h-px w-px" />
+      {SEASONAL_LIGHTS ? <SeasonalLights set={SEASONAL_LIGHTS} /> : null}
+      <div
+        aria-hidden="true"
+        data-scroll-marker
+        className={`pointer-events-none absolute top-10 left-0 h-px w-px ${SEASONAL_LIGHTS ? 'lg:top-21' : ''}`}
+      />
       <header data-site-header data-theme="dark" className="sticky top-0 z-40 lg:-top-9">
         <HeaderScroll />
         <UtilityBar />
