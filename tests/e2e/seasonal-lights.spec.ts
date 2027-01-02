@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test'
 
 import { SEASONAL_LIGHTS } from '../../src/lib/season'
 
-// D-164: the lights above the header, switched by hand in src/lib/season.ts. Desktop only,
+// D-164, D-165: the lights above the header, switched by hand in src/lib/season.ts. At every width,
 // decorative, and they push the header down instead of covering it.
 
-test('the lights hang above the header on desktop and cover nothing', async ({ page }, testInfo) => {
+test('the lights hang above the header and cover nothing', async ({ page }) => {
   await page.goto('/about')
   const lights = page.locator('[data-seasonal-lights]')
   if (!SEASONAL_LIGHTS) {
@@ -14,10 +14,6 @@ test('the lights hang above the header on desktop and cover nothing', async ({ p
   }
   await expect(lights).toHaveAttribute('data-seasonal-lights', SEASONAL_LIGHTS)
   await expect(lights).toHaveAttribute('aria-hidden', 'true')
-  if (testInfo.project.name === 'mobile') {
-    await expect(lights).toBeHidden()
-    return
-  }
   const strip = (await lights.boundingBox())!
   const header = (await page.locator('[data-site-header]').boundingBox())!
   expect(strip.y).toBe(0)
