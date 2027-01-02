@@ -24,7 +24,7 @@ import { DARK_THEME_LIVE } from '@/lib/theme'
  * The header (and so the menus and the phone menu inside it) is dark in both themes, like the hero
  * and the title bands it sits over (owner, D-147).
  *
- * When SEASONAL_LIGHTS is set, a string of lights hangs above it on desktop (D-164). The strip is
+ * When SEASONAL_LIGHTS is set, a string of lights hangs above it (D-164, D-165). The strip is
  * 44px tall, so the scroll marker moves down by the same amount.
  */
 export async function SiteHeader() {
@@ -35,7 +35,7 @@ export async function SiteHeader() {
       <div
         aria-hidden="true"
         data-scroll-marker
-        className={`pointer-events-none absolute top-10 left-0 h-px w-px ${SEASONAL_LIGHTS ? 'lg:top-21' : ''}`}
+        className={`pointer-events-none absolute left-0 h-px w-px ${SEASONAL_LIGHTS ? 'top-21' : 'top-10'}`}
       />
       <header data-site-header data-theme="dark" className="sticky top-0 z-40 lg:-top-9">
         <HeaderScroll />

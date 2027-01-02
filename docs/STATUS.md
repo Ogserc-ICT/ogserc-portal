@@ -3,6 +3,9 @@
 Updated 2027-01-02. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **Lights on phones too (D-165, branch `feat/lights-on-phones`, 2027-01-02):** no migration. PRs #161 and #162 (footer and
+  lights) are merged, deployed and checked live. The owner confirmed the 27 header photographs are OGSERC's own, may be
+  published and need no credit: the title band photographs are next, on their own branch.
 - **Designer's updates, seasonal lights (D-164, branch `feat/seasonal-lights`, 2027-01-02):** the Christmas lights above the
   header on desktop, on until the owner says otherwise (`SEASONAL_LIGHTS` in `src/lib/season.ts`). No migration. Built on the
   footer branch: merge PR #161 first.

@@ -21,8 +21,8 @@ const GAP = 90
 
 /**
  * The designer's string of lights above the header (D-164), in its own dark strip, so it covers
- * nothing; the strip scrolls away and the header then sticks as usual. Desktop only, like the
- * design. Still, decorative, hidden from assistive technology and left out of print. One SVG tile
+ * nothing; the strip scrolls away and the header then sticks as usual. On phones too (owner, D-165).
+ * Still, decorative, hidden from assistive technology and left out of print. One SVG tile
  * of four bulbs repeats across any width; use it once a page, because its ids are fixed.
  */
 export function SeasonalLights({ set }: { set: LightSet }) {
@@ -33,7 +33,7 @@ export function SeasonalLights({ set }: { set: LightSet }) {
       aria-hidden="true"
       data-theme="dark"
       data-seasonal-lights={set}
-      className="pointer-events-none hidden h-11 overflow-hidden bg-page lg:block print:hidden"
+      className="pointer-events-none h-11 overflow-hidden bg-page print:hidden"
     >
       <svg focusable="false" className="block size-full">
         <defs>

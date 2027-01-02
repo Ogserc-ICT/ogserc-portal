@@ -3046,3 +3046,12 @@ otherwise. It does not follow dates, unlike the Santa hat (D-114), which still g
 
 **Tested:** `tests/e2e/seasonal-lights.spec.ts`; the header, homepage and theme specs; captures
 `docs/design-review/seasonal-lights-*.png`.
+
+## D-165 The seasonal lights show on phones too (2027-01-02)
+
+**Decision (owner, 2027-01-02):** the lights above the header (D-164) show at every width, not only on desktop. The designer's
+phone frames have none, so phones use the same 44px strip and bulbs, about four across a phone. It scrolls away like the
+desktop one, and the header's scroll marker moves down by the same 44px at every width.
+
+**Tested:** `tests/e2e/seasonal-lights.spec.ts` at 360px and desktop; capture
+`docs/design-review/seasonal-lights-home-dark-390.png`.
