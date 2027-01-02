@@ -3028,3 +3028,21 @@ updated Figma file, on phones and desktop and in both themes. It changes no text
 
 **Tested:** `tests/e2e/footer.spec.ts` (both decorations, 360px and 1280px, axe), `tests/unit/theme-tokens.spec.ts`;
 captures `docs/design-review/footer-adire-*.png`, compared with the Figma frames.
+
+## D-164 Seasonal lights above the header, switched by hand (2027-01-02)
+
+**Decision (owner, 2027-01-02):** the designer's string of lights hangs above the header now, and stays until the owner says
+otherwise. It does not follow dates, unlike the Santa hat (D-114), which still goes after 6 January.
+
+- **Switch:** `SEASONAL_LIGHTS` in `src/lib/season.ts`: `'christmas'` (gold, red, green; on now), `'independence'` (green and
+  white) or `null` for none. Changing it needs a pull request and a deploy. A switch in Site settings would let staff do it
+  themselves, but needs a migration; offered to the owner.
+- **Option A of the designer's three:** the lights have their own 44px dark strip above the utility bar, so they cover
+  nothing. The strip is outside the sticky header: it scrolls away, and the header then sticks as before. The header's scroll
+  marker moves down by the same 44px on desktop.
+- **Desktop only** (from 1024px), like the design; the phone frames have no lights.
+- **How:** `src/components/layout/SeasonalLights.tsx`, one inline SVG tile repeated across any width. No image, JavaScript
+  or movement. `aria-hidden`, no pointer events, left out of print. Dark in both themes (D-147).
+
+**Tested:** `tests/e2e/seasonal-lights.spec.ts`; the header, homepage and theme specs; captures
+`docs/design-review/seasonal-lights-*.png`.

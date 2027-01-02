@@ -3,10 +3,13 @@
 Updated 2027-01-02. UI redesign plan: `docs/redesign-plan.md` (D-128). Plan for Step 11: `docs/step-11-plan.md` (PR #106). Step 10: `docs/step-10-plan.md` (PR #105). Plan for Step 6: `docs/step-6-plan.md` (Step 5: `docs/step-5-plan.md`).
 
 ## Where things stand
+- **Designer's updates, seasonal lights (D-164, branch `feat/seasonal-lights`, 2027-01-02):** the Christmas lights above the
+  header on desktop, on until the owner says otherwise (`SEASONAL_LIGHTS` in `src/lib/season.ts`). No migration. Built on the
+  footer branch: merge PR #161 first.
 - **Designer's updates, slice 1: Adire footer (D-163, branch `feat/adire-footer`, 2027-01-02):** the faint pattern behind the
   footer. No migration. Next: a photograph for each page's title band (waits for the designer to confirm the source and
-  permission of the 27 photographs; bands stay dark in both themes, D-147), then the seasonal lights above the header on desktop
-  (option A; owner to confirm the Independence dates). No text changes in any of them.
+  permission of the 27 photographs; bands stay dark in both themes, D-147). No text
+  changes in any of them.
 - **2027-01-01:** PRs #156 (library updates), #157 (D-162) and #158 (Content Security Policy enforced, D-149) merged, deployed and
   checked live: nothing blocked on ten pages, and the owner checked the admin panel. Restore test passed. Steps 12 and 13 have
   no code left.
