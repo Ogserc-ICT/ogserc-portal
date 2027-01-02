@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { AdirePattern } from '@/components/layout/AdirePattern'
 import { Pylon } from '@/components/layout/Pylon'
 import { Container } from '@/components/ui/Container'
 import { Icon } from '@/components/ui/Icon'
@@ -12,14 +13,16 @@ import wordmark from '@/assets/brand/ogserc-wordmark-white-64.png' // the design
 const footerLink = 'underline-offset-4 hover:text-white hover:underline'
 
 /**
- * SRS Section 4 footer, with the FR-WEB-06 legal links, in the design's form (D-131, D-137): dark
- * green in both themes, the white wordmark, and a faint pylon outline behind the contact column.
+ * SRS Section 4 footer, with the FR-WEB-06 legal links, in the design's form (D-131, D-137, D-163): dark
+ * green in both themes, the white wordmark, a faint Adire pattern across it and a pylon outline behind
+ * the contact column.
  */
 export async function SiteFooter() {
   const contactDetails = await readContactDetails()
   const { footerSummary, socialLinks } = contactDetails
   return (
     <footer className="on-dark relative isolate overflow-hidden bg-footer text-footer-text">
+      <AdirePattern />
       <Pylon className="top-8 right-[4%] hidden size-72 text-white opacity-[0.05] md:block" />
       <Container className="grid gap-10 py-14 md:grid-cols-3">
         <div>

@@ -39,6 +39,7 @@
   /* From the designer's Figma redesign (D-128): the same in both themes. */
   --color-mint-400: #47db92; /* icon tiles; never text on white (1.8:1) */
   --color-footer: #0c3123; /* footer background, dark in both themes */
+  --color-footer-deep: #041910; /* the fade at the footer's foot (D-163); never behind text by itself */
   --color-footer-text: #e6f2ea; /* 12.3:1 on footer */
   --color-footer-muted: #bfd6c8; /* 9.2:1 on footer */
   --color-footer-subtle: #9db8a9; /* small print: 6.7:1 on footer */
@@ -536,6 +537,12 @@
 }
 
 .hero-glow {
+  opacity: 0.35;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold-400) 32%, transparent), transparent);
+}
+
+/* The footer's faint gold glow, inside AdirePattern.tsx (D-163). */
+.footer-glow {
   opacity: 0.35;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold-400) 32%, transparent), transparent);
 }
